@@ -1,0 +1,76 @@
+{
+  "startedAt": 1794845214028,
+  "users": [
+    {
+      "id": "user-admin-1",
+      "email": "admin@zhiliao.local",
+      "passwordHash": "0e7a4527e3bc526e5b4f092dbde789b6:8e93ace0460d12cea231097098d2fe301f9f03997ee2cdd3adc06dbb634de4d5",
+      "emailVerified": true,
+      "isAdmin": true,
+      "createdAt": 1794845214028,
+      "lastLoginAt": null
+    }
+  ],
+  "sessions": {},
+  "emailCodes": {},
+  "accessOverrides": {},
+  "visits": [
+    {
+      "id": "visit-20fc10ce-6c57-4cb7-83f2-6061dfaf5517",
+      "experimentId": "high-phys-ticker",
+      "visitorId": "65ce9eeb-4e52-4d16-89b1-d9072a75ca11",
+      "userId": null,
+      "startedAt": 1794845226640,
+      "day": "2026-11-17",
+      "lastTickAt": 1794845239057,
+      "activeSeconds": 5,
+      "interactions": 3
+    },
+    {
+      "id": "visit-f5f3775e-77a7-4016-90fb-496f49f5a5ba",
+      "experimentId": "high-phys-hooke",
+      "visitorId": "65ce9eeb-4e52-4d16-89b1-d9072a75ca11",
+      "userId": null,
+      "startedAt": 1794845239928,
+      "day": "2026-11-17",
+      "lastTickAt": 1794845300158,
+      "activeSeconds": 7,
+      "interactions": 0
+    }
+  ],
+  "pageviews": [
+    {
+      "eventId": "3417a09d-c033-4d8a-b8fb-57f3caa64981",
+      "visitorId": "65ce9eeb-4e52-4d16-89b1-d9072a75ca11",
+      "userId": null,
+      "path": "/experiments",
+      "ts": 1794845218820,
+      "day": "2026-11-17"
+    },
+    {
+      "eventId": "ab874d73-d886-4d31-b50c-688fb1b69284",
+      "visitorId": "65ce9eeb-4e52-4d16-89b1-d9072a75ca11",
+      "userId": null,
+      "path": "/experiment/high-phys-ticker",
+      "ts": 1794845226171,
+      "day": "2026-11-17"
+    },
+    {
+      "eventId": "c9904227-2db7-4650-a2a0-a020f3b2c022",
+      "visitorId": "65ce9eeb-4e52-4d16-89b1-d9072a75ca11",
+      "userId": null,
+      "path": "/experiments",
+      "ts": 1794845239044,
+      "day": "2026-11-17"
+    },
+    {
+      "eventId": "e21b3e21-79b2-4a1b-8d3e-054b1ef13667",
+      "visitorId": "65ce9eeb-4e52-4d16-89b1-d9072a75ca11",
+      "userId": null,
+      "path": "/experiment/high-phys-hooke",
+      "ts": 1794845239871,
+      "day": "2026-11-17"
+    }
+  ],
+  "submissions": []
+}

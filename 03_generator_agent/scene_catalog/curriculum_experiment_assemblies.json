@@ -1,0 +1,600 @@
+{
+  "schemaVersion": 1,
+  "description": "教材与课标实验的器材装配预注册库。该库只声明器材和装配契约，不代表对应过程仿真已经完成。",
+  "plans": {
+    "physics-action-reaction": {
+      "title": "力的作用是相互的",
+      "subject": "physics",
+      "stage": "junior",
+      "curriculumBasis": "牛顿第三定律：两只弹簧测力计水平对拉",
+      "controllerId": "physics-action-reaction",
+      "components": ["lab-bench", "metal-block", "dynamometer-hook", "line-arrow-2d"],
+      "requiredComponents": ["lab-bench", "metal-block", "dynamometer-hook", "line-arrow-2d"],
+      "forbiddenComponents": ["spring-dynamometer", "label-badge", "action-button", "wheeled-cart", "scale-ruler", "polyline-3d"],
+      "defaults": {"tension": 2},
+      "fields": [{"key": "tension", "label": "设定拉力", "min": 0, "max": 5, "step": 0.1, "unit": "N"}],
+      "headers": ["实际拉力/N", "B 对 A/N（向右为正）", "A 对 B/N（向右为正）"],
+      "coordinateFrame": {
+        "unit": "scene-unit",
+        "origin": "lab-bench-top",
+        "anchors": {
+          "bench": [0, 0, 0],
+          "supportA": [-0.65, 0, 0],
+          "supportB": [0.65, 0, 0],
+          "meterA": [0, 0.35, 0],
+          "meterB": [0, 0.35, 0],
+          "forceOnA": [-0.48, 0.91, 0],
+          "forceOnB": [0.48, 0.91, 0]
+        }
+      },
+      "assembly": [
+        {"step": 1, "instanceId": "bench", "component": "lab-bench", "anchor": "bench", "role": "实验台", "props": {"width": 3.35, "depth": 1.55}},
+        {"step": 2, "instanceId": "supportA", "component": "metal-block", "anchor": "supportA", "role": "A 表支座", "props": {"size": [0.42, 0.493, 0.42], "color": "#526677"}},
+        {"step": 3, "instanceId": "supportB", "component": "metal-block", "anchor": "supportB", "role": "B 表支座", "props": {"size": [0.42, 0.493, 0.42], "color": "#526677"}},
+        {"step": 4, "instanceId": "meterA", "component": "dynamometer-hook", "anchor": "meterA", "role": "左侧弹簧测力计 A", "props": {"direction": -1, "max": 5, "value": 0}},
+        {"step": 5, "instanceId": "meterB", "component": "dynamometer-hook", "anchor": "meterB", "role": "右侧弹簧测力计 B", "props": {"direction": 1, "max": 5, "value": 0}},
+        {"step": 6, "instanceId": "forceOnA", "component": "line-arrow-2d", "anchor": "forceOnA", "role": "B 对 A 的力", "props": {"visible": false}},
+        {"step": 7, "instanceId": "forceOnB", "component": "line-arrow-2d", "anchor": "forceOnB", "role": "A 对 B 的力", "props": {"visible": false}}
+      ],
+      "camera": [0, 1.76, 4.5],
+      "target": [0, 0.46, 0],
+      "steps": ["改变设定拉力，点击拉动，观察两只测力计的指针和箭头。", "改变拉力，比较两表读数。", "点击释放，观察两力同时归零。"],
+      "model": "两端施加大小相同的拉力，使相连的两只测力计保持静止。B 对 A 的力向右，A 对 B 的力向左。两力大小相等、作用在同一直线上，分别作用于两个物体。"
+    },
+    "physics-springElasticity": {
+      "canonicalId": "physics-spring-elasticity",
+      "title": "探究弹力大小与弹簧形变量的关系",
+      "subject": "physics",
+      "stage": "junior",
+      "curriculumBasis": "初中物理弹力与胡克定律探究实验",
+      "controllerId": "physics-spring-elasticity",
+      "requiredComponents": ["retort-stand", "iron-clamp", "spring-body", "hooked-weights", "scale-ruler", "pointer"],
+      "optionalComponents": ["lab-bench"],
+      "forbiddenComponents": ["spring-oscillator", "spring-dynamometer", "dynamometer-hook", "label-badge", "insulated-wire", "overlay-plot", "metal-block", "machined-block", "cylinder-rod"],
+      "components": ["lab-bench", "retort-stand", "iron-clamp", "spring-body", "hooked-weights", "scale-ruler", "pointer"],
+      "defaults": {"mass_g": 200, "stiffness": 20, "naturalLength_cm": 20},
+      "fields": [
+        {"key": "mass_g", "label": "悬挂质量", "min": 0, "max": 600, "step": 50, "unit": "g"},
+        {"key": "stiffness", "label": "弹簧劲度系数", "min": 1, "max": 100, "step": 1, "unit": "N/m"},
+        {"key": "naturalLength_cm", "label": "弹簧原长", "min": 5, "max": 50, "step": 1, "unit": "cm"}
+      ],
+      "headers": ["悬挂质量/g", "弹力/N", "形变量/cm", "弹簧总长/cm"],
+      "coordinateFrame": {
+        "unit": "scene-unit",
+        "origin": "lab-bench-top",
+        "anchors": {
+          "bench": [0, 0, 0],
+          "stand": [-0.45, 0.12, 0],
+          "upperClamp": [-0.02, 2.55, 0],
+          "spring": [0.0, 1.88, 0],
+          "pointer": [0.23, 1.35, 0],
+          "weights": [0.0, 0.72, 0],
+            "ruler": [0.52, 0.25, -0.2]
+        }
+      },
+      "assembly": [
+        {"step": 1, "component": "lab-bench", "role": "实验台背景", "connectsTo": [], "anchor": "bench"},
+        {"step": 2, "component": "retort-stand", "role": "铁架台", "connectsTo": ["lab-bench"], "anchor": "stand", "props": {"height": 2.8, "arm": 1.2}},
+          {"step": 3, "component": "iron-clamp", "role": "上部固定夹", "connectsTo": ["retort-stand"], "anchor": "upperClamp", "ports": {"bottom": [0, 0, 0]}},
+          {"step": 4, "component": "spring-body", "role": "独立弹簧本体", "connectsTo": ["iron-clamp"], "parentPort": "bottom", "childPort": "top", "ports": {"top": [0, 1.18, 0], "bottom": [0, 0.14, 0]}, "placementMode": "connected", "props": {"stretch": 0.35}},
+          {"step": 5, "component": "scale-ruler", "role": "竖直固定刻度尺", "connectsTo": ["retort-stand"], "anchor": "ruler", "props": {"vertical": true, "length": 2.3, "max": 30, "unit": "cm"}},
+          {"step": 6, "component": "pointer", "role": "弹簧下端水平指针", "connectsTo": ["spring-body", "scale-ruler"], "parentPort": "bottom", "childPort": "mount", "ports": {"mount": [0, 0, 0]}, "placementMode": "connected"},
+          {"step": 7, "component": "hooked-weights", "role": "逐级悬挂的钩码", "connectsTo": ["spring-body"], "parentPort": "bottom", "childPort": "top", "ports": {"top": [0, 1.35, 0]}, "placementMode": "connected", "props": {"count": 3}}
+      ],
+      "steps": [
+        "固定弹簧并将刻度尺竖直放在弹簧旁边，记录弹簧原长。",
+        "逐级增加钩码，待弹簧稳定后读取弹簧长度。",
+        "根据钩码总质量计算弹力，比较弹力与形变量的关系。"
+      ],
+      "model": "在弹性限度内，弹簧弹力 F 与形变量 x 成正比，满足 F=kx。"
+    },
+    "physics-galileo-incline": {
+      "canonicalId": "galileo-incline",
+      "title": "伽利略理想斜面实验",
+      "subject": "physics",
+      "stage": "junior",
+      "curriculumBasis": "伽利略理想斜面与惯性思想实验",
+      "controllerId": "physics-galileo-incline",
+      "requiredComponents": ["lab-bench", "galileo-ramp", "metal-sphere", "scale-ruler"],
+      "optionalComponents": ["metal-block"],
+      "forbiddenComponents": ["label-badge", "action-button", "cylinder-rod", "polyline-3d", "wheeled-cart", "dynamics-cart", "line-arrow-2d"],
+      "components": ["lab-bench", "metal-block", "galileo-ramp", "metal-sphere", "scale-ruler"],
+      "defaults": {"height": 12, "angle": 20, "mass": 50},
+      "fields": [
+        {"key": "height", "label": "球心释放高度", "min": 8, "max": 16, "step": 1, "unit": "cm"},
+        {"key": "angle", "label": "右侧斜面倾角", "min": 0, "max": 30, "step": 10, "unit": "°"},
+        {"key": "mass", "label": "滚动球质量", "min": 30, "max": 100, "step": 10, "unit": "g"}
+      ],
+      "coordinateFrame": {
+        "unit": "scene-unit",
+        "origin": "lab-bench-top",
+        "anchors": {
+          "bench": [0, 0, 0],
+          "leftSupport": [-1.25, 0.18, 0],
+          "rightSupport": [1.25, 0.18, 0],
+          "ramp": [0, 0.42, 0],
+          "sphere": [-1.0, 0.86, 0.12],
+          "ruler": [-1.55, 0.4, 0.48]
+        }
+      },
+      "assembly": [
+        {"step": 1, "component": "lab-bench", "instanceId": "bench", "role": "实验台", "anchor": "bench", "placementMode": "explicit"},
+        {"step": 2, "component": "metal-block", "instanceId": "leftSupport", "role": "左侧斜面支撑块", "anchor": "leftSupport", "placementMode": "explicit", "props": {"size": [0.65, 0.36, 0.7]}},
+        {"step": 3, "component": "metal-block", "instanceId": "rightSupport", "role": "右侧斜面支撑块", "anchor": "rightSupport", "placementMode": "explicit", "props": {"size": [0.65, 0.36, 0.7]}},
+        {"step": 4, "component": "galileo-ramp", "instanceId": "ramp", "role": "光滑双斜面滑道", "anchor": "ramp", "placementMode": "explicit", "props": {"scale": 1.8, "width": 0.34, "thickness": 0.035}},
+        {"step": 5, "component": "metal-sphere", "instanceId": "sphere", "role": "滚动小球", "anchor": "sphere", "placementMode": "explicit", "props": {"r": 0.12}},
+        {"step": 6, "component": "scale-ruler", "instanceId": "ruler", "role": "释放高度刻度尺", "anchor": "ruler", "placementMode": "explicit", "props": {"length": 2.2, "vertical": true, "max": 20}}
+      ],
+      "camera": [4.6, 3.5, 8.6],
+      "target": [0, 0.75, 0],
+      "headers": ["释放高度/cm", "右坡角/°", "球质量/g", "阶段", "回升高度/cm"],
+      "model": "无摩擦双斜面：右侧斜面越低，小球仍趋向回到原释放高度；右坡水平时表现为理想匀速运动。"
+    },
+    "physics-buoyancy": {
+      "canonicalId": "physics-buoyancy",
+      "title": "探究浮力的大小与排开液体所受重力的关系",
+      "subject": "physics",
+      "stage": "junior",
+      "curriculumBasis": "初中物理浮力与阿基米德原理实验",
+      "controllerId": "physics-buoyancy",
+      "requiredComponents": ["retort-stand", "spring-dynamometer", "suspension-line", "metal-block", "overflow-cup", "graduated-cylinder"],
+      "optionalComponents": ["lab-bench"],
+      "forbiddenComponents": ["label-badge", "action-button", "line-arrow-2d", "polyline-3d", "box-block", "cylinder-rod", "spring-oscillator"],
+      "components": ["lab-bench", "retort-stand", "spring-dynamometer", "suspension-line", "metal-block", "overflow-cup", "graduated-cylinder"],
+      "defaults": {"mass_g": 300, "volume_cm3": 120, "immersion": 0.65, "density_kg_m3": 1000},
+      "fields": [
+        {"key": "mass_g", "label": "物块质量", "min": 50, "max": 800, "step": 50, "unit": "g"},
+        {"key": "volume_cm3", "label": "物块体积", "min": 20, "max": 300, "step": 10, "unit": "cm³"},
+        {"key": "immersion", "label": "浸入比例", "min": 0, "max": 1, "step": 0.05, "unit": ""},
+        {"key": "density_kg_m3", "label": "液体密度", "min": 500, "max": 1500, "step": 50, "unit": "kg/m³"}
+      ],
+      "headers": ["物块质量/g", "浸入比例", "浮力/N", "排开液体体积/cm³", "测力计示数/N"],
+      "steps": [
+        "将物块挂在弹簧测力计下，记录物块在空气中的重力。",
+        "将溢水杯装满液体，把量筒放在溢水管下方。",
+        "缓慢将物块浸入液体，保持物块不接触容器底和壁。",
+        "读取测力计示数，测量排出液体体积，比较浮力与排开液体重力。"
+      ],
+      "model": "物体受到的浮力等于它排开液体所受的重力，即 F浮=G排。",
+      "goal": "观察物块浸入液体过程中测力计示数和排水量的变化，验证阿基米德原理。",
+      "coordinateFrame": {
+        "unit": "scene-unit",
+        "origin": "lab-bench-top",
+        "anchors": {
+          "bench": [0, 0, 0],
+          "stand": [-1.15, 0.12, 0],
+          "dynamometer": [-0.25, 2.05, 0],
+          "suspensionLine": [-0.25, 1.45, 0],
+          "block": [-0.25, 0.85, 0],
+          "overflowCup": [-0.25, 0.35, 0],
+          "graduatedCylinder": [0.9, 0.3, 0.4]
+        }
+      },
+      "assembly": [
+        {"step": 1, "component": "lab-bench", "role": "实验台背景", "connectsTo": [], "anchor": "bench"},
+        {"step": 2, "component": "retort-stand", "role": "铁架台", "connectsTo": ["lab-bench"], "anchor": "stand", "props": {"height": 2.8, "arm": 1.15}},
+        {"step": 3, "component": "spring-dynamometer", "role": "弹簧测力计", "connectsTo": ["retort-stand"], "anchor": "dynamometer", "props": {"value": 2.94, "max": 10}},
+        {"step": 4, "component": "suspension-line", "role": "测力计下端悬挂细线", "connectsTo": ["spring-dynamometer"], "anchor": "suspensionLine", "props": {"length": 0.55}},
+        {"step": 5, "component": "metal-block", "role": "悬挂金属块", "connectsTo": ["suspension-line"], "anchor": "block", "props": {"size": [0.42, 0.42, 0.42]}},
+        {"step": 6, "component": "overflow-cup", "role": "溢水杯", "connectsTo": ["lab-bench"], "anchor": "overflowCup", "props": {"level": 1.4, "width": 1.5}},
+        {"step": 7, "component": "graduated-cylinder", "role": "收集排出液体的量筒", "connectsTo": ["overflow-cup"], "anchor": "graduatedCylinder", "props": {"height": 1.5, "capacity": 200}}
+      ]
+    },
+    "physics-average-speed": {
+      "title": "测量物体运动的平均速度",
+      "subject": "physics",
+      "stage": "junior",
+      "curriculumBasis": "初中物理运动和测量实验",
+      "needsProcessButton": true,
+      "model": "测量小车沿斜面通过一段路程所用的时间，依据 v=s/t 计算这段运动的平均速度。",
+      "goal": "能够调整斜面倾角、测量路程和小车速度，观察计时过程，记录时间并计算平均速度。",
+      "defaults": {"distance": 1.2, "cartSpeed": 0.6, "slopeAngle": 0.14, "seconds": 0},
+      "fields": [
+        {"key": "distance", "label": "测量路程", "min": 0.2, "max": 2.0, "step": 0.1, "unit": "m"},
+        {"key": "cartSpeed", "label": "小车速度", "min": 0.1, "max": 2.0, "step": 0.1, "unit": "m/s"},
+        {"key": "slopeAngle", "label": "斜面倾角", "min": 0.05, "max": 0.35, "step": 0.01, "unit": "rad"},
+        {"key": "seconds", "label": "计时读数", "min": 0, "max": 10, "step": 0.1, "unit": "s"}
+      ],
+      "headers": ["序号", "测量路程/m", "小车速度/(m/s)", "用时/s", "平均速度/(m/s)", "状态"],
+      "steps": [
+        "将刻度轨道固定在实验台上，使小车沿轨道运动。",
+        "调整测量路程和小车速度，点击“开始演示”。",
+        "观察小车通过计时门，记录用时，利用 v=s/t 计算平均速度。"
+      ],
+      "coordinateFrame": {
+        "unit": "scene-unit",
+        "origin": "lab-bench-top",
+        "anchors": {
+          "bench": [0, 0, 0],
+        "ramp": [0, 0, 0],
+        "track": [0, 0.64, 0],
+        "cartStart": [-1.25, 0.51, 0],
+        "photogate": [1.15, 0.33, 0],
+        "stopwatch": [2.05, 1.05, -0.45]
+        }
+      },
+      "components": ["tilted-ramp", "metric-rail-scale", "dynamics-cart", "stopwatch", "photogate", "lab-bench", "label-badge", "action-button"],
+      "assembly": [
+        {"step": 1, "component": "lab-bench", "role": "实验台", "connectsTo": [], "anchor": "bench"},
+        {"step": 2, "component": "tilted-ramp", "role": "承载小车的斜面板", "connectsTo": ["lab-bench"], "anchor": "ramp", "props": {"angle": 0.14}},
+        {"step": 3, "component": "metric-rail-scale", "role": "斜面侧面的刻度尺", "connectsTo": ["tilted-ramp"], "anchor": "track", "props": {"z": 0.62}},
+        {"step": 4, "component": "dynamics-cart", "role": "斜面上的运动小车", "connectsTo": ["metric-rail-scale"], "anchor": "cartStart"},
+        {"step": 5, "component": "photogate", "role": "跨在轨道上的分段计时门", "connectsTo": ["metric-rail-scale"], "anchor": "photogate"},
+        {"step": 6, "component": "stopwatch", "role": "计时器", "connectsTo": ["photogate"], "anchor": "stopwatch"},
+        {"step": 7, "component": "label-badge", "role": "实验标题牌", "connectsTo": ["lab-bench"], "anchor": "bench", "offset": [0, 1.95, 0]},
+        {"step": 8, "component": "action-button", "role": "开始演示操作位", "connectsTo": ["lab-bench"], "anchor": "bench", "offset": [0, 0.72, -1.15]}
+      ],
+      "camera": [3.8, 3.2, 7.4],
+      "target": [0, 0.8, 0]
+    },
+    "physics-boiling-water": {
+      "title": "探究水沸腾时温度变化的特点",
+      "subject": "physics",
+      "stage": "junior",
+      "curriculumBasis": "初中物理物态变化实验",
+      "needsProcessButton": true,
+      "coordinateFrame": {
+        "unit": "scene-unit",
+        "origin": "lab-bench-top",
+        "anchors": {
+          "bench": [0, 0, 0],
+          "tripod": [0, 0.45, 0],
+          "gauze": [0, 0.92, 0],
+          "vesselBase": [0, 1.02, 0],
+          "liquidBase": [0, 1.12, 0],
+          "thermometerSensor": [0.16, 1.1, 0],
+          "heatingCenter": [0, 0.34, 0],
+          "flameBase": [0, 0.34, 0],
+          "stopwatch": [1.45, 0.42, 0.25]
+        }
+      },
+      "model": "探究水沸腾时温度变化的特点：加热过程中水温上升，沸腾后温度在当前气压对应的沸点附近保持稳定。",
+      "goal": "观察水的加热和沸腾过程，记录温度—时间数据，归纳沸腾时温度变化的特点。",
+      "defaults": {"power": 400, "pressure": 101.3, "seconds": 0},
+      "fields": [
+        {"key": "power", "label": "加热功率", "min": 0, "max": 800, "step": 50, "unit": "W"},
+        {"key": "pressure", "label": "环境气压", "min": 70, "max": 105, "step": 1, "unit": "kPa"},
+        {"key": "seconds", "label": "加热时间", "min": 0, "max": 300, "step": 1, "unit": "s"}
+      ],
+      "headers": ["序号", "加热功率/W", "环境气压/kPa", "时间/s", "水温/℃", "状态"],
+      "steps": [
+        "向烧杯中加入适量水，将烧杯放在石棉网上并把温度计探头浸入水中，不能碰到容器底和壁。",
+        "点燃酒精灯并调节加热功率，连续观察并记录水温随时间的变化。",
+        "观察水中气泡的产生、上升和破裂，判断水开始沸腾的时刻。",
+        "比较沸腾前后的温度—时间数据，归纳水沸腾时温度保持不变的特点。"
+      ],
+      "components": ["tripod", "wire-gauze-ring", "glass-vessel", "liquid-fill", "particle-cloud", "thermometer", "alcohol-lamp", "flame", "stopwatch", "lab-bench"],
+      "assembly": [
+        {"step": 1, "component": "lab-bench", "role": "实验台", "connectsTo": [], "anchor": "bench"},
+        {"step": 2, "component": "tripod", "role": "三脚架", "connectsTo": ["lab-bench"], "anchor": "tripod"},
+        {"step": 3, "component": "wire-gauze-ring", "role": "石棉网", "connectsTo": ["tripod"], "anchor": "gauze"},
+        {"step": 4, "component": "glass-vessel", "role": "烧杯", "connectsTo": ["wire-gauze-ring"], "anchor": "vesselBase"},
+        {"step": 5, "component": "liquid-fill", "role": "水和液面", "connectsTo": ["glass-vessel"], "anchor": "liquidBase"},
+        {"step": 6, "component": "particle-cloud", "role": "沸腾气泡", "connectsTo": ["glass-vessel", "liquid-fill"], "anchor": "liquidBase", "props": {"kind": "bubbles", "count": 28, "color": "#d8f8ff", "height": 0.72, "radius": 0.045}},
+        {"step": 7, "component": "thermometer", "role": "温度计感温球浸入水中", "connectsTo": ["glass-vessel", "liquid-fill"], "anchor": "thermometerSensor", "props": {"sensor": 0.45, "top": 2.6}},
+        {"step": 8, "component": "alcohol-lamp", "role": "酒精灯（烧杯正下方）", "connectsTo": ["lab-bench", "glass-vessel"], "anchor": "heatingCenter"},
+        {"step": 9, "component": "flame", "role": "火焰（灯芯正下方）", "connectsTo": ["alcohol-lamp", "glass-vessel"], "anchor": "flameBase", "props": {"size": 1.0}},
+        {"step": 10, "component": "stopwatch", "role": "计时器", "connectsTo": ["lab-bench"], "anchor": "stopwatch"}
+      ],
+      "camera": [4.2, 3.8, 7.2],
+      "target": [0, 1.0, 0]
+    },
+    "physics-density-measurement": {
+      "title": "测量物质的密度",
+      "subject": "physics",
+      "stage": "junior",
+      "curriculumBasis": "初中物理质量、体积和密度实验",
+      "needsProcessButton": false,
+      "components": ["electronic-balance", "graduated-cylinder", "liquid-fill", "metal-block", "metal-sphere", "lab-bench"],
+      "assembly": [
+        {"step": 1, "component": "lab-bench", "role": "实验台", "connectsTo": []},
+        {"step": 2, "component": "electronic-balance", "role": "测质量天平", "connectsTo": ["lab-bench"]},
+        {"step": 3, "component": "metal-block", "role": "规则固体样品", "connectsTo": ["electronic-balance"]},
+        {"step": 4, "component": "graduated-cylinder", "role": "量筒", "connectsTo": ["lab-bench"]},
+        {"step": 5, "component": "liquid-fill", "role": "排水液面", "connectsTo": ["graduated-cylinder"]},
+        {"step": 6, "component": "metal-sphere", "role": "不规则固体样品", "connectsTo": ["graduated-cylinder"]}
+      ],
+      "camera": [4.6, 3.4, 7.8],
+      "target": [0, 0.8, 0]
+    },
+    "physics-gravity-mass": {
+      "title": "探究重力与质量的关系",
+      "subject": "physics",
+      "stage": "junior",
+      "curriculumBasis": "初中物理重力实验",
+      "needsProcessButton": true,
+      "model": "重力与质量成正比：G=mg。演示中逐步加载钩码，测力计读数随总质量增加而增加。",
+      "defaults": {"mass": 0.20, "g": 9.8, "seconds": 0},
+      "fields": [
+        {"key": "mass", "label": "总质量", "min": 0.05, "max": 0.50, "step": 0.05, "unit": "kg"},
+        {"key": "g", "label": "重力加速度", "min": 9.6, "max": 10.0, "step": 0.1, "unit": "N/kg"}
+      ],
+      "headers": ["序号", "质量/kg", "重力/N", "G/m/N/kg"],
+      "steps": ["调零并竖直悬挂测力计", "逐级增加钩码并读取测力计示数", "记录质量与重力，比较G/m是否近似不变"],
+      "components": ["spring-dynamometer", "metal-block", "hooked-weights", "lab-bench", "label-badge"],
+      "assembly": [
+        {"step": 1, "component": "lab-bench", "role": "实验台", "connectsTo": [], "props": {"__showBench": true}},
+        {"step": 2, "component": "spring-dynamometer", "role": "竖直测力计", "connectsTo": ["lab-bench"], "props": {"value": 1.96, "max": 10}},
+        {"step": 3, "component": "metal-block", "role": "被测物体", "connectsTo": ["spring-dynamometer"]},
+        {"step": 4, "component": "hooked-weights", "role": "逐级增加质量", "connectsTo": ["metal-block"], "props": {"count": 4}}
+      ],
+      "camera": [3.6, 3.5, 6.6],
+      "target": [0, 1.2, 0]
+    },
+    "physics-ohm-law": {
+      "title": "探究电流与电压、电阻的关系",
+      "subject": "physics",
+      "stage": "junior",
+      "curriculumBasis": "初中物理欧姆定律实验",
+      "needsProcessButton": true,
+      "components": ["dc-source-box", "knife-switch", "ammeter", "voltmeter", "sliding-rheostat", "fixed-resistor", "copper-wire", "circuit-terminal", "lab-bench"],
+      "assembly": [
+        {"step": 1, "component": "lab-bench", "role": "电学实验台", "connectsTo": []},
+        {"step": 2, "component": "dc-source-box", "role": "可调直流电源", "connectsTo": ["copper-wire"]},
+        {"step": 3, "component": "knife-switch", "role": "开关", "connectsTo": ["dc-source-box", "copper-wire"]},
+        {"step": 4, "component": "sliding-rheostat", "role": "滑动变阻器", "connectsTo": ["knife-switch", "fixed-resistor"]},
+        {"step": 5, "component": "fixed-resistor", "role": "被测定值电阻", "connectsTo": ["sliding-rheostat"]},
+        {"step": 6, "component": "ammeter", "role": "串联电流表", "connectsTo": ["fixed-resistor"]},
+        {"step": 7, "component": "voltmeter", "role": "并联电压表", "connectsTo": ["fixed-resistor"]}
+      ],
+      "camera": [4.8, 3.6, 8.5],
+      "target": [0, 0.8, 0]
+    },
+    "physics-resistance-measurement": {
+      "title": "伏安法测量小灯泡的电阻",
+      "subject": "physics",
+      "stage": "junior",
+      "curriculumBasis": "初中物理电阻测量实验",
+      "needsProcessButton": true,
+      "components": ["dc-source-box", "knife-switch", "ammeter", "voltmeter", "sliding-rheostat", "light-bulb", "copper-wire", "lab-bench"],
+      "assembly": [
+        {"step": 1, "component": "dc-source-box", "role": "电源", "connectsTo": ["copper-wire"]},
+        {"step": 2, "component": "knife-switch", "role": "开关", "connectsTo": ["dc-source-box", "light-bulb"]},
+        {"step": 3, "component": "sliding-rheostat", "role": "保护和调节电流", "connectsTo": ["light-bulb"]},
+        {"step": 4, "component": "light-bulb", "role": "被测小灯泡", "connectsTo": ["ammeter", "voltmeter"]},
+        {"step": 5, "component": "ammeter", "role": "串联测电流", "connectsTo": ["light-bulb"]},
+        {"step": 6, "component": "voltmeter", "role": "并联测电压", "connectsTo": ["light-bulb"]}
+      ],
+      "camera": [4.8, 3.6, 8.5],
+      "target": [0, 0.8, 0]
+    },
+    "physics-joule-law": {
+      "title": "探究焦耳定律",
+      "subject": "physics",
+      "stage": "junior",
+      "curriculumBasis": "初中物理电热实验",
+      "needsProcessButton": true,
+      "components": ["dc-source-box", "knife-switch", "fixed-resistor", "electric-heater", "thermometer", "calorimeter", "copper-wire", "lab-bench"],
+      "assembly": [
+        {"step": 1, "component": "dc-source-box", "role": "电源", "connectsTo": ["copper-wire"]},
+        {"step": 2, "component": "knife-switch", "role": "开关", "connectsTo": ["dc-source-box"]},
+        {"step": 3, "component": "fixed-resistor", "role": "不同阻值发热元件", "connectsTo": ["knife-switch"]},
+        {"step": 4, "component": "electric-heater", "role": "电热丝", "connectsTo": ["fixed-resistor"]},
+        {"step": 5, "component": "calorimeter", "role": "吸热容器", "connectsTo": ["electric-heater"]},
+        {"step": 6, "component": "thermometer", "role": "温度变化读数", "connectsTo": ["calorimeter"]}
+      ],
+      "camera": [4.2, 3.6, 7.5],
+      "target": [0, 1.0, 0]
+    },
+    "physics-electromagnet-strength": {
+      "title": "探究电磁铁磁性强弱与哪些因素有关",
+      "subject": "physics",
+      "stage": "junior",
+      "curriculumBasis": "初中物理电磁铁实验",
+      "needsProcessButton": true,
+      "components": ["dc-source-box", "knife-switch", "electromagnet", "hooked-weights", "magnetic-compass", "copper-wire", "lab-bench"],
+      "assembly": [
+        {"step": 1, "component": "dc-source-box", "role": "可调电源", "connectsTo": ["copper-wire"]},
+        {"step": 2, "component": "knife-switch", "role": "通断开关", "connectsTo": ["dc-source-box", "electromagnet"]},
+        {"step": 3, "component": "electromagnet", "role": "铁芯线圈", "connectsTo": ["knife-switch"]},
+        {"step": 4, "component": "hooked-weights", "role": "吸引铁磁物数量读数", "connectsTo": ["electromagnet"]},
+        {"step": 5, "component": "magnetic-compass", "role": "磁场方向辅助观察", "connectsTo": ["electromagnet"]}
+      ],
+      "camera": [4.4, 3.4, 7.8],
+      "target": [0, 1.0, 0]
+    },
+    "physics-motor-generator": {
+      "title": "电动机与发电机模型",
+      "aliases": ["电动机模型", "通电线圈在磁场中转动", "发电机模型", "电磁感应"],
+      "subject": "physics",
+      "stage": "junior",
+      "curriculumBasis": "初中物理电与磁实验",
+      "needsProcessButton": true,
+      "components": ["horseshoe-magnet", "electric-motor", "hand-generator", "dry-cell", "light-bulb", "copper-wire", "knife-switch", "lab-bench"],
+      "assembly": [
+        {"step": 1, "component": "horseshoe-magnet", "role": "磁场装置", "connectsTo": ["electric-motor", "hand-generator"]},
+        {"step": 2, "component": "electric-motor", "role": "通电线圈转动模型", "connectsTo": ["dry-cell", "knife-switch", "copper-wire"]},
+        {"step": 3, "component": "dry-cell", "role": "直流电源", "connectsTo": ["knife-switch", "electric-motor"]},
+        {"step": 4, "component": "hand-generator", "role": "线圈切割磁感线模型", "connectsTo": ["light-bulb", "copper-wire"]},
+        {"step": 5, "component": "light-bulb", "role": "发电现象指示灯", "connectsTo": ["hand-generator"]}
+      ],
+      "camera": [4.8, 3.8, 8.2],
+      "target": [0, 1.0, 0]
+    },
+    "chemistry-crude-salt-purification": {
+      "title": "粗盐中难溶性杂质的去除",
+      "subject": "chemistry",
+      "stage": "junior",
+      "curriculumBasis": "义务教育化学学生必做实验",
+      "needsProcessButton": true,
+      "components": ["glass-vessel", "liquid-fill", "glass-rod", "funnel", "filter-paper", "evaporating-dish", "tripod", "wire-gauze-ring", "alcohol-lamp", "flame", "electronic-balance", "lab-bench"],
+      "assembly": [
+        {"step": 1, "component": "electronic-balance", "role": "称量粗盐和产物", "connectsTo": ["lab-bench"]},
+        {"step": 2, "component": "glass-vessel", "role": "溶解烧杯", "connectsTo": ["lab-bench"]},
+        {"step": 3, "component": "liquid-fill", "role": "粗盐溶液", "connectsTo": ["glass-vessel"]},
+        {"step": 4, "component": "glass-rod", "role": "搅拌引流", "connectsTo": ["glass-vessel", "funnel"]},
+        {"step": 5, "component": "funnel", "role": "过滤漏斗", "connectsTo": ["glass-vessel", "filter-paper"]},
+        {"step": 6, "component": "filter-paper", "role": "滤纸", "connectsTo": ["funnel"]},
+        {"step": 7, "component": "evaporating-dish", "role": "蒸发皿", "connectsTo": ["tripod", "wire-gauze-ring"]},
+        {"step": 8, "component": "alcohol-lamp", "role": "蒸发加热", "connectsTo": ["flame", "evaporating-dish"]}
+      ],
+      "camera": [5.0, 4.0, 8.6],
+      "target": [0, 1.0, 0]
+    },
+    "chemistry-acid-base-properties": {
+      "title": "常见酸、碱的化学性质",
+      "subject": "chemistry",
+      "stage": "junior",
+      "curriculumBasis": "义务教育化学常见酸、碱、盐",
+      "needsProcessButton": true,
+      "components": ["test-tube-rack", "test-tube", "dropper-pipette", "reagent-bottle", "ph-meter", "glass-rod", "label-badge", "lab-bench"],
+      "assembly": [
+        {"step": 1, "component": "test-tube-rack", "role": "试管架", "connectsTo": ["lab-bench"]},
+        {"step": 2, "component": "test-tube", "role": "分组反应试管", "connectsTo": ["test-tube-rack"]},
+        {"step": 3, "component": "reagent-bottle", "role": "酸、碱和指示剂试剂瓶", "connectsTo": ["lab-bench"]},
+        {"step": 4, "component": "dropper-pipette", "role": "滴加试剂", "connectsTo": ["test-tube", "reagent-bottle"]},
+        {"step": 5, "component": "ph-meter", "role": "酸碱性读数", "connectsTo": ["test-tube"]},
+        {"step": 6, "component": "glass-rod", "role": "蘸取和搅拌", "connectsTo": ["test-tube"]}
+      ],
+      "camera": [4.8, 3.8, 8.0],
+      "target": [0, 0.9, 0]
+    },
+    "chemistry-solution-preparation": {
+      "title": "一定溶质质量分数溶液的配制",
+      "aliases": ["配制一定溶质质量分数的溶液"],
+      "subject": "chemistry",
+      "stage": "junior",
+      "curriculumBasis": "义务教育化学溶液与定量实验",
+      "needsProcessButton": true,
+      "components": ["electronic-balance", "spatula", "watch-glass", "reaction-beaker", "graduated-cylinder", "glass-rod", "funnel", "volumetric-flask", "wash-bottle", "lab-bench"],
+      "assembly": [
+        {"step": 1, "component": "electronic-balance", "role": "称量固体溶质", "connectsTo": ["watch-glass"]},
+        {"step": 2, "component": "spatula", "role": "取用固体", "connectsTo": ["watch-glass"]},
+        {"step": 3, "component": "reaction-beaker", "role": "溶解烧杯", "connectsTo": ["glass-rod", "wash-bottle"]},
+        {"step": 4, "component": "graduated-cylinder", "role": "量取液体", "connectsTo": ["reaction-beaker"]},
+        {"step": 5, "component": "volumetric-flask", "role": "定容容器", "connectsTo": ["funnel", "wash-bottle"]},
+        {"step": 6, "component": "glass-rod", "role": "搅拌引流", "connectsTo": ["reaction-beaker", "volumetric-flask"]}
+      ],
+      "camera": [5.2, 4.0, 8.6],
+      "target": [0, 1.0, 0]
+    },
+    "chemistry-water-purification": {
+      "title": "过滤、蒸发等水的净化基本操作",
+      "aliases": ["水的净化", "过滤、蒸发", "过滤蒸发"],
+      "subject": "chemistry",
+      "stage": "junior",
+      "curriculumBasis": "义务教育化学水的净化基本操作",
+      "needsProcessButton": true,
+      "components": ["reaction-beaker", "glass-rod", "funnel", "filter-paper", "evaporating-dish", "tripod", "wire-gauze-ring", "alcohol-lamp", "liebig-condenser", "distillation-flask", "lab-bench"],
+      "assembly": [
+        {"step": 1, "component": "reaction-beaker", "role": "待净化混合物", "connectsTo": ["glass-rod", "funnel"]},
+        {"step": 2, "component": "glass-rod", "role": "搅拌与引流", "connectsTo": ["reaction-beaker", "funnel"]},
+        {"step": 3, "component": "funnel", "role": "过滤漏斗", "connectsTo": ["filter-paper", "reaction-beaker"]},
+        {"step": 4, "component": "filter-paper", "role": "截留不溶性杂质", "connectsTo": ["funnel"]},
+        {"step": 5, "component": "evaporating-dish", "role": "蒸发皿", "connectsTo": ["tripod", "wire-gauze-ring"]},
+        {"step": 6, "component": "alcohol-lamp", "role": "安全加热演示", "connectsTo": ["evaporating-dish"]},
+        {"step": 7, "component": "liebig-condenser", "role": "蒸馏冷凝", "connectsTo": ["distillation-flask"]}
+      ],
+      "camera": [5.2, 4.0, 8.6],
+      "target": [0, 1.0, 0]
+    },
+    "biology-microscope-plant-cell": {
+      "title": "制作并观察植物细胞临时装片",
+      "aliases": ["练习使用光学显微镜", "光学显微镜使用"],
+      "subject": "biology",
+      "stage": "junior",
+      "curriculumBasis": "义务教育生物学显微镜与细胞观察",
+      "needsProcessButton": true,
+      "components": ["optical-microscope", "glass-slide", "dropper-pipette", "dissecting-kit", "stained-leaf-specimen", "lab-bench"],
+      "assembly": [
+        {"step": 1, "component": "optical-microscope", "role": "光学显微镜", "connectsTo": ["lab-bench"]},
+        {"step": 2, "component": "glass-slide", "role": "载玻片", "connectsTo": ["optical-microscope"]},
+        {"step": 3, "component": "dropper-pipette", "role": "滴加清水或染液", "connectsTo": ["glass-slide"]},
+        {"step": 4, "component": "stained-leaf-specimen", "role": "植物表皮材料", "connectsTo": ["glass-slide"]},
+        {"step": 5, "component": "dissecting-kit", "role": "夹取盖玻片", "connectsTo": ["glass-slide"]}
+      ],
+      "camera": [4.0, 3.2, 7.2],
+      "target": [0, 0.9, 0]
+    },
+    "biology-microscope-mouth-epithelium": {
+      "title": "制作并观察人口腔上皮细胞临时装片",
+      "subject": "biology",
+      "stage": "junior",
+      "curriculumBasis": "义务教育生物学动物细胞观察",
+      "needsProcessButton": true,
+      "components": ["optical-microscope", "glass-slide", "dropper-pipette", "dissecting-kit", "reagent-bottle", "lab-bench"],
+      "assembly": [
+        {"step": 1, "component": "optical-microscope", "role": "光学显微镜", "connectsTo": ["lab-bench"]},
+        {"step": 2, "component": "glass-slide", "role": "载玻片和生理盐水", "connectsTo": ["optical-microscope"]},
+        {"step": 3, "component": "reagent-bottle", "role": "稀碘液", "connectsTo": ["dropper-pipette"]},
+        {"step": 4, "component": "dropper-pipette", "role": "滴加染液", "connectsTo": ["glass-slide"]},
+        {"step": 5, "component": "dissecting-kit", "role": "夹取盖玻片", "connectsTo": ["glass-slide"]}
+      ],
+      "camera": [4.0, 3.2, 7.2],
+      "target": [0, 0.9, 0]
+    },
+    "chemistry-electrolysis": {
+      "canonicalId": "chemistry-electrolysis",
+      "title": "水的组成：电解水实验",
+      "subject": "chemistry",
+      "stage": "junior",
+      "curriculumBasis": "初中化学水的组成与电解水实验",
+      "controllerId": "chemistry-water-electrolysis",
+      "requiredComponents": ["chem-stand", "electrolysis-cell", "graduated-cylinder", "glass-tube", "test-tube-clamp", "power-supply", "copper-wire"],
+      "optionalComponents": ["liquid-fill", "particle-cloud", "lab-bench", "label-badge"],
+      "forbiddenComponents": ["reagent-bottle", "dropper-pipette", "burette", "conical-flask", "alcohol-lamp", "flame", "distillation-flask"],
+      "components": ["lab-bench", "chem-stand", "electrolysis-cell", "graduated-cylinder", "glass-tube", "test-tube-clamp", "power-supply", "copper-wire", "liquid-fill", "particle-cloud", "label-badge"],
+      "defaults": {"voltage_V": 6, "time_s": 0, "running": false},
+      "fields": [
+        {"key": "voltage_V", "label": "电解电压", "min": 0, "max": 12, "step": 0.5, "unit": "V"},
+        {"key": "time_s", "label": "电解时间", "min": 0, "max": 300, "step": 1, "unit": "s"},
+        {"key": "running", "label": "电解状态", "min": 0, "max": 1, "step": 1, "unit": ""}
+      ],
+      "headers": ["电压/V", "时间/s", "氢气体积/mL", "氧气体积/mL", "体积比", "状态"],
+      "steps": ["向电解槽中加入电解质水溶液并连接两侧集气装置。", "接通低压直流电源，观察两极气泡和气体体积变化。", "比较阴极与阳极气体体积，检验氢气和氧气并得出结论。"],
+      "coordinateFrame": {
+        "unit": "scene-unit",
+        "origin": "lab-bench-top",
+        "anchors": {
+          "bench": [0, 0, 0],
+          "stand": [-1.05, 0.12, 0],
+          "cell": [0, 0.78, 0],
+          "liquid": [0, 0.82, 0],
+          "leftCylinder": [-0.48, 1.42, 0],
+          "rightCylinder": [0.48, 1.42, 0],
+          "leftTube": [-0.32, 1.1, 0],
+          "rightTube": [0.32, 1.1, 0],
+          "clamp": [0, 1.5, 0],
+          "power": [1.25, 0.55, -0.2],
+          "wire": [0.65, 0.75, 0],
+          "particles": [0, 1.05, 0],
+          "label": [-0.85, 1.95, -0.25]
+        }
+      },
+      "portConnectionPolicy": "prefer-ports",
+      "assembly": [
+        {"step": 1, "instanceId": "bench", "component": "lab-bench", "role": "化学实验台", "anchor": "bench", "connectsTo": []},
+        {"step": 2, "instanceId": "stand", "component": "chem-stand", "role": "铁架台", "anchor": "stand", "parent": "bench", "parentPort": "surface", "childPort": "base", "offset": [-1.05, 0.04, 0]},
+        {"step": 3, "instanceId": "cell", "component": "electrolysis-cell", "role": "电解槽与电极", "anchor": "cell", "parent": "stand", "parentPort": "clampMount", "childPort": "standMount"},
+        {"step": 4, "instanceId": "liquid", "component": "liquid-fill", "role": "电解质水溶液", "anchor": "liquid", "parent": "cell", "parentPort": "liquid", "childPort": "container"},
+        {"step": 5, "instanceId": "leftCylinder", "component": "graduated-cylinder", "role": "阴极集气筒", "anchor": "leftCylinder", "parent": "cell", "parentPort": "leftOutlet", "childPort": "mouth", "props": {"inverted": true}},
+        {"step": 6, "instanceId": "rightCylinder", "component": "graduated-cylinder", "role": "阳极集气筒", "anchor": "rightCylinder", "parent": "cell", "parentPort": "rightOutlet", "childPort": "mouth", "props": {"inverted": true}},
+        {"step": 7, "instanceId": "leftTube", "component": "glass-tube", "role": "阴极导管", "anchor": "leftTube", "parent": "leftCylinder", "portConnections": [{"target": "leftCylinder", "targetPort": "tubeInlet", "port": "endA"}, {"target": "cell", "targetPort": "leftOutlet", "port": "endB"}]},
+        {"step": 8, "instanceId": "rightTube", "component": "glass-tube", "role": "阳极导管", "anchor": "rightTube", "parent": "rightCylinder", "portConnections": [{"target": "rightCylinder", "targetPort": "tubeInlet", "port": "endA"}, {"target": "cell", "targetPort": "rightOutlet", "port": "endB"}]},
+        {"step": 9, "instanceId": "clamp", "component": "test-tube-clamp", "role": "夹持装置", "anchor": "clamp", "parent": "stand", "parentPort": "clampMount", "childPort": "standMount"},
+        {"step": 10, "instanceId": "power", "component": "power-supply", "role": "低压直流电源", "anchor": "power", "connectsTo": ["cell"]},
+        {"step": 11, "instanceId": "wire", "component": "copper-wire", "role": "电路导线", "anchor": "wire", "portConnections": [{"target": "power", "targetPort": "positive", "port": "endA"}, {"target": "cell", "targetPort": "leftTerminal", "port": "endB"}]},
+        {"step": 12, "instanceId": "particles", "component": "particle-cloud", "role": "两极气体动态", "anchor": "particles", "parent": "cell", "parentPort": "liquid", "childPort": "container"},
+        {"step": 13, "instanceId": "label", "component": "label-badge", "role": "氢气/氧气标注", "anchor": "label", "parent": "particles", "parentPort": "container", "childPort": "target"}
+      ],
+      "camera": [4.4, 3.8, 8.2],
+      "target": [0, 1.0, 0]
+    },
+    "biology-root-tip-mitosis": {
+      "title": "观察根尖细胞分裂",
+      "subject": "biology",
+      "stage": "junior",
+      "curriculumBasis": "义务教育生物学细胞分裂观察",
+      "needsProcessButton": false,
+      "components": ["optical-microscope", "glass-slide", "bio-prepared-slides", "label-badge", "lab-bench"],
+      "assembly": [
+        {"step": 1, "component": "optical-microscope", "role": "光学显微镜", "connectsTo": ["lab-bench"]},
+        {"step": 2, "component": "bio-prepared-slides", "role": "根尖细胞分裂切片", "connectsTo": ["glass-slide"]},
+        {"step": 3, "component": "glass-slide", "role": "载玻片", "connectsTo": ["optical-microscope"]},
+        {"step": 4, "component": "label-badge", "role": "分裂时期标注", "connectsTo": ["bio-prepared-slides"]}
+      ],
+      "camera": [4.0, 3.2, 7.2],
+      "target": [0, 0.9, 0]
+    }
+  }
+}

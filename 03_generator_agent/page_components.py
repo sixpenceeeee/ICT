@@ -289,12 +289,21 @@ def render_model_controls(specs):
     browser audits continue to work unchanged.
     """
     controls = []
+    seen = set()
     for raw in specs or []:
         spec = dict(raw)
         kind = spec.get("kind", "number")
         label = spec.get("label", spec.get("id", "参数"))
         marker = spec.get("marker", "data-solver-input")
         marker_value = spec.get("marker_value")
+        # 一个逻辑参数只能对应一个参数块。旧模板有时会把同一字段
+        # 同时加入 number 和 range 两份 spec，导致页面出现两组完全相同的控件。
+        # dual 本身已经包含数字输入和滑块，因此保留第一次声明即可。
+        dedupe_key = (str(marker), str(marker_value) if marker_value is not None
+                      else str(spec.get("id", "")))
+        if dedupe_key in seen:
+            continue
+        seen.add(dedupe_key)
         extra_attrs = spec.get("extra_attrs")
         aria = spec.get("aria_label", label)
         if kind == "text":

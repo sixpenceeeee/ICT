@@ -1,0 +1,24 @@
+{
+  "id": "oracle",
+  "title": "甲骨文 · OracleLab",
+  "subject": "history",
+  "subjectZh": "历史",
+  "stageZh": "初中",
+  "description": "从一道裂纹，到一个字，到一段历史：在殷墟的黄昏里用烧红的木条灼烧钻凿过的龟甲，看兆纹裂成“卜”字的样子；用墨包拓下《甲骨文合集》12870 的“四方来雨”卜辞，逐句读出商王的问话；拖动三千年时间轴，看“日”“木”“人”从甲骨文变成楷书；像学者那样收集证据释读一个字，再跟着王国维用甲骨印证《史记》的商王世系。",
+  "knowledge": "甲骨占卜、墨拓与卜辞、象形·会意·假借、二重证据法",
+  "route": "/labs/oracle",
+  "sourceChunk": "Page-pCDo6M1i.js",
+  "pageId": "Page-pCDo6M1i",
+  "encrypted": true,
+  "sourceBytes": 96011,
+  "sharedChunks": [
+    "classroom-DZbhOgYV.js",
+    "index-Ch3WoReZ.js",
+    "meta-BOm49RId.js",
+    "stage-DwTccx_R.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

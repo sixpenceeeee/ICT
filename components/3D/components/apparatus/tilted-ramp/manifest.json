@@ -1,0 +1,43 @@
+{
+  "id": "tilted-ramp",
+  "exportName": "TiltedRamp",
+  "zhName": "可倾角斜面轨道",
+  "category": "mechanics",
+  "categoryZh": "力学与测量",
+  "discipline": "physics",
+  "sourceSymbol": "oh",
+  "author": "extracted",
+  "description": "力学铝合金导轨与卡槽滑道",
+  "defaults": {
+    "angle": 0.14
+  },
+  "propsSchema": [
+    {
+      "key": "angle",
+      "type": "number",
+      "default": 0.14,
+      "desc": "斜面倾角（弧度）"
+    }
+  ],
+  "showBench": true,
+  "needsTime": false,
+  "interactiveToggle": null,
+  "camera": [
+    2.8,
+    2.6,
+    5.2
+  ],
+  "target": [
+    0,
+    1,
+    0
+  ],
+  "usedInCount": 3,
+  "usedInExperiments": [
+    "high-phys-ticker",
+    "high-phys-newton",
+    "high-phys-momentum"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js"
+}

@@ -7,9 +7,13 @@ llm.py —— 大模型调用的统一封装（零第三方依赖，只用 Pytho
 改一下 .env 里的三个值就能切换，业务代码一个字都不用动。
 """
 
+import http.client
 import json
 import os
+import socket
+import ssl
 import sys
+import time
 import urllib.error
 import urllib.request
 
@@ -71,9 +75,115 @@ def get_config():
     }
 
 
-# ============ 2. 核心：发一次 HTTP 请求 ============
+# ============ 2. 网络层：会重试，也会换路 ============
+#
+# 为什么要这一层：2026-11-23 跑「探究二力平衡」时挂在这里——
+#     SSL: UNEXPECTED_EOF_WHILE_READING
+# 排查结论是**网络瞬时抖动**，不是配置错：同一个 key、同一个 base_url，
+# 过几分钟再调就正常回了「你好」。可原来的代码一次失败就 raise，
+# 整条流水线中止，一次抖动废掉一次生成。
+#
+# 还有一个 Windows 特有的坑：urllib 会读注册表里的系统代理（如 127.0.0.1:7897），
+# 于是 Python 走代理，而 git bash 里的 curl 不读注册表、走直连——两边表现不一致，
+# 很容易误判成「Python 坏了」。国内模型的 base_url 往往直连更稳，
+# 所以这里备好「代理 / 直连」两条路线，TLS 握手失败就换一条再试。
 
-def call_llm(messages, temperature=0.3, timeout=120, max_tokens=None):
+# 这些异常属于「再试一次可能就好」，不是配置问题
+_TRANSIENT_EXC = (
+    ssl.SSLError,
+    ssl.SSLEOFError,
+    socket.timeout,
+    TimeoutError,
+    ConnectionResetError,
+    ConnectionAbortedError,
+    ConnectionRefusedError,
+    http.client.RemoteDisconnected,
+    http.client.IncompleteRead,
+    OSError,
+)
+
+# 值得重试的 HTTP 状态：限流 + 网关/服务端临时故障
+_RETRY_HTTP = {408, 429, 500, 502, 503, 504}
+
+
+def _brief(e):
+    """把异常压成一行，便于在重试提示里显示。"""
+    msg = str(getattr(e, "reason", "") or e)
+    return msg.replace("\n", " ")[:90]
+
+
+def _is_transient(exc):
+    """这次失败值不值得再试一次。"""
+    if isinstance(exc, urllib.error.HTTPError):
+        return exc.code in _RETRY_HTTP
+    if isinstance(exc, urllib.error.URLError):
+        return isinstance(exc.reason, _TRANSIENT_EXC)
+    return isinstance(exc, _TRANSIENT_EXC)
+
+
+def _routes():
+    """可尝试的路线：[(说明, opener), ...]。有系统代理就先代理，再直连。"""
+    try:
+        proxies = urllib.request.getproxies()
+    except Exception:
+        proxies = {}
+    out = []
+    if proxies.get("https") or proxies.get("http"):
+        out.append(("系统代理 " + (proxies.get("https") or proxies.get("http")),
+                    urllib.request.build_opener()))
+    out.append(("直连", urllib.request.build_opener(urllib.request.ProxyHandler({}))))
+    return out
+
+
+def _post(req_factory, timeout, retries):
+    """发出请求，带重试与换路；返回解析后的 JSON。"""
+    routes = _routes()
+    total = max(1, retries) * len(routes)
+    last = None
+    for attempt in range(1, total + 1):
+        label, opener = routes[(attempt - 1) % len(routes)]
+        try:
+            with opener.open(req_factory(), timeout=timeout) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            if not _is_transient(e):
+                raise                      # 401/403/400 是配置问题，重试没意义
+            last = e
+            detail = "HTTP %s" % e.code
+        except Exception as e:
+            if not _is_transient(e):
+                raise
+            last = e
+            detail = "%s: %s" % (type(e).__name__, _brief(e))
+        if attempt < total:
+            wait = min(8.0, 1.5 ** (attempt - 1))
+            sys.stderr.write("   [重试 %d/%d] %s 失败（%s），%.1fs 后换路重试\n"
+                             % (attempt, total - 1, label, detail, wait))
+            time.sleep(wait)
+    raise last if last is not None else RuntimeError("请求失败，但没有捕获到异常")
+
+
+def _network_hint(cfg, exc):
+    """重试全部失败后，给一条能直接照做的排查建议。"""
+    lines = [
+        "网络请求失败，已自动重试 %s 次仍不通。" % os.getenv("LLM_MAX_RETRIES", "3"),
+        "  接口地址：%s" % cfg["base_url"],
+        "  模型名：%s" % cfg["model"],
+        "  最后一次错误：%s: %s" % (type(exc).__name__, _brief(exc)),
+        "",
+        "按顺序排查（每步都能 10 秒内确认）：",
+        "  1) 代理：系统代理开着但代理软件没启动，最常表现为 TLS 握手被掐断。",
+        "     先试关掉代理（或让代理规则直连这个域名）再跑一次。",
+        "  2) 自己验一下线路：python llm.py 会打印配置并做一次真实调用。",
+        "  3) 地址末尾要带 /v1（如 .../compatible-mode/v1），不要带斜杠结尾。",
+        "  4) key 与模型名要匹配：key 是哪个平台的，就要用那个平台开通的模型。",
+    ]
+    return "\n".join(lines)
+
+
+# ============ 3. 核心：发一次 HTTP 请求 ============
+
+def call_llm(messages, temperature=0.3, timeout=120, max_tokens=None, retries=None):
     """把 messages 发给大模型，返回 (文本结果, 是否是假数据)。
 
     messages 是一个列表，格式就是 OpenAI 的标准格式：
@@ -83,6 +193,9 @@ def call_llm(messages, temperature=0.3, timeout=120, max_tokens=None):
     max_tokens 一定要在生成大段内容（例如整个 HTML）时显式给足。
     不传的话走平台默认值（DeepSeek 是 4096），一个完整教学页面很容易被截断，
     表现就是"输出到一半没了"，然后校验报"结尾不是 </html>"。
+
+    retries：网络失败时最多试几轮（每轮会换一条路线：代理 ↔ 直连）。
+    也可以用环境变量 LLM_MAX_RETRIES 统一改，默认 3。
     """
     cfg = get_config()
 
@@ -99,27 +212,36 @@ def call_llm(messages, temperature=0.3, timeout=120, max_tokens=None):
     if max_tokens:
         payload["max_tokens"] = max_tokens
 
-    req = urllib.request.Request(
-        url=cfg["base_url"] + "/chat/completions",
-        data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-        headers={
-            "Content-Type": "application/json",
-            "Authorization": "Bearer " + cfg["api_key"],
-        },
-        method="POST",
-    )
+    body_bytes = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+
+    def make_req():
+        # 每次重试都要新的 Request：body 被读过一次就不能再用
+        return urllib.request.Request(
+            url=cfg["base_url"] + "/chat/completions",
+            data=body_bytes,
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + cfg["api_key"],
+            },
+            method="POST",
+        )
+
+    if retries is None:
+        try:
+            retries = int(os.getenv("LLM_MAX_RETRIES", "3"))
+        except ValueError:
+            retries = 3
 
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            body = json.loads(resp.read().decode("utf-8"))
+        body = _post(make_req, timeout, retries)
     except urllib.error.HTTPError as e:
         detail = e.read().decode("utf-8", "ignore")[:500]
         raise RuntimeError(
             "调用失败，HTTP %s\n返回内容：%s\n\n"
             "常见原因：key 不对 / 模型名写错 / 这个模型没开通 / base_url 少了 /v1" % (e.code, detail)
         )
-    except urllib.error.URLError as e:
-        raise RuntimeError("网络连不上：%s\n检查一下 base_url，或者有没有开代理" % e.reason)
+    except Exception as e:
+        raise RuntimeError(_network_hint(cfg, e))
 
     # 标准的 OpenAI 返回结构里，正文在 choices[0].message.content
     choice = body["choices"][0]
@@ -136,3 +258,34 @@ def call_llm(messages, temperature=0.3, timeout=120, max_tokens=None):
         )
 
     return content, False
+
+
+# ============ 4. 自检：出问题先跑这个 ============
+# 用法（在 01_single_agent 目录下）：python llm.py
+
+if __name__ == "__main__":
+    load_env()
+    c = get_config()
+    print("配置文件：%s" % (".env" if os.path.exists(
+        os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")) else "（未找到 .env，用默认值）"))
+    print("  api_key  ：%s" % ("已设置（%d 位）" % len(c["api_key"]) if c["api_key"] else "未设置 → 会返回假数据"))
+    print("  base_url ：%s" % c["base_url"])
+    print("  model    ：%s" % c["model"])
+    try:
+        routes = urllib.request.getproxies()
+        print("  系统代理 ：%s" % (routes.get("https") or routes.get("http") or "无"))
+    except Exception:
+        pass
+    print()
+    if not c["api_key"]:
+        print("没有 key，跳过真实调用。")
+        sys.exit(0)
+    print("发一次最小请求……")
+    t0 = time.time()
+    try:
+        txt, mock = call_llm([{"role": "user", "content": "只回复两个字：你好"}],
+                             temperature=0, timeout=30, max_tokens=20)
+    except Exception as e:
+        print("\n[失败] %s" % e)
+        sys.exit(1)
+    print("[成功] 耗时 %.1fs，模型回复：%s" % (time.time() - t0, txt.strip()[:50]))

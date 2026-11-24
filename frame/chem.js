@@ -79,9 +79,9 @@
 
   function drawBG() {
     var g = ctx.createLinearGradient(0, 0, 0, DH);
-    g.addColorStop(0, '#f8fbfe');
-    g.addColorStop(0.55, '#eaf2f9');
-    g.addColorStop(1, '#dfe9f3');
+    g.addColorStop(0, '#10283a');
+    g.addColorStop(0.55, '#16384d');
+    g.addColorStop(1, '#0b1f2e');
     ctx.fillStyle = g;
     ctx.fillRect(-300, -300, DW + 600, DH + 600);
 
@@ -89,7 +89,7 @@
     ctx.save();
     ctx.filter = 'blur(3px)';
     ctx.globalAlpha = 0.42;
-    var gt = ['#cbdbe9', '#d6e4f0', '#c4d6e6'];
+    var gt = ['#274b62', '#315a70', '#23445a'];
     for (var q = 0; q < 7; q++) {
       var bx = 12 + q * 128;
       var bh = 42 + (q % 3) * 16;
@@ -99,39 +99,39 @@
     }
     for (var w2 = 0; w2 < 4; w2++) {
       rr(58 + w2 * 232, 58, 34, 40, 4);
-      ctx.fillStyle = 'rgba(222,235,245,0.85)';
+      ctx.fillStyle = 'rgba(99,157,185,0.28)';
       ctx.fill();
     }
     ctx.filter = 'none';
     ctx.globalAlpha = 0.55;
-    ctx.fillStyle = '#d7e4f0';
+    ctx.fillStyle = '#31566d';
     ctx.fillRect(0, 96, DW, 6);
     ctx.fillRect(0, 40, DW, 3);
     var xs = [18, 92, 640, 726, 806];
     for (var i = 0; i < xs.length; i++) {
       var hgt = 30 + (i % 3) * 12;
       rr(xs[i], 96 - hgt, 22 + (i % 2) * 8, hgt, 4);
-      ctx.fillStyle = 'rgba(198,216,232,0.75)';
+      ctx.fillStyle = 'rgba(100,160,188,0.32)';
       ctx.fill();
     }
     ctx.globalAlpha = 1;
     // 窗格光带
     var lg = ctx.createLinearGradient(0, 0, DW, 0);
     lg.addColorStop(0, 'rgba(255,255,255,0)');
-    lg.addColorStop(0.42, 'rgba(255,255,255,0.55)');
-    lg.addColorStop(0.62, 'rgba(255,255,255,0)');
+    lg.addColorStop(0.42, 'rgba(135,211,255,0.2)');
+    lg.addColorStop(0.62, 'rgba(135,211,255,0)');
     ctx.fillStyle = lg;
     ctx.fillRect(-300, 0, DW + 600, 330);
     ctx.restore();
 
     // 实验台面
     var tg = ctx.createLinearGradient(0, 330, 0, DH);
-    tg.addColorStop(0, '#f2f7fb');
-    tg.addColorStop(0.4, '#e3ecf5');
-    tg.addColorStop(1, '#d2dfeb');
+    tg.addColorStop(0, '#1d3a4d');
+    tg.addColorStop(0.4, '#142d3d');
+    tg.addColorStop(1, '#0b1c2a');
     ctx.fillStyle = tg;
     ctx.fillRect(-300, 330, DW + 600, DH + 200);
-    ctx.strokeStyle = 'rgba(176,198,218,0.85)';
+    ctx.strokeStyle = 'rgba(104,181,218,0.68)';
     ctx.lineWidth = 1.6;
     ctx.beginPath();
     ctx.moveTo(-300, 330.5);

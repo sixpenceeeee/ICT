@@ -72,7 +72,11 @@ PULLEY_LAYOUTS = (
 )
 STAGE_CSS = (
     '.physics-stage{display:grid;grid-template-rows:minmax(0,1fr) auto;height:100%;min-width:0;max-width:100%;overflow:hidden}'
-    '.physics-plot{position:relative;min-height:0;min-width:0;max-width:100%;overflow:hidden}.physics-plot canvas{position:absolute;inset:0;max-width:100%}'
+    '.physics-stage:has(.component3d-stage){height:100%;min-height:100%}'
+    '.physics-plot{position:relative;height:100%;min-height:0;min-width:0;max-width:100%;overflow:hidden}.physics-plot canvas{position:absolute;inset:0;max-width:100%}'
+    '.exp-canvas-box:has(.component3d-stage){background:linear-gradient(180deg,#edf7fc,#d9eaf3)!important}'
+    '.component3d-stage{position:absolute;inset:0;width:100%;height:100%;min-height:0;overflow:hidden;background:linear-gradient(180deg,#edf7fc,#d9eaf3)}'
+    '.component3d-stage>canvas{position:absolute;inset:0;z-index:0;display:block;width:100%!important;height:100%!important}.component3d-overlay{position:absolute;inset:0;z-index:1;overflow:hidden;opacity:0;transition:opacity .18s ease}.component3d-overlay:has(.scene-shell[data-scene-ready="true"]){opacity:1}.component3d-overlay canvas{display:block;width:100%!important;height:100%!important}'
     '.physics-key{display:flex;justify-content:center;flex-wrap:wrap;gap:0 0.6em;'
     'margin:0;padding:0.25em 0.6em}'
     '.exp-field input{min-width:0;max-width:100%;box-sizing:border-box}'
@@ -81,11 +85,20 @@ STAGE_CSS = (
 )
 
 
-def _stage(key, visual, aria, legend):
+def _stage(key, visual, aria, legend, component_ids=(), gallery_scene_id=""):
     labels = "".join(f"<span>{html.escape(label)}</span>" for label in legend)
+    if component_ids:
+        ids = html.escape(",".join(component_ids), quote=True)
+        scene_attr = html.escape(gallery_scene_id, quote=True)
+        plot = (f'<div class="component3d-stage" role="img" aria-label="{html.escape(aria)}" '
+                f'data-scene-engine="COMPONENTS3D" data-scene-id="{scene_attr}">'
+                f'<canvas id="{key}-fallback" class="component3d-fallback" data-visual-type="apparatus" aria-hidden="true" hidden></canvas>'
+                f'<div id="{key}-scene" class="component3d-overlay" data-components3d="{ids}"></div></div>')
+    else:
+        plot = f'<canvas id="{key}-scene" data-visual-type="{visual}" aria-label="{aria}"></canvas>'
     return ('<div class="physics-stage"><div class="physics-plot">'
-            f'<canvas id="{key}-scene" data-visual-type="{visual}" aria-label="{aria}"></canvas></div>'
-            f'<p class="exp-note physics-key {key}-key">{labels}</p></div>')
+            f'{plot}</div>'
+            f'<p class="physics-key {key}-key">{labels}</p></div>')
 
 
 def _components(req, defaults, title):
@@ -156,8 +169,10 @@ def _generic_physics_controls(model, initial):
     return _controls(model, initial, _generic_input_specs(model))
 
 
-def _actions(key, model, components, preset_labels):
-    buttons = [("btn-reset", "重置参数", False)]
+def _actions(key, model, components, preset_labels, gallery_scene_id=""):
+    # 完整 3D 实验必须提供明确的过程演示入口；不能只停留在器材组装。
+    buttons = ([ ("gallery-run", "开始演示", True) ] if gallery_scene_id else [])
+    buttons.append(("btn-reset", "重置参数", False))
     presets = {}
     comparison = ""
     if "comparison" in components:
@@ -317,7 +332,7 @@ def render_thin_lens(req):
         "3": controls + actions,
         "4": _result_section("lens", model, comparison),
         "5": render_record_table(("物距 (cm)", "焦距 (cm)", "像距 (cm)", "放大率", "成像状态"), "lens-records"),
-        "6": '<h3>成像规律</h3><p>在光具座上改变物体与凸透镜的距离，观察像的位置和大小。物距等于焦距时没有有限像。'
+        "6": '<h3>成像规律</h3><p>像的位置和大小由薄透镜成像关系决定。物距等于焦距时没有有限像。'
              '</p><h3>探究问题</h3><p>比较物距小于焦距、位于焦距和两倍焦距之间、等于两倍焦距以及大于两倍焦距时的成像变化。</p>',
         "css": STAGE_CSS,
         "js": _lesson_script("lens", model, initial, presets, "thin_lens", "optics", """
@@ -344,6 +359,7 @@ def _generic_presentation(scene):
         "workPower": "number(result.parallel_force) + ' N × ' + number(request.distance) + ' m = ' + number(result.work) + ' J'",
         "mechanicalEnergy": "result.energy_change === null ? '能量缺口 = ' + number(result.energy_shortfall) + ' J' : number(result.initial_energy) + ' J + ' + number(result.energy_change) + ' J = ' + number(result.final_energy) + ' J'",
         "inclinedPlane": "number(result.pull_force) + ' N × ' + number(request.length) + ' m = ' + number(result.input_work) + ' J'",
+        "springElasticity": "number(request.mass_g / 1000) + ' kg × 9.8 N/kg = ' + number(result.force) + ' N；x = ' + number(result.force) + ' N ÷ ' + number(request.stiffness) + ' N/m = ' + number(result.extension_cm / 100) + ' m = ' + number(result.extension_cm) + ' cm'",
     }
     formula = formulas.get(scene, "number(Object.values(result).find(value => typeof value === 'number')) + ' = ' + number(Object.values(result).find(value => typeof value === 'number'))")
     return f"""
@@ -355,7 +371,7 @@ def _generic_presentation(scene):
 """
 
 
-def render_generic_physics(req, model, scene):
+def render_generic_physics(req, model, scene, gallery_scene_id="", gallery_component_ids=(), gallery_assembly=(), gallery_anchors=()):
     named = {**model, "inputs": {name: label for name, label in model["inputs"].items()}}
     solver = PHYSICS_SOLVERS[model["api"]]
     initial = resolve_inputs(dict(req, 原始需求=request_text(req)), scene, named, solver)
@@ -363,14 +379,17 @@ def render_generic_physics(req, model, scene):
     controls = _generic_physics_controls(model, initial)
     preset_labels = tuple((name, GENERIC_CASE_LABELS.get(name, "对照状态"))
                           for name in list(model["cases"])[1:])
-    actions, presets, comparison = _actions(scene, model, components, preset_labels)
+    actions, presets, comparison = _actions(scene, model, components, preset_labels, gallery_scene_id)
     question = "改变参数并观察求解结果、图示和状态文字的同步变化。"
     if "observations" in components:
         question += "先写下预测，再用预设进行验证。"
+    legend = ("铁架台", "弹簧", "挂钩", "砝码", "刻度尺", "指针") if scene == "springElasticity" else (model["title"], "求解结果", "参数变化")
+    assembly_ids = tuple(gallery_component_ids or ())
     return {
         "1": render_subject_tags("物理", req.get("年级") or "初中") +
              render_learning_goals(req.get("学习目标") or [question]),
-        "2": _stage(scene, model.get("visual", "apparatus"), model["title"] + "示意图", (model["title"], "求解结果", "参数变化")),
+        "2": _stage(scene, model.get("visual", "apparatus"), model["title"] + "示意图", legend,
+                    assembly_ids, gallery_scene_id),
         "3": controls + actions,
         "4": _result_section(scene, model, comparison),
         "5": render_record_table(
@@ -381,11 +400,13 @@ def render_generic_physics(req, model, scene):
         "css": STAGE_CSS,
         "js": _lesson_script(scene, model, initial, presets, scene,
                              model.get("draw", "PHYS.drawLessonModel").replace("PHYS.", ""),
-                             _generic_presentation(scene)),
+                             _generic_presentation(scene), gallery_scene_id, assembly_ids,
+                             gallery_assembly, gallery_anchors),
     }
 
 
-def _lesson_script(key, model, initial, presets, scene, draw, presentation):
+def _lesson_script(key, model, initial, presets, scene, draw, presentation,
+                   gallery_scene_id="", gallery_component_ids=(), gallery_assembly=(), gallery_anchors=()):
     config = json.dumps({"initial": initial, "presets": presets,
                          "fields": list(model["fields"].keys()),
                          "fieldLabels": model["fields"]}, ensure_ascii=False, allow_nan=False)
@@ -413,6 +434,10 @@ def _lesson_script(key, model, initial, presets, scene, draw, presentation):
             if scene == "workPower" else []
         )
     }, ensure_ascii=False, allow_nan=False)
+    gallery_json = json.dumps(str(gallery_scene_id or ""), ensure_ascii=False)
+    component_json = json.dumps(list(gallery_component_ids or ()), ensure_ascii=False)
+    assembly_json = json.dumps(list(gallery_assembly or ()), ensure_ascii=False)
+    anchors_json = json.dumps(dict(gallery_anchors or {}), ensure_ascii=False)
     return "(function () { const config = " + config + ";\n" + Template("""
     const eduModel = EDU_MODEL.define($model_spec);
     window.__EDU_MODEL__ = eduModel;
@@ -425,7 +450,7 @@ def _lesson_script(key, model, initial, presets, scene, draw, presentation):
             ? rangeTarget(source) : document.querySelector('[data-solver-range-for="' + source.id + '"]');
         if (target && target.value !== source.value) target.value = source.value;
     }
-    const cv = document.getElementById('${key}-scene');
+    const cv = document.getElementById('${key}-fallback') || document.getElementById('${key}-scene');
     const error = document.querySelector('[data-solver-error]');
     const formula = document.getElementById('${key}-formula');
     const current = document.getElementById('${key}-current');
@@ -435,6 +460,43 @@ def _lesson_script(key, model, initial, presets, scene, draw, presentation):
     const number = value => VIS.formatNumber(value);
     const stageHint = document.getElementById('pf-stage-hint');
     if (stageHint) stageHint.textContent = '参数变化时同步更新图示';
+    let components3d = null;
+    let galleryRunning = false;
+    const gallerySceneId = $gallery_scene_id;
+    const galleryComponentIds = $gallery_component_ids;
+    const galleryAssembly = $gallery_assembly;
+    const galleryAnchors = $gallery_anchors;
+    const updateComponents3d = (result, request) => {
+        if (components3d && components3d.setProps) {
+            components3d.setProps({ ...request, ...result });
+        }
+        if (components3d && components3d.setRunning) {
+            components3d.setRunning(galleryRunning);
+        }
+    };
+    const mountComponents3d = () => {
+        if (!galleryComponentIds.length) return;
+        const apparatus = document.getElementById('${key}-scene');
+        if (!apparatus) throw new Error('缺少3D装配容器');
+        if (!window.COMPONENTS3D) throw new Error('3D运行时未加载');
+        const mount = window.COMPONENTS3D.mountByNeed
+            ? window.COMPONENTS3D.mountByNeed(apparatus, {
+                id: gallerySceneId || '${key}-assembly',
+                components: galleryComponentIds.map(id => ({id})),
+                assembly: galleryAssembly,
+                anchors: galleryAnchors,
+                uniformAssemblyMode: true
+            })
+            : Promise.reject(new Error('3D独立器材装配运行时未加载'));
+        mount.then(function (controller) { components3d = controller; apparatus.dataset.components3dMounted = 'true'; apparatus.dataset.components3dMode = 'uniform-assembly'; if (lastValid) updateComponents3d(lastValid.result, lastValid.request); })
+          .catch(function (failure) {
+              if (apparatus) {
+                  apparatus.textContent = '3D 器材加载失败：' + (failure && failure.message || failure);
+                  apparatus.dataset.components3dError = 'true';
+              }
+          });
+    };
+    setTimeout(mountComponents3d, 0);
     $presentation
     let snapshot = null;
     let lastValid = null;
@@ -468,7 +530,14 @@ def _lesson_script(key, model, initial, presets, scene, draw, presentation):
             request.__scene = '$scene';
             window.__${prefix}_RESULT__ = result;
             VIS.bindSolverReadouts(result);
+            for (const field of config.fields) {
+                for (const element of document.querySelectorAll('[data-solver-field="' + field + '"]')) {
+                    const value = result[field];
+                    element.textContent = value == null ? '—' : String(value);
+                }
+            }
             PHYS.$draw(cv, request, result);
+            updateComponents3d(result, request);
             lastValid = {request: Object.assign({}, request), result: result};
             formula.textContent = substitution(request, result);
             window.__DATA__ = EDU_MODEL.expose(eduModel, request, result, {
@@ -515,7 +584,20 @@ def _lesson_script(key, model, initial, presets, scene, draw, presentation):
     });
     for (const el of controls) el.addEventListener('change', render);
     for (const [id, values] of Object.entries(config.presets)) optional(id, () => apply(values));
-    optional('btn-reset', () => { snapshot = null; apply(config.initial); });
+    optional('gallery-run', () => {
+        galleryRunning = !galleryRunning;
+        const button = document.getElementById('gallery-run');
+        if (button) button.textContent = galleryRunning ? '暂停演示' : '开始演示';
+        if (components3d && components3d.setRunning) components3d.setRunning(galleryRunning);
+    });
+    optional('btn-reset', () => {
+        snapshot = null;
+        galleryRunning = false;
+        const button = document.getElementById('gallery-run');
+        if (button) button.textContent = '开始演示';
+        if (components3d && components3d.setRunning) components3d.setRunning(false);
+        apply(config.initial);
+    });
     optional('set-baseline', () => {
         snapshot = window.__${prefix}_RESULT__;
         baseline.textContent = snapshot ? summary(snapshot) : '—';
@@ -543,7 +625,10 @@ def _lesson_script(key, model, initial, presets, scene, draw, presentation):
     render();
 })();
     """ ).substitute(key=key, scene=scene, prefix=model["prefix"], solver=model["api"],
-                      model_spec=model_spec,
+                      model_spec=model_spec, gallery_scene_id=gallery_json,
+                      gallery_component_ids=component_json,
+                      gallery_assembly=assembly_json,
+                      gallery_anchors=anchors_json,
                       draw=draw, presentation=presentation)
 
 

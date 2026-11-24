@@ -118,8 +118,12 @@
   function resize() {
     if (!S.cv) return false;
     var box = S.cv.parentNode || S.cv;
-    var w = box.clientWidth || 720;
-    var h = box.clientHeight || 480;
+    // 组件式演示区的 canvas 位于绝对定位的 stage 内，某些浏览器在首帧
+    // 计算布局时会让这个父节点暂时报 0 高度。向外回退到画布容器，避免
+    // mount() 直接失败后只剩下外层的空背景。
+    var fallbackBox = S.cv.closest ? S.cv.closest('.exp-canvas-box') : null;
+    var w = box.clientWidth || (fallbackBox && fallbackBox.clientWidth) || 720;
+    var h = box.clientHeight || (fallbackBox && fallbackBox.clientHeight) || 480;
     if (w < 4 || h < 4) return false;
     S.w = w; S.h = h;
     S.dpr = window.devicePixelRatio || 1;
@@ -149,9 +153,10 @@
     var ctx = S.ctx;
     var tableY = cfg.tableY == null ? S.DH * 0.52 : cfg.tableY;
     var warm = cfg.tone === 'warm';
-    var topC = warm ? '#fdfaf4' : '#f9fcfe';
-    var midC = warm ? '#f4ecdf' : '#eaf2f9';
-    var botC = warm ? '#e8ddca' : '#dfe9f3';
+    var light = cfg.tone === 'light';
+    var topC = light ? '#f5faff' : (warm ? '#2b2119' : '#0d2232');
+    var midC = light ? '#e8f3f8' : (warm ? '#382a1e' : '#143247');
+    var botC = light ? '#dceaf3' : (warm ? '#1d1712' : '#091a28');
 
     var g = ctx.createLinearGradient(0, 0, 0, S.DH);
     g.addColorStop(0, topC);
@@ -163,8 +168,8 @@
 
     // 左上方向光
     var rg = ctx.createRadialGradient(S.DW * 0.24, S.DH * 0.1, 20, S.DW * 0.24, S.DH * 0.1, S.DW * 0.8);
-    rg.addColorStop(0, 'rgba(255,255,255,0.85)');
-    rg.addColorStop(1, 'rgba(255,255,255,0)');
+    rg.addColorStop(0, 'rgba(137,205,255,0.22)');
+    rg.addColorStop(1, 'rgba(137,205,255,0)');
     ctx.fillStyle = rg;
     ctx.fillRect(-420, -420, S.DW + 840, S.DH + 840);
 
@@ -173,7 +178,7 @@
       ctx.save();
       ctx.filter = 'blur(3px)';
       ctx.globalAlpha = 0.4;
-      var cols = ['#cbdbe9', '#d6e4f0', '#c4d6e6'];
+      var cols = ['#23445c', '#2b5068', '#1e3d54'];
       for (var i = 0; i < 8; i++) {
         var bx = 8 + i * (S.DW / 8);
         var bh = 40 + spk(i + 3) * 34;
@@ -183,12 +188,12 @@
       }
       for (var k = 0; k < 3; k++) {
         rr(S.DW * 0.08 + k * S.DW * 0.33, tableY - 96, 34, 44, 5);
-        ctx.fillStyle = 'rgba(224,236,246,0.8)';
+        ctx.fillStyle = 'rgba(88,143,175,0.32)';
         ctx.fill();
       }
       ctx.filter = 'none';
       ctx.globalAlpha = 0.5;
-      ctx.fillStyle = '#d7e4f0';
+      ctx.fillStyle = '#31566d';
       ctx.fillRect(-420, tableY - 56, S.DW + 840, 5);
       ctx.restore();
     }
@@ -197,8 +202,8 @@
     ctx.save();
     var lg = ctx.createLinearGradient(0, 0, S.DW, 0);
     lg.addColorStop(0, 'rgba(255,255,255,0)');
-    lg.addColorStop(0.4, 'rgba(255,255,255,0.5)');
-    lg.addColorStop(0.64, 'rgba(255,255,255,0)');
+    lg.addColorStop(0.4, 'rgba(125,207,255,0.18)');
+    lg.addColorStop(0.64, 'rgba(125,207,255,0)');
     ctx.fillStyle = lg;
     ctx.fillRect(-420, 0, S.DW + 840, tableY);
     ctx.restore();
@@ -206,13 +211,13 @@
     // 台面
     var tg = ctx.createLinearGradient(0, tableY, 0, S.DH);
     if (warm) {
-      tg.addColorStop(0, '#f0e8d9'); tg.addColorStop(0.3, '#e4d9c6'); tg.addColorStop(1, '#cfc2ad');
+      tg.addColorStop(0, '#3a2d21'); tg.addColorStop(0.3, '#2d241c'); tg.addColorStop(1, '#191512');
     } else {
-      tg.addColorStop(0, '#f2f7fb'); tg.addColorStop(0.4, '#e3ecf5'); tg.addColorStop(1, '#d2dfeb');
+      tg.addColorStop(0, '#1b3445'); tg.addColorStop(0.4, '#142a3a'); tg.addColorStop(1, '#0b1b29');
     }
     ctx.fillStyle = tg;
     ctx.fillRect(-420, tableY, S.DW + 840, S.DH + 420);
-    ctx.strokeStyle = warm ? 'rgba(176,161,140,0.8)' : 'rgba(176,198,218,0.85)';
+    ctx.strokeStyle = warm ? 'rgba(205,164,111,0.65)' : 'rgba(102,176,213,0.65)';
     ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.moveTo(-420, tableY + 0.5);
@@ -220,8 +225,8 @@
     ctx.stroke();
     // 台面反光
     var rg2 = ctx.createLinearGradient(0, tableY + 2, 0, tableY + 110);
-    rg2.addColorStop(0, 'rgba(255,255,255,0.7)');
-    rg2.addColorStop(1, 'rgba(255,255,255,0)');
+    rg2.addColorStop(0, 'rgba(116,201,235,0.18)');
+    rg2.addColorStop(1, 'rgba(116,201,235,0)');
     ctx.fillStyle = rg2;
     ctx.fillRect(-420, tableY + 2, S.DW + 840, 108);
 
@@ -1162,9 +1167,6 @@
     if (typeof value !== 'number' || !Number.isFinite(value)) return String(value);
     if (Number.isInteger(value)) return String(value);
     var name = String(key || '').toLowerCase();
-    if (name === 'image_distance_cm' || name === 'magnification') {
-      return Number(value.toPrecision(8)).toString();
-    }
     if (Math.abs(value) < 0.001 && value !== 0) {
       return value.toPrecision(4).replace(/(\.\d*?[1-9])0+(?:e|$)/i, '$1');
     }

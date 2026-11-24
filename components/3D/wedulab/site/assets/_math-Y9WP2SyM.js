@@ -1,0 +1,1 @@
+const b={面填充:"Faces",被遮挡的棱:"Hidden edges",顶点字母:"Labels",坐标轴:"Axes",自动旋转:"auto-rotate",纸面:"Paper",章节:"CHAPTERS","<kbd>←</kbd> <kbd>→</kbd> 切换章节<br><kbd>R</kbd> 重置视角 <kbd>T</kbd> 切换风格<br><kbd>Space</kbd> 播放 / 暂停":"<kbd>←</kbd> <kbd>→</kbd> Switch chapter<br><kbd>R</kbd> Reset view <kbd>T</kbd> Switch style<br><kbd>Space</kbd> Play / pause"};export{b as default};

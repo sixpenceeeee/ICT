@@ -1,0 +1,23 @@
+{
+  "id": "construct",
+  "title": "尺规作图 · ConstructLab",
+  "subject": "math",
+  "subjectZh": "数学",
+  "stageZh": "初中",
+  "description": "尺规作图闯关：只用圆规和直尺完成 12 个经典作图，交点自动生成，按步数评星，可回放最少步数解法；全等判定的翻折叠合演示与 SSA 反例；位似与相似比。",
+  "knowledge": "尺规作图、全等判定、相似、闯关",
+  "route": "/labs/construct",
+  "sourceChunk": "Page-CHlAE5W2.js",
+  "pageId": "Page-CHlAE5W2",
+  "encrypted": true,
+  "sourceBytes": 30170,
+  "sharedChunks": [
+    "LanguageSwitcher-C48tRXL7.js",
+    "confetti-D_DoZ5bY.js",
+    "index-Ch3WoReZ.js",
+    "math-8dAt_f3m.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

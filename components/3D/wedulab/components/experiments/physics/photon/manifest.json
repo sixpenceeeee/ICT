@@ -1,0 +1,31 @@
+{
+  "id": "photon",
+  "title": "光电效应与光子 · PhotonLab",
+  "subject": "physics",
+  "subjectZh": "物理",
+  "stageZh": "高中",
+  "description": "光电效应与波粒二象性：紫外灯照射带负电的锌板，验电器的箔片慢慢合拢；用光电管、电源和灵敏电流计画出伏安特性曲线，找到饱和电流和遏止电压；像密立根那样用汞灯和滤光片测遏止电压，拟合直线求出普朗克常量；看单个光子在屏上一点点堆出干涉条纹，再让电子穿过石墨薄膜打出衍射环。",
+  "knowledge": "光电效应、遏止电压、普朗克常量、波粒二象性",
+  "route": "/labs/photon",
+  "sourceChunk": "Page-DqpwkEEv.js",
+  "pageId": "Page-DqpwkEEv",
+  "encrypted": true,
+  "sourceBytes": 54963,
+  "sharedChunks": [
+    "LanguageSwitcher-C48tRXL7.js",
+    "cells-CbJ_X6_i.js",
+    "classroom-DZbhOgYV.js",
+    "constants-BZgRqbFc.js",
+    "index-Ch3WoReZ.js",
+    "kit-BN5kyFJ6.js",
+    "kit-D2M691He.js",
+    "materials-dUD_ggYy.js",
+    "stage-DwTccx_R.js",
+    "three.module-LqKx5YLA.js",
+    "waves-DR51OOrT.js",
+    "wire-gGswnrWj.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

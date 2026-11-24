@@ -1,0 +1,26 @@
+{
+  "id": "atom",
+  "title": "原子的结构与光谱 · AtomLab",
+  "subject": "physics",
+  "subjectZh": "物理",
+  "stageZh": "高中",
+  "description": "1909—1914，打开原子的五年：在剖开的真空室里数 α 粒子打在荧光屏上的闪光，再穿越到原子尺度，看一个 α 粒子被原子核弹回；转动光栅分光计的望远镜，在目镜里找到氢的四条谱线，用巴耳末公式拟合出里德伯常量；向玻尔的氢原子发射光子，只有能量恰好的才被吸收，落回时发出的正是那几条谱线；扫描弗兰克—赫兹管，看电流等间距地跌落、氖管里一层层亮起光带。",
+  "knowledge": "α 粒子散射、氢原子光谱、能级跃迁、弗兰克—赫兹实验",
+  "route": "/labs/atom",
+  "sourceChunk": "Page-B5_eH8gu.js",
+  "pageId": "Page-B5_eH8gu",
+  "encrypted": true,
+  "sourceBytes": 92261,
+  "sharedChunks": [
+    "LanguageSwitcher-C48tRXL7.js",
+    "classroom-DZbhOgYV.js",
+    "constants-BZgRqbFc.js",
+    "index-Ch3WoReZ.js",
+    "stage-DwTccx_R.js",
+    "three.module-LqKx5YLA.js",
+    "waves-DR51OOrT.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

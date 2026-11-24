@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "3D apparatus manifest",
+  "type": "object",
+  "required": ["id", "exportName", "zhName", "category", "discipline", "defaults", "propsSchema", "entry"],
+  "properties": {
+    "id": { "type": "string", "description": "目录 id，也是 mountApparatusById 的入参" },
+    "exportName": { "type": "string", "description": "组件命名导出" },
+    "zhName": { "type": "string" },
+    "category": {
+      "type": "string",
+      "enum": ["electricity", "mechanics", "optics", "chemistry", "biology", "geography", "common"]
+    },
+    "categoryZh": { "type": "string" },
+    "discipline": { "type": "string", "enum": ["physics", "chemistry", "biology", "geography"] },
+    "author": { "type": "string", "enum": ["extracted", "handwritten"] },
+    "sourceSymbol": { "type": ["string", "null"] },
+    "description": { "type": "string" },
+    "defaults": {
+      "type": "object",
+      "description": "默认参数，可直接作为 mount 的 props"
+    },
+    "propsSchema": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["key", "type", "default", "desc"],
+        "properties": {
+          "key": { "type": "string" },
+          "type": { "type": "string", "enum": ["number", "string", "boolean", "vec3", "vec3[]", "any", "function"] },
+          "default": {},
+          "desc": { "type": "string" }
+        }
+      }
+    },
+    "showBench": { "type": "boolean" },
+    "needsTime": { "type": "boolean" },
+    "interactiveToggle": { "type": ["string", "null"] },
+    "camera": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+    "target": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+    "usedInCount": { "type": "integer" },
+    "usedInExperiments": { "type": "array", "items": { "type": "string" } },
+    "entry": { "type": "string" },
+    "componentModule": { "type": "string" }
+  }
+}

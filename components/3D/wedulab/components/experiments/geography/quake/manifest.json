@@ -1,0 +1,28 @@
+{
+  "id": "quake",
+  "title": "穿透地球 · QuakeLab",
+  "subject": "geography",
+  "subjectZh": "地理",
+  "stageZh": "初中、高中",
+  "description": "把地球剖开，看地震波怎样穿过它：调震源深度和震级比较震级与烈度；布设地震台看纵波先到、横波后到；用三个台站的 S−P 时差画圆定位震中；从 104° 以外消失的横波和 104°–143° 的影区推出液态外核与固态内核；拖动速度剖面找莫霍面和古登堡面；最后凭地震记录判断四颗陌生星球的内部结构。波的传播按 PREM 地球模型做射线追踪。",
+  "knowledge": "震源、震中、震级与烈度、纵波与横波、影区与地核、莫霍面与古登堡面",
+  "route": "/labs/quake",
+  "sourceChunk": "Page-j2BEOfSA.js",
+  "pageId": "Page-j2BEOfSA",
+  "encrypted": true,
+  "sourceBytes": 125430,
+  "sharedChunks": [
+    "LanguageSwitcher-C48tRXL7.js",
+    "Line2-DXajc1q6.js",
+    "LineSegments2-Ctcw8KR2.js",
+    "classroom-DZbhOgYV.js",
+    "earthAssets-CQ3fHsLX.js",
+    "index-Ch3WoReZ.js",
+    "quality-Cr2yAoWJ.js",
+    "stage-DUH-6lGl.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

@@ -1,0 +1,29 @@
+{
+  "id": "heat",
+  "title": "传热与物态变化 · HeatLab",
+  "subject": "physics",
+  "subjectZh": "物理",
+  "stageZh": "初中",
+  "description": "正午白色展厅里的传热与物态变化实验台：温度计的使用、海波与石蜡的熔化曲线、水的沸腾与气压、酒精蒸发致冷、碘锤升华凝华、比热容、铜铝铁玻璃棒的热传导、高锰酸钾画出的对流、黑罐白罐与保温瓶的热辐射。一键切换热成像看温度怎么传，或者切到原理线稿看标注。",
+  "knowledge": "熔化和凝固、水的沸腾、比热容、热传递的三种方式",
+  "route": "/labs/heat",
+  "sourceChunk": "Page-CO4CAmlN.js",
+  "pageId": "Page-CO4CAmlN",
+  "encrypted": true,
+  "sourceBytes": 92989,
+  "sharedChunks": [
+    "LanguageSwitcher-C48tRXL7.js",
+    "OrbitControls-CDIEoLUA.js",
+    "OutputPass-CasYoYJR.js",
+    "RGBELoader-BaOJiTqj.js",
+    "RenderPass-_hnd26dU.js",
+    "UnrealBloomPass-Bixzwy7N.js",
+    "classroom-DZbhOgYV.js",
+    "index-Ch3WoReZ.js",
+    "materials-dUD_ggYy.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

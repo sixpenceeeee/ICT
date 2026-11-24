@@ -1,0 +1,25 @@
+{
+  "id": "neuro",
+  "title": "神经网络识数字 · NeuroLab",
+  "subject": "information",
+  "subjectZh": "信息技术",
+  "stageZh": "初中、高中",
+  "description": "神经网络识别手写数字：在手写板上写一个数字，看信号在三维神经网络里逐层点亮、给出答案；亲手给一个神经元画权重，在浏览器里从随机权重开始现场训练，看卷积核扫过整张图，再看 AI 在旋转、平移和噪点面前怎样认错。",
+  "knowledge": "图像的数字化、神经元与权重、训练与梯度下降、卷积网络",
+  "route": "/labs/neuro",
+  "sourceChunk": "Page-BUxImnBy.js",
+  "pageId": "Page-BUxImnBy",
+  "encrypted": true,
+  "sourceBytes": 221082,
+  "sharedChunks": [
+    "LanguageSwitcher-C48tRXL7.js",
+    "classroom-DZbhOgYV.js",
+    "guide-C7ifJ7QT.js",
+    "index-Ch3WoReZ.js",
+    "stage-DfsrLon3.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

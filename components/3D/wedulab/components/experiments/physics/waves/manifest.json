@@ -1,0 +1,29 @@
+{
+  "id": "waves",
+  "title": "振动与波 · WaveLab",
+  "subject": "physics",
+  "subjectZh": "物理",
+  "stageZh": "初中、高中",
+  "description": "振动与波三维实验：弹簧振子与纸带记录、单摆测 g、受迫振动与共振曲线、绳波的形成与反射、驻波、水波槽干涉与衍射、多普勒效应（可听）、示波器与共鸣管，共 11 个课题。",
+  "knowledge": "简谐运动、共振、驻波、多普勒效应",
+  "route": "/labs/waves",
+  "sourceChunk": "Page-_JxoVizB.js",
+  "pageId": "Page-_JxoVizB",
+  "encrypted": true,
+  "sourceBytes": 69012,
+  "sharedChunks": [
+    "LanguageSwitcher-C48tRXL7.js",
+    "RoundedBoxGeometry-B5riuI_u.js",
+    "charts-ua42oq6H.js",
+    "classroom-DZbhOgYV.js",
+    "index-Ch3WoReZ.js",
+    "interact-RUeHFrnt.js",
+    "stage-DUH-6lGl.js",
+    "textures-DGjpIpup.js",
+    "theme-DQv7z-Lv.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

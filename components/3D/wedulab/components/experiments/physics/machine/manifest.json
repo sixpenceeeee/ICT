@@ -1,0 +1,18 @@
+{
+  "id": "machine",
+  "title": "简单机械 · MachineLab",
+  "subject": "physics",
+  "subjectZh": "物理",
+  "stageZh": "初中",
+  "description": "没有实验器材，就在真实的生活场景里做：建筑工地上用撬棍撬石块、在脚手架上用滑轮组吊砖、沿跳板把木箱拉上货车、看塔吊的力矩限制器；古代农家院里用辘轳打水、桔槔提水、杆秤称米。拉力计、吊秤实时读数，叠加画出力与力臂，算出机械效率。",
+  "knowledge": "杠杆平衡条件、滑轮组、斜面与轮轴、机械效率",
+  "route": "/labs/machine",
+  "sourceChunk": "Page-DcsziTJp.js",
+  "pageId": "Page-DcsziTJp",
+  "encrypted": false,
+  "sourceBytes": 93768,
+  "sharedChunks": [],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

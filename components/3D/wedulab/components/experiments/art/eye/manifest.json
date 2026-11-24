@@ -1,0 +1,26 @@
+{
+  "id": "eye",
+  "title": "一扇窗，一盏灯 · EyeLab",
+  "subject": "art",
+  "subjectZh": "美术",
+  "stageZh": "初中、高中",
+  "description": "美术学科的第一个实验：一间北窗采光的画室，桌上摆着石膏几何体与青瓷罐，画板上的素描由引擎现场算出、一笔一笔画出来。从暗箱的倒像走到阿尔贝蒂的窗，用丢勒的红绳把立方体“穿”到窗上，看消失点落在视平线上；把圆柱抬过眼睛的高度，看椭圆由扁变圆；在山水沙盘上比较焦点透视与郭熙的“三远”和长卷；拖动一盏灯，看三大面五大调子在石膏球上游动，点击反光看它从哪里来；眯起眼睛，让阴影里的白与灯下的黑一样深；最后自己摆一组静物、铺大调子，再看同一组静物的五种画法。",
+  "knowledge": "透视：视平线与消失点、圆的透视与椭圆、散点透视与三远、三大面五大调子、明度与黑白灰关系、静物写生",
+  "route": "/labs/eye",
+  "sourceChunk": "Page-BlwgoG6r.js",
+  "pageId": "Page-BlwgoG6r",
+  "encrypted": true,
+  "sourceBytes": 141164,
+  "sharedChunks": [
+    "OrbitControls-CDIEoLUA.js",
+    "OutputPass-CasYoYJR.js",
+    "RenderPass-_hnd26dU.js",
+    "classroom-DZbhOgYV.js",
+    "index-Ch3WoReZ.js",
+    "meta-DyN6XS5V.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

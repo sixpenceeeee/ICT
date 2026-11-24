@@ -1,0 +1,173 @@
+// 独立 3D 仪器组件入口：倒角金属块原语 (metal-block)
+import { mountApparatus, Viewport3D } from "../../_shared/runtime.js";
+import { MetalBlock } from "./component.js";
+
+export const manifest = {
+  "id": "metal-block",
+  "exportName": "MetalBlock",
+  "zhName": "倒角金属块原语",
+  "category": "common",
+  "categoryZh": "实验台、标注与通用原语",
+  "discipline": "common",
+  "sourceSymbol": "R",
+  "author": "extracted",
+  "description": "圆角 PBR 金属材质通用器材机壳/物块原语",
+  "defaults": {
+    "size": [
+      0.9,
+      0.55,
+      0.65
+    ],
+    "color": "#65717c"
+  },
+  "propsSchema": [
+    {
+      "key": "size",
+      "type": "vec3",
+      "default": [
+        0.9,
+        0.55,
+        0.65
+      ],
+      "desc": "长宽高"
+    },
+    {
+      "key": "color",
+      "type": "string",
+      "default": "#65717c",
+      "desc": "表面颜色"
+    }
+  ],
+  "showBench": true,
+  "needsTime": false,
+  "interactiveToggle": null,
+  "camera": [
+    1.8,
+    2.1,
+    3.8
+  ],
+  "target": [
+    0,
+    1,
+    0
+  ],
+  "usedInCount": 106,
+  "usedInExperiments": [
+    "bio-leaf-starch",
+    "bio-breathing",
+    "chem-oxygen",
+    "chem-iron-burn",
+    "chem-electrolysis",
+    "chem-dust",
+    "chem-reduction",
+    "chem-golden-rain",
+    "chem-elements",
+    "chem-snake",
+    "chem-air-oxygen",
+    "chem-fountain",
+    "chem-water-smoke",
+    "chem-co2",
+    "chem-copper-mass",
+    "chem-extinguisher",
+    "chem-atomic-structure",
+    "chem-equation-balance",
+    "chem-wax-melting",
+    "chem-lime-aging",
+    "chem-iodine-sublimation",
+    "chem-peroxide-co2",
+    "resistance-motion",
+    "maxwell-wheel",
+    "galileo-incline",
+    "inertia-card",
+    "inertia-cart",
+    "friction-measure",
+    "friction-board",
+    "friction-stack",
+    "rolling-friction",
+    "action-reaction",
+    "pulley-work",
+    "prism-pressure",
+    "stacked-pressure",
+    "equal-force-cut",
+    "equal-pressure-cut",
+    "liquid-pressure-demo",
+    "shaped-vessels",
+    "household-current",
+    "elastic-contact",
+    "elastic-incline",
+    "mirror-3d",
+    "lever-equilibrium",
+    "pulley-comparison",
+    "pulley-block",
+    "horizontal-fixed",
+    "horizontal-moving",
+    "piston-pump",
+    "solenoid",
+    "circuit",
+    "lamp-power",
+    "atmosphere",
+    "inclined-plane",
+    "pulley-efficiency",
+    "lifting-work",
+    "mirror",
+    "prism",
+    "magnet",
+    "ammeter",
+    "balance",
+    "buoyancy",
+    "pulley",
+    "friction",
+    "pressure",
+    "vessels",
+    "two-forces",
+    "solid-pressure",
+    "kinetic-energy",
+    "pendulum",
+    "lever",
+    "high-phys-ticker",
+    "high-phys-hooke",
+    "high-phys-newton",
+    "high-phys-energy",
+    "high-phys-projectile",
+    "high-phys-resistivity",
+    "high-phys-emf",
+    "high-phys-induction",
+    "high-phys-momentum",
+    "high-phys-interference",
+    "chem-hydrogen-peroxide",
+    "chem-oxygen-support",
+    "chem-water-hardness",
+    "chem-simple-distillation",
+    "chem-distillation-apparatus",
+    "chem-co2-fountain",
+    "chem-carbon-sulfuric",
+    "chem-barium-neutralization",
+    "chem-hcl-fountain",
+    "chem-zinc-fountain",
+    "chem-naoh-aging",
+    "chem-sulfate-test",
+    "chem-ammonia-preparation",
+    "chem-alcohol-flame",
+    "chem-sulfuric-dilution",
+    "chem-charcoal-burning",
+    "chem-gold-foil",
+    "chem-airtightness",
+    "chem-co2-funnel",
+    "chem-hydrogen-water",
+    "chem-chlorate-oxygen",
+    "chem-candle-observation",
+    "chem-acid-base-salt",
+    "chem-metal-activity",
+    "chem-sulfur-burning"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js"
+};
+
+export function mount(container, options = {}) {
+  return mountApparatus(MetalBlock, manifest, container, options);
+}
+
+export const Component = MetalBlock;
+export { MetalBlock, Viewport3D };
+export default MetalBlock;

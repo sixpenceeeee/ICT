@@ -1,0 +1,25 @@
+{
+  "id": "war",
+  "title": "著名战役沙盘 · WarTable",
+  "subject": "history",
+  "subjectZh": "历史",
+  "stageZh": "初中、高中",
+  "description": "中外古代著名战役的真实地形战役图：长平、巨鹿、官渡、赤壁、淝水，以及温泉关、高加米拉、坎尼、黑斯廷斯等世界古代与中世纪战役，在真实高程地形上用发光光点群推演兵团行军、交战与火攻夜袭，字幕逐句解说战局，附兵力变化、战役概况、胜负原因与随堂检测。",
+  "knowledge": "分阶段推演、以少胜多、地形与战法、胜负原因",
+  "route": "/labs/war",
+  "sourceChunk": "Page-B0iCX8Dz.js",
+  "pageId": "Page-B0iCX8Dz",
+  "encrypted": true,
+  "sourceBytes": 178467,
+  "sharedChunks": [
+    "LanguageSwitcher-C48tRXL7.js",
+    "controls-plM8A_Te.js",
+    "index-Ch3WoReZ.js",
+    "mercator-pLcHVXhI.js",
+    "subtitles-DR0qkpii.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

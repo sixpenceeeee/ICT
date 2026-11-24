@@ -1,0 +1,29 @@
+{
+  "id": "nucleus",
+  "title": "云室与原子核 · NucleusLab",
+  "subject": "physics",
+  "subjectZh": "物理",
+  "stageZh": "初中、高中",
+  "description": "看不见的射线，看得见的轨迹：在全黑的扩散云室里，侧面冷光照亮一道道自己冒出的白色雾迹——α 粒子粗短笔直，β 粒子细长打弯，宇宙线 μ 子贯穿整个云室；打开磁场，按 r = p/(qB) 判断电荷正负与动量大小，用纸片、铝板、铅块比较穿透本领；写出 α、β 衰变方程，核对电荷数与质量数；看一格格原子核随机衰变、画出 N–t 曲线拟合半衰期；拆开原子核，弄清质量亏损、结合能与比结合能。",
+  "knowledge": "云室与电离、α、β、γ 射线、衰变方程、半衰期、结合能",
+  "route": "/labs/nucleus",
+  "sourceChunk": "Page-BPlbuc45.js",
+  "pageId": "Page-BPlbuc45",
+  "encrypted": true,
+  "sourceBytes": 113160,
+  "sharedChunks": [
+    "LanguageSwitcher-C48tRXL7.js",
+    "OrbitControls-CDIEoLUA.js",
+    "OutputPass-CasYoYJR.js",
+    "RenderPass-_hnd26dU.js",
+    "RoundedBoxGeometry-B5riuI_u.js",
+    "UnrealBloomPass-Bixzwy7N.js",
+    "classroom-DZbhOgYV.js",
+    "index-Ch3WoReZ.js",
+    "meta-CGrxrTki.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

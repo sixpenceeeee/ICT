@@ -1,0 +1,258 @@
+{
+  "labs": [
+    {
+      "route": "/labs/volt",
+      "chunk": "Page-DUTBUbDR.js"
+    },
+    {
+      "route": "/labs/stellar",
+      "chunk": "Page-zNo8pJwY.js"
+    },
+    {
+      "route": "/labs/motion",
+      "chunk": "Page-Bdv0u9hp.js"
+    },
+    {
+      "route": "/labs/optics",
+      "chunk": "Page-AOqQESWr.js"
+    },
+    {
+      "route": "/labs/waves",
+      "chunk": "Page-_JxoVizB.js"
+    },
+    {
+      "route": "/labs/fields",
+      "chunk": "Page-B9Zw0ake.js"
+    },
+    {
+      "route": "/labs/contour",
+      "chunk": "Page-B7_PRV9i.js"
+    },
+    {
+      "route": "/labs/atmos",
+      "chunk": "Page-AE_VCvrP.js"
+    },
+    {
+      "route": "/labs/earth",
+      "chunk": "Page-DoPPtRAm.js"
+    },
+    {
+      "route": "/labs/drift",
+      "chunk": "Page-oHaANbRA.js"
+    },
+    {
+      "route": "/labs/water",
+      "chunk": "Page-3_vmtvod.js"
+    },
+    {
+      "route": "/labs/water-vr",
+      "chunk": "Page-CshaR2Cy.js"
+    },
+    {
+      "route": "/labs/war",
+      "chunk": "Page-B0iCX8Dz.js"
+    },
+    {
+      "route": "/labs/atlas",
+      "chunk": "Page-C6XEewyS.js"
+    },
+    {
+      "route": "/labs/vsepr",
+      "chunk": "Page-nOosQEmG.js"
+    },
+    {
+      "route": "/labs/orbital",
+      "chunk": "Page-_XopElHw.js"
+    },
+    {
+      "route": "/labs/periodic",
+      "chunk": "Page-CK065Qru.js"
+    },
+    {
+      "route": "/labs/neuro",
+      "chunk": "Page-BUxImnBy.js"
+    },
+    {
+      "route": "/labs/logic",
+      "chunk": "Page-mTN-xY4H.js"
+    },
+    {
+      "route": "/labs/reaction",
+      "chunk": "Page-CHmV--Jo.js"
+    },
+    {
+      "route": "/labs/catalyst",
+      "chunk": "Page-DEsjtIr9.js"
+    },
+    {
+      "route": "/labs/stomach",
+      "chunk": "Page-BAgtx-XL.js"
+    },
+    {
+      "route": "/labs/sound",
+      "chunk": "Page-DdtV1hOT.js"
+    },
+    {
+      "route": "/labs/electro",
+      "chunk": "Page-FKcjTgja.js"
+    },
+    {
+      "route": "/labs/mechanism",
+      "chunk": "Page-BsbaVECA.js"
+    },
+    {
+      "route": "/labs/cell",
+      "chunk": "Page-LhVdGRs6.js"
+    },
+    {
+      "route": "/labs/micro",
+      "chunk": "Page-VQm9QYEW.js"
+    },
+    {
+      "route": "/labs/pea",
+      "chunk": "Page-D2wqwksN.js"
+    },
+    {
+      "route": "/labs/atp",
+      "chunk": "Page-CqcLNhY6.js"
+    },
+    {
+      "route": "/labs/dna",
+      "chunk": "Page-9jC2RnXA.js"
+    },
+    {
+      "route": "/labs/immune",
+      "chunk": "Page-CoJX83If.js"
+    },
+    {
+      "route": "/labs/stem",
+      "chunk": "Page-Ww_zHlUY.js"
+    },
+    {
+      "route": "/labs/gene",
+      "chunk": "Page-D-AX6_CV.js"
+    },
+    {
+      "route": "/labs/eco",
+      "chunk": "Page-CDZMEpHJ.js"
+    },
+    {
+      "route": "/labs/photon",
+      "chunk": "Page-DqpwkEEv.js"
+    },
+    {
+      "route": "/labs/atom",
+      "chunk": "Page-B5_eH8gu.js"
+    },
+    {
+      "route": "/labs/oracle",
+      "chunk": "Page-pCDo6M1i.js"
+    },
+    {
+      "route": "/labs/nucleus",
+      "chunk": "Page-BPlbuc45.js"
+    },
+    {
+      "route": "/labs/river",
+      "chunk": "Page-D7kSJ2M_.js"
+    },
+    {
+      "route": "/labs/karst",
+      "chunk": "Page-IfZLI1B-.js"
+    },
+    {
+      "route": "/labs/rock",
+      "chunk": "Page-DVbUdWE1.js"
+    },
+    {
+      "route": "/labs/verb",
+      "chunk": "Page-Dgakhub8.js"
+    },
+    {
+      "route": "/labs/eye",
+      "chunk": "Page-BlwgoG6r.js"
+    },
+    {
+      "route": "/labs/typhoon",
+      "chunk": "Page-B2uCIVQN.js"
+    },
+    {
+      "route": "/labs/quake",
+      "chunk": "Page-j2BEOfSA.js"
+    },
+    {
+      "route": "/labs/deeptime",
+      "chunk": "Page-BKXvhSyZ.js"
+    },
+    {
+      "route": "/labs/arthistory",
+      "chunk": "Page-C0hQDD0o.js"
+    },
+    {
+      "route": "/labs/gas",
+      "chunk": "Page-4VIpVBwZ.js"
+    },
+    {
+      "route": "/labs/analysis",
+      "chunk": "Page-DGeZaQWa.js"
+    },
+    {
+      "route": "/labs/machine",
+      "chunk": "Page-DcsziTJp.js"
+    },
+    {
+      "route": "/labs/float",
+      "chunk": "Page-DlYTO27o.js"
+    },
+    {
+      "route": "/labs/rocket",
+      "chunk": "Page-DajfCv5C.js"
+    },
+    {
+      "route": "/labs/plant",
+      "chunk": "Page-C4NNDy1v.js"
+    },
+    {
+      "route": "/labs/thermo",
+      "chunk": "Page-Q9dVUpJr.js"
+    },
+    {
+      "route": "/labs/heat",
+      "chunk": "Page-CO4CAmlN.js"
+    },
+    {
+      "route": "/labs/tide",
+      "chunk": "Page-DH0eGyZi.js"
+    },
+    {
+      "route": "/labs/geo",
+      "chunk": "Page-BCCS0jJ9.js"
+    },
+    {
+      "route": "/labs/conic",
+      "chunk": "Page-DLqy6onV.js"
+    },
+    {
+      "route": "/labs/func",
+      "chunk": "Page-BpgEhla7.js"
+    },
+    {
+      "route": "/labs/construct",
+      "chunk": "Page-CHlAE5W2.js"
+    },
+    {
+      "route": "/labs/pythagoras",
+      "chunk": "Page-By3S_eUk.js"
+    },
+    {
+      "route": "/labs/wonder",
+      "chunk": "Page-CKIcNVZj.js"
+    }
+  ],
+  "home": [
+    [
+      "/",
+      "Home-DqTRycK_.js"
+    ]
+  ]
+}

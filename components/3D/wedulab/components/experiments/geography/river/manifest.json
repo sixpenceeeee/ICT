@@ -1,0 +1,25 @@
+{
+  "id": "river",
+  "title": "流水地貌 · RiverLab",
+  "subject": "geography",
+  "subjectZh": "地理",
+  "stageZh": "高中",
+  "description": "看地貌一步步长出来：显卡实时计算水流、泥沙与岩石。暴雨落在抬升的高地上刻出 V 形谷和瀑布，山洪冲出山口堆成粗细分选的冲积扇，河曲在凹岸侵蚀、凸岸堆积中越来越弯直到裁弯成牛轭湖，泥沙入海推出三角洲、海平面下降留下阶地；最后飞越雅鲁藏布大峡谷、黄河乾坤湾与黄河三角洲的真实地形。",
+  "knowledge": "V 形谷与瀑布、冲积扇、河曲与牛轭湖、三角洲与阶地",
+  "route": "/labs/river",
+  "sourceChunk": "Page-D7kSJ2M_.js",
+  "pageId": "Page-D7kSJ2M_",
+  "encrypted": true,
+  "sourceBytes": 133824,
+  "sharedChunks": [
+    "LanguageSwitcher-C48tRXL7.js",
+    "OrbitControls-CDIEoLUA.js",
+    "classroom-DZbhOgYV.js",
+    "index-Ch3WoReZ.js",
+    "quality-Cr2yAoWJ.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

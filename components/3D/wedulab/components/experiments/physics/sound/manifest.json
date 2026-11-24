@@ -1,0 +1,30 @@
+{
+  "id": "sound",
+  "title": "声现象 · SoundLab",
+  "subject": "physics",
+  "subjectZh": "物理",
+  "stageZh": "初中",
+  "description": "午后物理实验室里的声现象实验台：敲音叉弹开乒乓球、敲鼓震起纸屑；把电铃放进真空罩一边抽气一边听；钢管、水、空气里的声速比赛；拨钢尺听音调、敲鼓看响度、用示波器比较四种乐器的音色；超声波测距和回声；最后用隔音罩、隔音板和耳罩把噪声降下来。所有声音都是现场合成的，可以真的听到。",
+  "knowledge": "声音的产生与传播、音调、响度和音色、回声与超声波、噪声的控制",
+  "route": "/labs/sound",
+  "sourceChunk": "Page-DdtV1hOT.js",
+  "pageId": "Page-DdtV1hOT",
+  "encrypted": true,
+  "sourceBytes": 107900,
+  "sharedChunks": [
+    "GLTFLoader-C_eHokQg.js",
+    "LanguageSwitcher-C48tRXL7.js",
+    "OrbitControls-CDIEoLUA.js",
+    "OutputPass-CasYoYJR.js",
+    "RGBELoader-BaOJiTqj.js",
+    "RenderPass-_hnd26dU.js",
+    "UnrealBloomPass-Bixzwy7N.js",
+    "classroom-DZbhOgYV.js",
+    "index-Ch3WoReZ.js",
+    "materials-dUD_ggYy.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

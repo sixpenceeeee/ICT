@@ -924,6 +924,7 @@ def _stoich_js_template(config):
   var CFG=__STOICH_CONFIG__, $=function(s){return document.querySelector(s);};
   var amounts=Array.from(document.querySelectorAll('[data-chem-stoich-amount-index]')).sort(function(a,b){return Number(a.dataset.chemStoichAmountIndex)-Number(b.dataset.chemStoichAmountIndex);});
   var progress=$('[data-chem-stoich-progress]'), canvas=document.getElementById('stoich-diagram'), rows=document.getElementById('stoich-rows'), alertBox=$('#stoich-alert');
+  var stage=document.querySelector('.stoich-stage'), componentHost=document.getElementById('stoich-components'), componentView=null;
   var reactionCompare=!!CFG.reaction_compare, timeMax=60;
   var defaults={amounts:amounts.map(function(x){return x.value;}),progress:progress.value};
   function fmt(v){var n=Number(v);return Number.isFinite(n)?n.toPrecision(5).replace(/(?:\.0+|(\.\d*?)0+)$/,'$1'):String(v);}
@@ -946,12 +947,32 @@ def _stoich_js_template(config):
       var ironRemaining=(result.reactants&&result.reactants[0]?Number(result.reactants[0].remaining_mol):ironInitial);
       var ironLevel=ironInitial>0?Math.max(0,Math.min(1,ironRemaining/ironInitial)):1;
       var visualVolume=reactionCompare?Math.max(35,Math.min(95,50+request.initial_amounts_mol.reduce(function(a,b){return a+b;},0)*220)):75;
-      CHEM.scene(canvas,{p:request.progress,V:visualVolume,nailLevel:ironLevel,leftTitle:'反应前',rightTitle:'反应后',leftSol:reactionCompare?'硫酸铜溶液':'反应物',rightSol:reactionCompare?'硫酸亚铁溶液':'生成物',nailLabel:reactionCompare?'铁粉':'限量判断',depositLabel:reactionCompare?'铜析出':'生成量',arrowText:reactionCompare?'反应时间 '+fmt(timeValue)+' s':'反应进度 '+Math.round(request.progress*100)+'%'});
+      if(reactionCompare && componentView && componentView.setProps){
+        var visualProgress=Math.max(0,Math.min(1,Number(result.progress===undefined?request.progress:result.progress)));
+        var blue=[42,139,203], green=[112,178,143];
+        var solutionColor='#'+blue.map(function(v,i){return Math.round(v+(green[i]-v)*visualProgress).toString(16).padStart(2,'0');}).join('');
+        var ironColor='#'+[101,113,124].map(function(v,i){var copper=[181,92,51][i];return Math.round(v+(copper-v)*Math.min(1,visualProgress*1.35)).toString(16).padStart(2,'0');}).join('');
+        var fill=Math.max(0.28,Math.min(0.82,visualVolume/100));
+        componentView.setProps({progress:visualProgress,time:timeValue,volume:visualVolume,componentProps:{
+          'reaction-beaker':{fill:fill,color:solutionColor},
+          'liquid-fill':{fill:fill,color:solutionColor},
+          'metal-block':{color:ironColor}
+        }});
+      }else if(reactionCompare && window.FE_CUSO4_3D){
+        FE_CUSO4_3D.mount(canvas,{progress:request.progress,time:timeValue,volume:visualVolume}).update({progress:request.progress,time:timeValue,volume:visualVolume});
+      }else{
+        CHEM.scene(canvas,{p:request.progress,V:visualVolume,nailLevel:ironLevel,leftTitle:'反应物',rightTitle:'生成物',leftSol:'反应物',rightSol:'生成物',nailLabel:'铁片',depositLabel:'生成量',arrowText:'反应进度 '+Math.round(request.progress*100)+'%'});
+      }
       alertBox.hidden=true;alertBox.textContent='';window.__DATA__={params:request,result:result,checks:result.checks};
     }catch(error){
       window.__CHEM_STOICH_RESULT__=null;['[data-chem-stoich-equation]','[data-chem-stoich-limiting]','[data-chem-stoich-extent]','[data-chem-stoich-produced]','[data-chem-stoich-remaining]','[data-chem-stoich-state]'].forEach(function(s){$(s).textContent='—';});
       alertBox.textContent='输入无效或反应计量求解失败：'+error.message;alertBox.hidden=false;window.__DATA__={params:request,result:null,checks:{ok:false}};
     }
+  }
+  if(reactionCompare && componentHost && window.COMPONENTS3D){
+    window.COMPONENTS3D.mountForScene(componentHost,'chemistry-reaction-compare',{id:'chemistry-reaction-compare',camera:[4.8,3.5,6.8],target:[0,1.1,0]})
+      .then(function(view){componentView=view;if(stage)stage.dataset.componentsReady='true';render();})
+      .catch(function(){/* 保留 FE_CUSO4_3D 作为离线兼容回退 */});
   }
   amounts.concat([progress]).forEach(function(input){input.addEventListener('input',render);input.addEventListener('change',render);});
   $('#btn-record').addEventListener('click',function(){var result=window.__CHEM_STOICH_RESULT__;if(!result)return;var tr=document.createElement('tr'),values=[rows.children.length+1,Math.round(result.progress*100)+'%',(result.limiting_reactants||[]).map(function(x){return x.formula;}).join('、'),fmt(result.extent_mol)+' mol'];values.forEach(function(v){var td=document.createElement('td');td.textContent=String(v);tr.appendChild(td);});rows.appendChild(tr);});
@@ -977,7 +998,7 @@ def render_stoich_template(req, config=None):
     controls = render_model_controls(control_specs)
     sections = {
         "1": render_subject_tags("化学", req.get("年级") or "高中") + render_learning_goals(req.get("学习目标") or ["根据方程式和物质的量判断限量试剂。", "观察反应进度对剩余量和生成量的影响。"]),
-        "2": '<div class="stoich-stage"><canvas id="stoich-diagram" width="880" height="620" data-visual-type="apparatus" aria-label="反应计量与限量试剂示意图"></canvas><p class="stoich-caption">反应前后物质的量、剩余量和生成量由同一个求解结果驱动。</p></div>',
+        "2": '<div class="stoich-stage" data-components3d-stage="true"><canvas id="stoich-diagram" width="880" height="620" data-visual-type="apparatus" aria-label="烧杯、硫酸铜溶液和铁片置换反应三维演示"></canvas><div id="stoich-components" class="stoich-component-host" aria-label="Three.js 独立器材组装演示"></div><div class="stoich-components-label">装置组件：烧杯、硫酸铜溶液、铁片和反应液面。</div><p class="stoich-caption">反应进度由同一个求解结果驱动，溶液由蓝色逐渐变浅绿色，铁片表面析出红色铜。</p></div>',
         "3": '<div class="stoich-controls">%s%s%s</div>' % (controls, render_model_controls([{
             "id": "stoich-progress", "label": "反应时间" if reaction_compare else "反应进度", "kind": "range_only",
             "value": "0" if reaction_compare else format(config["progress"], ".12g"), "min": "0", "max": "60" if reaction_compare else "1", "step": "1" if reaction_compare else "0.01",
@@ -995,8 +1016,8 @@ def render_stoich_template(req, config=None):
             {"id": "element-balance", "label": "元素守恒", "marker": "data-chem-stoich-element-balance"},
         ]),
         "5": render_record_table(["序号", "反应进度", "限量试剂", "反应进度量"], "stoich-rows"),
-        "6": ('<h3>计算方法</h3><p>铁粉和硫酸铜的物质的量决定限量试剂；反应时间按 0–60 s 映射为反应进度，演示图同步显示铁消耗、铜析出和溶液颜色变化。</p><h3>模型范围</h3><p>本页为强制完全反应的教学近似，不模拟真实速率常数、颗粒表面积和扩散过程。</p>' if reaction_compare else '<h3>计算方法</h3><p>系统先配平给定方程式，再用各反应物初始物质的量除以对应系数比较最大反应进度，并按当前进度计算剩余量和生成量，同时核对原子守恒与电荷守恒。</p><h3>模型范围</h3><p>本页只计算需求明确给出的反应，不猜测产物，不从质量或浓度反推物质的量。</p>'),
-        "css": '.stoich-stage{width:100%;min-width:0;box-sizing:border-box;padding:14px;border:1px solid #d8e7f5;border-radius:14px;background:linear-gradient(160deg,#fbfdff,#eaf3fb)}.stoich-stage canvas{display:block;width:100%;height:clamp(340px,48vw,520px);max-width:100%}.stoich-caption{color:#536b80;font-size:14px;line-height:1.6}.stoich-controls{display:grid;gap:14px;min-width:0}.stoich-controls input{width:100%;max-width:100%;box-sizing:border-box}.stoich-controls input[type=range]{accent-color:#438bd2;margin:8px 0}.exp-reads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.exp-read{min-width:0}.exp-read .v{overflow-wrap:anywhere;min-width:0}@media(max-width:700px){.stoich-stage{padding:8px}.stoich-stage canvas{height:360px}.exp-reads{grid-template-columns:minmax(0,1fr)}}',
+        "6": ('<h3>计算方法</h3><p>铁粉和硫酸铜的物质的量决定限量试剂；反应时间按 0–60 s 映射为反应进度，演示图同步显示铁消耗、铜析出和溶液颜色变化。铁的活动性强于铜，铁片表面析出红色固体铜，溶液由蓝色逐渐变浅绿色，<b>无气泡产生</b>。</p><h3>模型范围</h3><p>本页为强制完全反应的教学近似，不模拟真实速率常数、颗粒表面积和扩散过程。</p>' if reaction_compare else '<h3>计算方法</h3><p>系统先配平给定方程式，再用各反应物初始物质的量除以对应系数比较最大反应进度，并按当前进度计算剩余量和生成量，同时核对原子守恒与电荷守恒。</p><h3>模型范围</h3><p>本页只计算需求明确给出的反应，不猜测产物，不从质量或浓度反推物质的量。</p>'),
+        "css": '.stoich-stage{position:relative;width:100%;height:clamp(340px,48vw,520px);min-height:340px;min-width:0;box-sizing:border-box;padding:14px;border:1px solid #d8e7f5;border-radius:14px;background:linear-gradient(160deg,#fbfdff,#eaf3fb);overflow:hidden}.stoich-stage canvas{display:block;width:100%;height:100%;max-width:100%;transition:opacity .18s ease}.stoich-component-host{position:absolute;left:14px;right:14px;top:14px;bottom:14px;height:auto;z-index:2;opacity:0;pointer-events:none;transition:opacity .18s ease}.stoich-stage[data-components-ready="true"]>canvas{opacity:0}.stoich-stage[data-components-ready="true"] .stoich-component-host{opacity:1}.stoich-components-label{margin-top:10px;color:#235f8d;font-size:15px;font-weight:700;line-height:1.5}.stoich-caption{color:#536b80;font-size:14px;line-height:1.6}.stoich-controls{display:grid;gap:14px;min-width:0}.stoich-controls input{width:100%;max-width:100%;box-sizing:border-box}.stoich-controls input[type=range]{accent-color:#438bd2;margin:8px 0}.exp-reads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.exp-read{min-width:0}.exp-read .v{overflow-wrap:anywhere;min-width:0}@media(max-width:700px){.stoich-stage{height:360px}.stoich-component-host{left:8px;right:8px;top:8px;bottom:8px}.exp-reads{grid-template-columns:minmax(0,1fr)}}',
         "js": _stoich_js_template(config),
     }
     return sections
@@ -1638,18 +1659,81 @@ def _titration_js_template(config):
   var baseV=$('[data-chem-titration-base-volume]');
   var baseU=$('[data-chem-titration-base-unit]');
   var baseRange=document.getElementById('titration-base-volume-range');
-  var apparatus=document.getElementById('titration-apparatus');
+  var stage=document.getElementById('titration-3d-stage');
+  var apparatus=document.getElementById('titration-components');
+  var legacyApparatus=document.getElementById('titration-apparatus-fallback');
+  var componentView=null;
+  var running=false;
   var curve=document.getElementById('titration-curve');
   var rows=document.getElementById('titration-rows');
   var alertBox=document.getElementById('titration-alert');
   var defaults={acidC:acidC.value,acidV:acidV.value,acidU:acidU.value,
     baseC:baseC.value,baseV:baseV.value,baseU:baseU.value};
+  var titrationAssembly=[
+    {id:'chem-lab-bench',at:[0,0,0],props:{width:7.4,depth:3.2}},
+    {id:'chem-stand',at:[-1.25,0.32,0],props:{height:3.2,clampAt:2.05,arm:0.9}},
+    {id:'burette',at:[-0.38,1.45,0.58],props:{reading:25,includeClamp:false}},
+    {id:'conical-flask',at:[-0.38,0.72,0.05],props:{fill:0.34,color:'#d8b9f0'}},
+    {id:'dropper-pipette',at:[1.18,0.5,0.34],rotation:[0,0,-0.55],scale:0.45},
+    {id:'reagent-bottle',at:[1.72,0.62,0.25],props:{text:CFG.base.formula}}
+  ];
   function volumeFactor(unit){return String(unit).toLowerCase()==='ml'?1:1000;}
   function formatNumber(value,digits){
     var number=Number(value);
     return Number.isFinite(number)?number.toPrecision(digits||4).replace(/(?:\.0+|(\.\d*?)0+)$/,'$1'):String(value);
   }
   function stateLabel(state){return ({acidic:'酸性（酸过量）',equivalence:'当量点（恰好中和）',basic:'碱性（碱过量）'})[state]||'状态未知';}
+  function updateTitration3D(request,result){
+    if(!componentView||!componentView.setProps||!result)return;
+    var factor=volumeFactor(request.base.volume_unit);
+    var volumeMl=Math.max(0,Number(request.base.volume)*factor);
+    var equivalenceMl=Math.max(0.001,Number(result.equivalence_volume_ml)||1);
+    var progress=Math.max(0,Math.min(1,volumeMl/Math.max(equivalenceMl*1.5,1)));
+    var fill=Math.max(0.18,Math.min(0.82,0.28+progress*0.34));
+    var color=result.state==='basic'?'#e3c2ed':result.state==='equivalence'?'#ead7ee':'#c7dfe5';
+    try{componentView.setProps({time:0,volumeMl:volumeMl,pH:result.pH,state:result.state,
+      componentProps:{
+        'burette':{reading:Math.max(0,Math.min(50,50-volumeMl))},
+        'conical-flask':{fill:fill,color:color},
+        'reagent-bottle':{text:CFG.base.formula}
+      }});}catch(ignore){}
+  }
+  function mountTitration3D(){
+    if(!apparatus||!window.COMPONENTS3D||!window.COMPONENTS3D.mountForScene){
+      if(legacyApparatus)legacyApparatus.style.display='block';
+      return;
+    }
+    window.COMPONENTS3D.mountForScene(apparatus,'chemistry-acid-base-titration',{
+      id:'chemistry-acid-base-titration',components:titrationAssembly,
+      assembly:titrationAssembly,camera:[4.9,3.5,7.4],target:[0,1.25,0],autoFitCamera:false
+    }).then(function(view){
+      componentView=view;apparatus.dataset.components3dReady='true';
+      if(stage){
+        stage.dataset.components3dReady='true';
+        stage.dataset.components3dMounted='true';
+        stage.dataset.componentsReady='true';
+        stage.dataset.components3dMode='independent-assembly';
+        stage.dataset.components3dScene='chemistry-acid-base-titration';
+        stage.dataset.components3dIds='chem-lab-bench,chem-stand,burette,conical-flask,dropper-pipette,reagent-bottle';
+      }
+      if(window.__DATA__){
+        window.__DATA__.components3d=true;
+        window.__DATA__.completeExperiment=true;
+        window.__DATA__.sceneId='chemistry-acid-base-titration';
+      }
+      window.__GALLERY_RESULT__=Object.assign({},window.__GALLERY_RESULT__||{},
+        {scene_id:'chemistry-acid-base-titration',components3d:true,completeExperiment:true});
+      if(legacyApparatus)legacyApparatus.style.visibility='hidden';
+      var result=window.__CHEM_TITRATION_RESULT__;
+      if(result)updateTitration3D(window.__CHEM_TITRATION_REQUEST__,result);
+    }).catch(function(error){
+      apparatus.dataset.components3dError='true';
+      if(stage)stage.dataset.components3dError='true';
+      if(legacyApparatus){legacyApparatus.style.display='block';legacyApparatus.style.visibility='visible';}
+      var hint=document.getElementById('titration-3d-error');
+      if(hint)hint.textContent='3D装置加载失败，已切换为兼容绘图：'+(error&&error.message||error);
+    });
+  }
   function makeRequest(){
     return {acid:{formula:CFG.acid.formula,concentration_mol_L:acidC.valueAsNumber,
       volume:acidV.valueAsNumber,volume_unit:acidU.value},
@@ -1725,11 +1809,17 @@ def _titration_js_template(config):
       document.getElementById('titration-chart-summary').textContent=
         '当前 pH '+result.pH.toFixed(2)+'；理论当量体积 '+formatNumber(result.equivalence_volume_ml,4)+' mL；图中数据点逐个由滴定求解器计算。';
       syncBaseSlider(request,result.equivalence_volume_ml);
-      CHEM.titration(apparatus,result);
+      updateTitration3D(request,result);
+      if(!componentView&&legacyApparatus)CHEM.titration(legacyApparatus,result);
       CHEM.titrationCurve(curve,curveData,result);
       alertBox.hidden=true;alertBox.textContent='';
       window.__DATA__={params:request,result:result,checks:result.checks,
-        titrationCurveSamples:curveData.samples.length};
+        titrationCurveSamples:curveData.samples.length,
+        components3d:!!componentView,completeExperiment:!!componentView,
+        sceneId:'chemistry-acid-base-titration'};
+      window.__GALLERY_REQUEST__={scene_id:'chemistry-acid-base-titration',params:request,running:running};
+      window.__GALLERY_RESULT__={scene_id:'chemistry-acid-base-titration',params:request,
+        result:result,components3d:!!componentView,completeExperiment:!!componentView};
     }catch(error){
       window.__CHEM_TITRATION_RESULT__=null;window.__CHEM_TITRATION_CURVE_SAMPLES__=[];
       window.__CHEM_TITRATION_CURVE_DATA__=null;
@@ -1741,7 +1831,9 @@ def _titration_js_template(config):
       document.getElementById('titration-formula').textContent='当前输入无法形成有效计算结果。';
       alertBox.textContent='输入无效或超出当前模型范围：'+error.message;alertBox.hidden=false;
       /* 保留上一次有效的装置图和曲线，错误通过提示框反馈，避免越界输入导致白屏。 */
-      window.__DATA__={params:request,result:null,checks:{ok:false}};
+      window.__DATA__={params:request,result:null,checks:{ok:false},
+        components3d:!!componentView,completeExperiment:!!componentView,
+        sceneId:'chemistry-acid-base-titration'};
     }
   }
   [acidC,acidV,acidU,baseC,baseV,baseU].forEach(function(control){
@@ -1760,12 +1852,18 @@ def _titration_js_template(config):
   document.getElementById('btn-reset').addEventListener('click',function(){
     acidC.value=defaults.acidC;acidV.value=defaults.acidV;acidU.value=defaults.acidU;
     baseC.value=defaults.baseC;baseV.value=defaults.baseV;baseU.value=defaults.baseU;
-    rows.textContent='';render();
+    rows.textContent='';running=false;render();
+  });
+  var startButton=document.getElementById('btn-start');
+  if(startButton)startButton.addEventListener('click',function(){
+    running=!running;startButton.textContent=running?'暂停演示':'开始演示';
+    if(componentView&&componentView.setRunning)componentView.setRunning(running);
   });
   window.addEventListener('resize',function(){
     var result=window.__CHEM_TITRATION_RESULT__,data=window.__CHEM_TITRATION_CURVE_DATA__;
-    if(result&&data){CHEM.titration(apparatus,result);CHEM.titrationCurve(curve,data,result);}
+    if(result&&data){updateTitration3D(window.__CHEM_TITRATION_REQUEST__,result);if(!componentView&&legacyApparatus)CHEM.titration(legacyApparatus,result);CHEM.titrationCurve(curve,data,result);}
   });
+  setTimeout(mountTitration3D,0);
   render();
 })();'''
     return template.replace("__TITRATION_CONFIG__", _titration_config_for_js(config))
@@ -1792,10 +1890,10 @@ def render_acid_base_titration_template(req, config=None):
     base_specs = [
         {"id": "titration-base-concentration", "label": "滴定液浓度", "value": format(base["concentration_mol_L"], ".12g"),
          "min": "0.000001", "max": "1", "unit": "mol/L", "marker": "data-chem-titration-base-concentration"},
-        {"id": "titration-base-volume", "label": "滴入体积", "kind": "range", "value": format(base["volume"], ".12g"),
+        {"id": "titration-base-volume", "label": "滴入体积", "kind": "dual", "value": format(base["volume"], ".12g"),
          "min": "0", "max": format(config["slider_max_ml"], ".12g"),
-         "range_marker": "data-chem-titration-base-volume-range", "marker": "data-chem-titration-base-volume",
-         "range_value": format(base["volume"] * (1 if base["volume_unit"] == "mL" else 1000), ".12g")},
+         "marker": "data-chem-titration-base-volume",
+         "extra_attrs": {"data-gallery-param": "base-volume"}},
         {"id": "titration-base-unit", "label": "滴定液体积单位", "kind": "select", "value": base["volume_unit"],
          "options": unit_options, "marker": "data-chem-titration-base-unit"},
     ]
@@ -1815,14 +1913,20 @@ def render_acid_base_titration_template(req, config=None):
         "1": render_subject_tags("化学", req.get("年级") or "高中") + render_learning_goals(goals),
         "2": (
             '<div class="titration-stage"><div class="titration-apparatus-frame">'
-            '<canvas id="titration-apparatus" width="880" height="700" data-visual-type="apparatus" '
-            'aria-label="%s滴定实验装置图"></canvas></div>'
+            '<div id="titration-3d-stage" class="component3d-stage" data-components3d-stage="true" '
+            'data-scene-engine="COMPONENTS3D" data-scene-id="chemistry-acid-base-titration" '
+            'role="img" aria-label="%s滴定实验三维装置">'
+            '<canvas id="titration-apparatus-fallback" width="880" height="700" data-visual-type="apparatus" '
+            'aria-label="%s滴定实验兼容装置图"></canvas>'
+            '<div id="titration-components" class="titration-component-host gallery-component-host" aria-label="Three.js滴定器材组装"></div>'
+            '<div id="titration-3d-error" class="titration-3d-error" aria-live="polite"></div></div></div>'
             '<p class="titration-scene-caption">滴定管中的滴定液加入锥形瓶；装置状态随当前求解结果更新。'
-            '本页为教学虚拟仿真，指示剂颜色仅作示意。</p><div id="tip" class="sr-only"></div></div>'
-            % html.escape(acid["name"] + "与" + base["name"])
+            '本页为教学虚拟仿真，指示剂颜色仅作示意。</p></div>'
+            % (html.escape(acid["name"] + "与" + base["name"]),
+               html.escape(acid["name"] + "与" + base["name"]))
         ),
         "3": '<div class="titration-controls">%s</div>' % controls +
-             render_action_buttons([("btn-record", "记录当前数据", True), ("btn-reset", "重置", False)]),
+             render_action_buttons([("btn-start", "开始演示", True), ("btn-record", "记录当前数据", True), ("btn-reset", "重置", False)]),
         "4": (
             '<div class="exp-reads">'
             + render_model_result_cards([
@@ -1855,7 +1959,10 @@ def render_acid_base_titration_template(req, config=None):
             '.titration-stage,.titration-chart-panel{width:100%;min-width:0;box-sizing:border-box;'
             'padding:14px;border:1px solid #d8e7f5;border-radius:14px;background:linear-gradient(160deg,#fbfdff,#eaf3fb)}'
             '.titration-apparatus-frame{width:100%;height:clamp(360px,52vw,560px);min-width:0;overflow:hidden;border-radius:10px}'
-            '#titration-apparatus{display:block;width:100%;height:100%;max-width:100%}'
+            '#titration-3d-stage{position:relative;width:100%;height:100%;min-height:0;overflow:hidden;background:linear-gradient(180deg,#edf7fc,#d9eaf3)}'
+            '#titration-apparatus-fallback{position:absolute;inset:0;z-index:0;display:none;width:100%;height:100%;max-width:100%}'
+            '.titration-component-host{position:absolute;inset:0;z-index:1;width:100%;height:100%;min-height:0;overflow:hidden}'
+            '.titration-3d-error{position:absolute;left:12px;bottom:10px;z-index:3;color:#8a4b26;font-size:12px;pointer-events:none}'
             '.titration-scene-caption,.titration-chart-summary,.titration-unit-caption{color:#536b80;font-size:14px;line-height:1.6}'
             '.titration-controls{display:grid;gap:14px;min-width:0}.titration-control-group{display:grid;gap:10px;'
             'min-width:0;padding:16px;border:1px solid #d8e7f5;border-radius:12px;background:#f8fbfe}'
@@ -2218,6 +2325,18 @@ def render_optics_component_template(req, config=None):
 def render_solver_template(req, skeleton, config=None):
     """Pick a deterministic template by selected scene."""
     scene_id = (skeleton or {}).get("id")
+    # 酸碱滴定是“确定性求解器 + 独立 Three.js 器材组装”页面。
+    # 它有 gallery_scene_id 作为装配契约，但不是 143 个完整实验目录中的
+    # 已封装 scene.js；必须优先走滴定专用模板，不能被 catalog 模板接管。
+    if scene_id == "chemistry-acid-base-titration":
+        return render_acid_base_titration_template(req or {}, config=config)
+    # A matched complete experiment is authoritative: its own manifest and
+    # scene.js define the apparatus, layout, camera and interactions.  Do this
+    # before legacy subject/solver branches so a gallery scene cannot silently
+    # fall back to a 2D or hand-built page.
+    if (skeleton or {}).get("gallery_scene_id"):
+        from supplement_page_templates import render_catalog_template
+        return render_catalog_template(req or {}, skeleton or {})
     if scene_id in {
         "biology-enzyme", "biology-respiration", "biology-ecosystem-foodweb",
         "geography-scale-distance", "geography-climate-reading", "geography-population-resources",
@@ -2243,8 +2362,6 @@ def render_solver_template(req, skeleton, config=None):
         return render_equation_balance_template(req or {}, config=balance_config)
     if scene_id == "chemistry-solubility-ksp":
         return render_ksp_template(req or {}, config=config)
-    if scene_id == "chemistry-acid-base-titration":
-        return render_acid_base_titration_template(req or {}, config=config)
     if scene_id == "chemistry-precipitation-quantitative":
         return render_precipitation_template(req or {}, config=config)
     if scene_id == "chemistry-gas-collection":
@@ -2280,7 +2397,15 @@ def render_solver_template(req, skeleton, config=None):
         return render_thin_lens(req or {})
     if (skeleton or {}).get("subject") == "物理" and (skeleton or {}).get("lesson_model"):
         from physics_page_templates import render_generic_physics
-        return render_generic_physics(req or {}, skeleton["lesson_model"], scene_id.removeprefix("physics-"))
+        physics_components = tuple(
+            item.get("component") if isinstance(item, dict) else item
+            for item in (skeleton.get("component_assembly") or ())
+        )
+        return render_generic_physics(
+            req or {}, skeleton["lesson_model"], scene_id.removeprefix("physics-"),
+            skeleton.get("gallery_scene_id", ""), physics_components,
+            skeleton.get("component_assembly", ()), skeleton.get("component_coordinate_frame", ())
+        )
     if scene_id == "math-linearSystem":
         from linear_system_template import render_linear_system_template
         return render_linear_system_template(req or {})

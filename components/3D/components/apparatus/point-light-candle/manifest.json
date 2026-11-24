@@ -1,0 +1,39 @@
+{
+  "id": "point-light-candle",
+  "exportName": "PointLightCandle",
+  "zhName": "针孔/折射点光源蜡烛",
+  "category": "optics",
+  "categoryZh": "光学仪器",
+  "discipline": "physics",
+  "sourceSymbol": "mm",
+  "author": "extracted",
+  "description": "紧凑桌面蜡烛光源体，含底座与点光源发光焰尖",
+  "defaults": {
+    "height": 1.1
+  },
+  "propsSchema": [
+    {
+      "key": "height",
+      "type": "number",
+      "default": 1.1,
+      "desc": "光源中心高度"
+    }
+  ],
+  "showBench": true,
+  "needsTime": false,
+  "interactiveToggle": null,
+  "camera": [
+    1.8,
+    2.2,
+    3.8
+  ],
+  "target": [
+    0,
+    1.25,
+    0
+  ],
+  "usedInCount": 0,
+  "usedInExperiments": [],
+  "entry": "./index.js",
+  "componentModule": "./component.js"
+}

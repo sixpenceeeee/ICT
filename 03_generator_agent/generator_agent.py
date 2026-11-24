@@ -57,7 +57,8 @@ from solver_templates import (render_solver_template, ksp_template_values, resol
                               resolve_stoich_config, stoich_template_values,
                               resolve_mix_config, mix_template_values)
 from math_page_plan import MathPlanError
-from scene_renderer import render_registered_scene
+from scene_renderer import render_registered_scene, _force_3d_demo_surface
+from assembly_acceptance import ASSETS, SCENES as ASSEMBLY_ACCEPTANCE_SCENES, run_acceptance
 
 
 SUPPLEMENT_SCENE_IDS = {
@@ -165,11 +166,38 @@ def hard_validate(secs, req=None, *, managed_readouts=False):
     required_solver = required_solver_call(req or {})
     component_api = skeleton.get("component_api")
     js_code = re.sub(r"/\*.*?\*/|//[^\r\n]*", "", secs.get("js") or "", flags=re.S)
+    # 缺失器材/现象允许用 COMPONENTS3D 的声明式 custom Three.js 几何补齐，
+    # 但不能另起 renderer；否则页面容易黑屏、覆盖结果区或失去参数同步。
+    if re.search(r"\bcustom\s*:", js_code):
+        if not re.search(r"COMPONENTS3D\.(?:mountByNeed|mountForScene)\b", js_code):
+            problems.append("custom Three.js 补绘必须通过统一 COMPONENTS3D 挂载入口")
+        if not re.search(r"\.(?:setProps|setParams)\s*\(", js_code):
+            problems.append("custom Three.js 动态现象必须通过组件控制器 setProps/setParams 同步参数或时间")
+        if re.search(r"new\s+(?:THREE\s*\.\s*)?WebGLRenderer", js_code, re.I):
+            problems.append("custom Three.js 补绘不得另起 WebGLRenderer，必须复用统一组件运行时")
+    # Complete gallery experiments are authoritative.  Their own manifest,
+    # model and scene module replace legacy subject-specific solver/drawing
+    # contracts; validating them against (for example) the old PHYS lesson
+    # API would incorrectly reject a valid 3D page.
+    if skeleton.get("gallery_scene_id"):
+        gallery_text = "\n".join(str(value) for value in secs.values())
+        if not re.search(r"COMPONENTS3D\.(?:mountByNeed|mountAssembly)\b", gallery_text):
+            problems.append("完整实验页缺少统一独立器材装配调用")
+        if "data-components3d-stage" not in gallery_text:
+            problems.append("完整实验页缺少 data-components3d-stage 演示容器")
+        if "gallery-run" not in gallery_text and "开始演示" not in gallery_text:
+            problems.append("完整实验页缺少开始演示按钮；3D实验不能只停留在器材组装")
+        if skeleton.get("gallery_scene_id") not in gallery_text:
+            problems.append("完整实验页缺少对应 gallery_scene_id：%s" % skeleton.get("gallery_scene_id"))
+        if len(gallery_text) > 24000:
+            problems.append("完整实验页内容过长（%d 字符），超过 24000 字符上限" % len(gallery_text))
+        return problems
     composite_volume = (skeleton.get("solver_api") == "MATH.solveSolidVolume"
                         and bool(re.search(r"MATH\s*\.\s*solveCompositeVolume\s*\(", js_code)))
     if (required_scene and not composite_volume
             and "DISPLAYRULES." not in js_code
-            and not re.search(required_scene[0], js_code, re.I)):
+            and not re.search(required_scene[0], js_code, re.I)
+            and not re.search(r"COMPONENTS3D\.(?:mountByNeed|mountForScene|mountAssembly)\s*\(", js_code, re.I)):
         problems.append("选定骨架 %s 要求页面脚本实际调用 %s，不能只在注释中提及或另写简化手绘"
                         % (skeleton["id"], required_scene[1]))
     if required_solver:
@@ -251,8 +279,8 @@ def hard_validate(secs, req=None, *, managed_readouts=False):
                            "data-chem-precip-unit-index", "data-chem-precip-progress"):
                 if marker not in controls_html:
                     problems.append("沉淀反应页面必须提供并标记真实控件 %s，供页面变形测试" % marker)
-            if not re.search(r"CHEM\s*\.\s*precipitation\s*\(", js_code, re.I):
-                problems.append("沉淀反应演示必须调用 CHEM.precipitation(cv,result)，由求解结果绘制沉淀")
+            if not re.search(r"COMPONENTS3D\.(?:mountByNeed|mountForScene|mountAssembly)\s*\(", js_code, re.I):
+                problems.append("沉淀反应演示必须调用统一的 Three.js 器材装配入口")
             for field in ("precipitate_formula", "precipitate_moles", "precipitate_mass_g",
                           "limiting_reactants", "net_ionic_equation"):
                 if not re.search(r"\.\s*%s\b" % re.escape(field), js_code, re.I):
@@ -281,8 +309,8 @@ def hard_validate(secs, req=None, *, managed_readouts=False):
                     not re.search(r'\bmin=["\']0(?:\.0+)?["\']', tag, re.I) or
                     not re.search(r'\bstep=["\']any["\']', tag, re.I) for tag in ion_controls):
                 problems.append("Ksp 页面至少需要两个 min=0、step=any 的 number 离子浓度控件")
-            if not re.search(r"CHEM\s*\.\s*solubility\s*\(", js_code, re.I):
-                problems.append("Ksp 演示必须调用 CHEM.solubility(cv,result)，图示与求解结果同源")
+            if not re.search(r"COMPONENTS3D\.(?:mountByNeed|mountForScene|mountAssembly)\s*\(", js_code, re.I):
+                problems.append("Ksp 演示必须调用统一的 Three.js 器材装配入口")
             for field in ("dissolution_equation", "initial_ion_product", "saturation_state",
                           "molar_solubility_mol_L", "checks"):
                 if not re.search(r"\.\s*%s\b" % re.escape(field), js_code, re.I):
@@ -322,8 +350,8 @@ def hard_validate(secs, req=None, *, managed_readouts=False):
                 if not (normalized_values & {"acidic", "acid", "酸性"} and
                         normalized_values & {"basic", "base", "碱性", "鹼性"}):
                     problems.append("氧化还原介质选择器必须同时提供酸性和碱性选项")
-            if not re.search(r"CHEM\s*\.\s*redox\s*\(", js_code, re.I):
-                problems.append("氧化数变化图必须调用 CHEM.redox(cv,result)，并与求解结果同源")
+            if not re.search(r"COMPONENTS3D\.(?:mountByNeed|mountForScene|mountAssembly)\s*\(", js_code, re.I):
+                problems.append("氧化还原演示必须调用统一的 Three.js 器材装配入口")
             for field in ("equation", "oxidation_changes", "electron_balance", "transferred_electrons"):
                 if not re.search(r"\.\s*%s\b" % re.escape(field), js_code, re.I):
                     problems.append("氧化还原页面必须从求解结果读取 %s，不得手写配平或电子数" % field)
@@ -335,8 +363,8 @@ def hard_validate(secs, req=None, *, managed_readouts=False):
                     problems.append("酸碱滴定页面必须暴露 %s，供浏览器变形测试和质量审查独立复算" % marker)
             if "data-chem-titration-equation" not in ((secs.get("2") or "") + js_code):
                 problems.append("酸碱滴定方程式必须标记 data-chem-titration-equation，供审查器核对实际显示内容")
-            if not re.search(r"CHEM\s*\.\s*titration\s*\(", js_code, re.I):
-                problems.append("酸碱滴定演示必须调用 CHEM.titration(cv, result)，让滴定器材和液体状态使用求解结果绘制")
+            if not re.search(r"COMPONENTS3D\.(?:mountByNeed|mountForScene|mountAssembly)\s*\(", js_code, re.I):
+                problems.append("酸碱滴定演示必须调用统一的 Three.js 器材装配入口")
             if not re.search(r"CHEM\s*\.\s*titrationCurve\s*\(", js_code, re.I):
                 problems.append("pH—滴入体积图必须调用共享滴定曲线组件绘制")
             controls_html = "\n".join((secs.get("3") or "", secs.get("4") or "", visual))
@@ -370,8 +398,8 @@ def hard_validate(secs, req=None, *, managed_readouts=False):
                            "data-chem-gas-temperature", "data-chem-gas-pressure", "data-chem-gas-method"):
                 if marker not in controls_html:
                     problems.append("气体制取页面必须提供并标记可见控件 %s，供页面变形测试" % marker)
-            if not re.search(r"CHEM\s*\.\s*gasCollection\s*\(", js_code, re.I):
-                problems.append("气体制取演示必须调用 CHEM.gasCollection(cv, result)，且使用求解结果绘图")
+            if not re.search(r"COMPONENTS3D\.(?:mountByNeed|mountForScene|mountAssembly)\s*\(", js_code, re.I):
+                problems.append("气体制取演示必须调用统一的 Three.js 器材装配入口")
             for field in ("gas_moles", "gas_volume_l", "dry_gas_partial_pressure_kpa", "limiting_reactants"):
                 if not re.search(r"\.\s*%s\b" % re.escape(field), js_code, re.I):
                     problems.append("气体制取页面必须从求解结果读取 %s，不能另行手算" % field)
@@ -562,13 +590,10 @@ def hard_validate(secs, req=None, *, managed_readouts=False):
                 problems.append("圆锥展开页面必须暴露求解请求和结果，供独立审查器复算")
             if not re.search(r"\.\s*(?:side_grid|sector_boundary)\b|MATHPAGE\.drawConeNet\(", js_code, re.I):
                 problems.append("圆锥展开图和折叠图必须使用 MATH.solveConeNet 返回的几何数据")
-    expected_visual = skeleton["visual_type"]
-    if skeleton.get("subject") == "生物" and expected_visual != "apparatus":
-        problems.append("生物场景的②区必须使用 apparatus 虚拟实验室画布，图表只能放在④结果区")
-    visual_match = re.search(r'<(?:canvas|svg)\b[^>]*\bdata-visual-type=["\']([^"\']+)', visual, re.I)
-    if visual_match and visual_match.group(1).lower() != expected_visual:
-        problems.append("选定骨架 %s 的演示类型应为 %s，当前写成 %s"
-                        % (skeleton["id"], expected_visual, visual_match.group(1)))
+    if "data-components3d-stage" not in visual:
+        problems.append("②演示区必须包含 data-components3d-stage 三维容器")
+    if re.search(r'<\s*(?:canvas|svg)\b', visual, re.I):
+        problems.append("②演示区禁止出现 Canvas/SVG；二维图表只能放在结果区")
     if skeleton.get("no_step_flow") and re.search(
             r"实验六步流程|步骤\s*[1-6]\s*[.、:]|暗处理.{0,28}遮光|遮光.{0,28}光照",
             visual, re.I | re.S):
@@ -577,12 +602,9 @@ def hard_validate(secs, req=None, *, managed_readouts=False):
             and re.search(r"恢复.{0,4}视角|默认视角|重置视角", (secs.get("3") or "") + "\n" + js_code)
             and not re.search(r"MATH\s*\.\s*resetView\s*\(", js_code, re.I)):
         problems.append("页面提供了恢复视角按钮，但没有调用 MATH.resetView(canvas)；必须恢复 yaw/pitch 初始值并重绘，不能只调用 render()")
-    if not re.search(r'<(?:canvas|svg)\b[^>]*\bdata-visual-type=["\'](?:apparatus|circuit|graph|geometry|process|molecular|particle|diagram|map|network|table|chart)["\']',
-                     visual, re.I):
-        problems.append("②区 canvas/svg 缺少有效的 data-visual-type（apparatus/circuit/graph/geometry/process/molecular/particle/diagram/map/network/table/chart）")
     if re.search(r'<(?:img|image|picture|video)\b|url\s*\(|background-image\s*:',
                  visual + "\n" + (secs.get("css") or ""), re.I):
-        problems.append("②演示区不得嵌入图片或 CSS 图片；请改为状态驱动的 Canvas/SVG 矢量绘制")
+        problems.append("②演示区不得嵌入图片或 CSS 图片；请改为状态驱动的 Three.js 组件")
 
     # 关键容器类名，缺了页面会错位
     for key, must in [("3", "exp-field"), ("4", "exp-formula"), ("5", "exp-table")]:
@@ -599,8 +621,16 @@ def hard_validate(secs, req=None, *, managed_readouts=False):
     if "__data__" not in full.lower() and "__geo__" not in full.lower():
         problems.append("没有暴露机读数据（window.__DATA__ 或 window.__GEO__），审查无法复算")
 
-    if len(full) > 16000:
-        problems.append("内容过长（%d 字符），超过 16000 字符上限" % len(full))
+    # 3D assembly pages carry a small deterministic mount contract in the
+    # page script.  Give that contract a bounded allowance; never reject a
+    # real 3D page merely because its mount code is a few hundred characters
+    # larger than the legacy 2D limit.
+    # Three.js assembly metadata and the synchronization bridge are larger
+    # than the legacy canvas snippets; keep the limit bounded but leave room
+    # for a real apparatus contract.
+    content_limit = 24000 if skeleton.get("gallery_scene_id") else 24000
+    if len(full) > content_limit:
+        problems.append("内容过长（%d 字符），超过 %d 字符上限" % (len(full), content_limit))
 
     return problems
 
@@ -621,7 +651,7 @@ FALLBACK = {
   <li>能记录多组数据并比较差异</li>
 </ul>""",
 
-    "2": """<canvas id="cv" data-visual-type="graph"></canvas>""",
+    "2": """<div class="component3d-stage generated-3d-demo" data-components3d-stage="true" data-scene-engine="COMPONENTS3D" data-scene-id="fallback-demo"><div id="fallback-components" class="component3d-host" aria-label="通用Three.js实验器材组合"></div><p class="component3d-caption">演示区使用通用三维器材组件；请根据具体实验重新生成场景。</p></div>""",
 
     "3": """<div class="exp-field exp-dual-field">
   <div class="exp-label"><span>自变量 x</span><span class="exp-val"><b id="v-x">2.0</b></span></div>
@@ -664,36 +694,8 @@ FALLBACK = {
 
     "js": """(function () {
   var state = { x: 2, k: 1.5 };
-  var cv = document.getElementById('cv');
-  var ctx = cv.getContext('2d');
-
-  function draw() {
-    var box = cv.parentElement;
-    var dpr = window.devicePixelRatio || 1;
-    var w = box.clientWidth || 600, h = box.clientHeight || 360;
-    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
-    cv.style.width = w + 'px'; cv.style.height = h + 'px';
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
-    var L = 46, R = 18, T = 18, B = 34;
-    var pw = w - L - R, ph = h - T - B;
-    var ymax = 30;
-    ctx.strokeStyle = '#cfe2f5'; ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(L, T); ctx.lineTo(L, T + ph); ctx.lineTo(L + pw, T + ph);
-    ctx.stroke();
-    ctx.fillStyle = '#6b7f96'; ctx.font = '12px sans-serif';
-    ctx.fillText('y', L - 12, T + 6);
-    ctx.fillText('x', L + pw - 4, T + ph + 18);
-    ctx.beginPath();
-    ctx.moveTo(L, T + ph - (state.k * 10 / ymax) * ph);
-    ctx.lineTo(L + pw, T + ph - (state.k * 10 / ymax) * ph);
-    ctx.strokeStyle = '#3b86c9'; ctx.lineWidth = 2.2; ctx.stroke();
-    var px = L + (state.x / 10) * pw;
-    var py = T + ph - (state.k * state.x / ymax) * ph;
-    ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2);
-    ctx.fillStyle = '#b5561b'; ctx.fill();
-  }
+  var cv = null;
+  function draw() {}
 
   function render() {
     var y = state.k * state.x;
@@ -747,6 +749,11 @@ FALLBACK = {
   });
 
   window.addEventListener('resize', draw);
+  var fallbackHost=document.getElementById('fallback-components');
+  if(fallbackHost&&window.COMPONENTS3D&&window.COMPONENTS3D.mountByNeed){
+    window.COMPONENTS3D.mountByNeed(fallbackHost,{id:'fallback-demo',components:['lab-bench','label-badge'],autoFitCamera:true})
+      .then(function(view){fallbackHost.dataset.componentsReady='true';window.setInterval(function(){if(view&&view.setProps)view.setProps(window.__DATA__||{});},250);});
+  }
   render();
 })();""",
 }
@@ -776,7 +783,17 @@ def generate(req, pack, feedback=None, template_only=False):
             "页面骨架": {"id": selected_skeleton["id"],
                          "画布类型": selected_skeleton["visual_type"],
                          "场景库API": selected_skeleton.get("api"),
-                         "学科求解器": selected_skeleton.get("solver_api")}}
+                         "学科求解器": selected_skeleton.get("solver_api"),
+                         "Three.js器材组合": list(selected_skeleton.get("gallery_component_ids") or selected_skeleton.get("component_assembly") or ()),
+                         "器材组装方案": list(selected_skeleton.get("gallery_assembly") or selected_skeleton.get("component_assembly_plan") or ())}}
+    if selected_skeleton.get("gallery_scene_id"):
+        meta["页面骨架"].update({
+            "gallery_scene_id": selected_skeleton["gallery_scene_id"],
+            "gallery_scene_title": selected_skeleton.get("gallery_scene_title", ""),
+            "gallery器材组合": list(selected_skeleton.get("gallery_component_ids") or ()),
+            "空间坐标框架": selected_skeleton.get("gallery_coordinate_frame") or {},
+            "器材组合来源": selected_skeleton.get("component_reference"),
+        })
 
     registered_resolvers = {
         "chemistry-solubility-ksp": resolve_ksp_config,
@@ -800,8 +817,12 @@ def generate(req, pack, feedback=None, template_only=False):
                 req or {}, selected_skeleton,
                 render_solver=render_solver_template,
                 hard_validate=hard_validate,
-                resolvers=registered_resolvers,
-                serializers=registered_serializers,
+                # The complete gallery scene owns its model and parameter
+                # schema.  Do not force it through a legacy chemistry/physics
+                # resolver merely because the scene id shares an old solver
+                # skeleton (notably gas-collection scenes).
+                resolvers={} if selected_skeleton.get("gallery_scene_id") else registered_resolvers,
+                serializers={} if selected_skeleton.get("gallery_scene_id") else registered_serializers,
             )
         except ValueError as exc:
             registered = None
@@ -832,6 +853,7 @@ def generate(req, pack, feedback=None, template_only=False):
             meta["生成尝试"].append({"来源": subject + "配置检查", "问题数": 1, "问题": [problem]})
             return render_fallback(req or {}), meta
         if secs is not None:
+            secs = _force_3d_demo_surface(secs, selected_skeleton)
             problems = hard_validate(secs, req, managed_readouts=True)
             source = ("一次函数参数化页面模板" if selected_skeleton["id"] == "math-linearSystem"
                       else subject + "组件页面")
@@ -1011,7 +1033,7 @@ def generate(req, pack, feedback=None, template_only=False):
 
     print("   正在调用模型生成六块内容 ...")
     raw, _ = call_llm(messages, temperature=0.7, timeout=300, max_tokens=8192)
-    secs = clean_sections(raw)
+    secs = _force_3d_demo_surface(clean_sections(raw), selected_skeleton)
     meta["来源"] = "大模型"
     meta["模型"] = get_config()["model"]
 
@@ -1090,27 +1112,41 @@ def save(secs, req, meta):
     if not meta.get("生成契约通过", True):
         name += "_待修复不可交付"
     html = shell.render(name, secs, slug=name)
+    skeleton = select_page_skeleton(req)
+    scene = skeleton.get("gallery_scene_id")
+    blocked_by_browser = False
+    if scene in ASSEMBLY_ACCEPTANCE_SCENES and meta.get("生成契约通过", True):
+        acceptance = run_acceptance(html, scene, shell.FRAME_DIR)
+        meta["演示验收"] = acceptance
+        if acceptance.get("status") != "passed":
+            blocked_by_browser = True
+            meta["生成契约通过"] = False
+            meta.setdefault("问题", []).append("演示验收失败：" + acceptance.get("message", "未通过"))
+            name += "_待修复不可交付"
+            html = shell.render(name, secs, slug=name)
 
     html_path = os.path.join(OUTPUT_DIR, "教学资源_%s.html" % name)
     with open(html_path, "w", encoding="utf-8") as f:
         f.write(html)
 
     # 外壳资源必须与 html 同目录，否则双击打开会没有样式
-    for res in ("frame.css", "exp.css", "logo.png"):
+    for res in ASSETS:
         shutil.copy2(os.path.join(shell.FRAME_DIR, res),
                      os.path.join(OUTPUT_DIR, res))
 
     # The shell's download dialog links to ``<slug>.zip``. Keep the historical
     # prefixed archive as an alias for existing scripts, but make the linked
     # archive the canonical metadata/CLI result.
-    zip_path = os.path.join(OUTPUT_DIR, "%s.zip" % name)
-    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
-        z.write(html_path, "%s.html" % name)
-        for res in ("frame.css", "exp.css", "logo.png"):
-            z.write(os.path.join(OUTPUT_DIR, res), res)
-    legacy_zip_path = os.path.join(OUTPUT_DIR, "教学资源_%s.zip" % name)
-    if legacy_zip_path != zip_path:
-        shutil.copy2(zip_path, legacy_zip_path)
+    zip_path = None
+    if not blocked_by_browser:
+        zip_path = os.path.join(OUTPUT_DIR, "%s.zip" % name)
+        with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
+            z.write(html_path, "%s.html" % name)
+            for res in ASSETS:
+                z.write(os.path.join(OUTPUT_DIR, res), res)
+        legacy_zip_path = os.path.join(OUTPUT_DIR, "教学资源_%s.zip" % name)
+        if legacy_zip_path != zip_path:
+            shutil.copy2(zip_path, legacy_zip_path)
 
     meta_path = os.path.join(OUTPUT_DIR, "教学资源_%s.meta.json" % name)
     with open(meta_path, "w", encoding="utf-8") as f:
@@ -1118,7 +1154,7 @@ def save(secs, req, meta):
                    "字符数": len(html), "内容字符数": sum(len(secs.get(k, ""))
                                                     for k in ("1", "2", "3", "4", "5", "6", "js")),
                    "文件": os.path.basename(html_path),
-                   "压缩包": os.path.basename(zip_path)},
+                   "压缩包": os.path.basename(zip_path) if zip_path else None},
                   f, ensure_ascii=False, indent=2)
 
     return html_path, meta_path, zip_path
@@ -1174,10 +1210,14 @@ def main():
     if meta["问题"]:
         print("内容问题   %s" % "；".join(meta["问题"]))
     print("HTML       %s" % path)
-    print("压缩包     %s" % zip_path)
+    if meta.get("演示验收"):
+        print("演示验收   %s" % ("通过" if zip_path else "未通过（仅保留诊断页面）"))
+    print("压缩包     %s" % (zip_path or "未生成"))
     print("元信息     %s" % report_path)
     print("=" * 58)
 
+    if meta.get("演示验收", {}).get("status") == "failed":
+        raise SystemExit(1)
     if args.open and os.name == "nt":
         os.startfile(path)
 

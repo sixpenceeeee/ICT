@@ -1,0 +1,45 @@
+{
+  "id": "burette",
+  "exportName": "Burette",
+  "zhName": "酸式滴定管",
+  "category": "chemistry",
+  "categoryZh": "化学器皿与加热",
+  "discipline": "chemistry",
+  "sourceSymbol": null,
+  "author": "handwritten",
+  "description": "带刻度、活塞与尖嘴的酸式滴定管；可选择是否附带独立夹具",
+  "defaults": {
+    "reading": 12.5
+  },
+  "propsSchema": [
+    {
+      "key": "reading",
+      "type": "number",
+      "default": 12.5,
+      "desc": "液面读数 (mL)"
+    },
+    {
+      "key": "includeClamp",
+      "type": "boolean",
+      "default": true,
+      "desc": "是否显示自带滴定管夹；与铁架台组装时应设为 false"
+    }
+  ],
+  "showBench": true,
+  "needsTime": false,
+  "interactiveToggle": null,
+  "camera": [
+    0.9409090909090908,
+    2.146103896103896,
+    2.0162337662337664
+  ],
+  "target": [
+    0,
+    1.27,
+    0
+  ],
+  "usedInCount": 0,
+  "usedInExperiments": [],
+  "entry": "./index.js",
+  "componentModule": "./component.js"
+}

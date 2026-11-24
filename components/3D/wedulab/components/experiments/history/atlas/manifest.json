@@ -1,0 +1,25 @@
+{
+  "id": "atlas",
+  "title": "疆域变迁 · HistoryAtlas",
+  "subject": "history",
+  "subjectZh": "历史",
+  "stageZh": "初中、高中",
+  "description": "中国历代疆域变迁的真实地形动态地图：从秦统一到清朝前期，选取 16 个关键年份，把历代王朝与周边政权的疆域画在东亚真实地形上，两个时期之间的边界连续变形。可拖动时间轴或自动播放字幕解说，实时显示疆域面积与面积曲线，叠加都城、长城、都护府与行省注记，并能从战役标记进入战役沙盘。",
+  "knowledge": "疆域变迁、并立政权、都护府与行省、疆域面积",
+  "route": "/labs/atlas",
+  "sourceChunk": "Page-C6XEewyS.js",
+  "pageId": "Page-C6XEewyS",
+  "encrypted": true,
+  "sourceBytes": 359288,
+  "sharedChunks": [
+    "LanguageSwitcher-C48tRXL7.js",
+    "controls-plM8A_Te.js",
+    "director-BjCMkViJ.js",
+    "index-Ch3WoReZ.js",
+    "subtitles-DR0qkpii.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

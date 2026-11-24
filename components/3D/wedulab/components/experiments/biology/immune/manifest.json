@@ -1,0 +1,27 @@
+{
+  "id": "immune",
+  "title": "体液免疫 · ImmuneLab",
+  "subject": "biology",
+  "subjectZh": "生物",
+  "stageZh": "高中",
+  "description": "体液免疫：走进淋巴结，看树突状细胞摄取、呈递抗原，辅助性 T 细胞与 B 细胞结合，B 细胞分裂分化为浆细胞和记忆细胞，Y 形抗体凝集病毒；关掉辅助性 T 细胞或细胞因子看后果；按时间轴接种疫苗、再次感染、感染变异株，实时画出初次与二次免疫的抗体曲线；还有皮肤剖面里的三道防线与过敏反应。",
+  "knowledge": "三道防线、体液免疫的过程、二次免疫与疫苗、过敏反应",
+  "route": "/labs/immune",
+  "sourceChunk": "Page-CoJX83If.js",
+  "pageId": "Page-CoJX83If",
+  "encrypted": true,
+  "sourceBytes": 72458,
+  "sharedChunks": [
+    "BufferGeometryUtils-DIrs00I_.js",
+    "LanguageSwitcher-C48tRXL7.js",
+    "cells-CbJ_X6_i.js",
+    "classroom-DZbhOgYV.js",
+    "index-Ch3WoReZ.js",
+    "stage-DwTccx_R.js",
+    "three.module-LqKx5YLA.js",
+    "world-CrGjbFqR.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

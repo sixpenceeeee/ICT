@@ -1,0 +1,25 @@
+{
+  "id": "periodic",
+  "title": "元素周期表 · PeriodicLab",
+  "subject": "chemistry",
+  "subjectZh": "化学",
+  "stageZh": "初中、高中",
+  "description": "三维元素周期表：118 种元素升起成柱，看原子半径、电负性、电离能的周期律；拖动温度看物态变化，播放元素发现史，在长式表、螺旋与同心环之间变形，点开任一元素看原子结构与单质。",
+  "knowledge": "周期律、电子层、物态与温度、元素发现史",
+  "route": "/labs/periodic",
+  "sourceChunk": "Page-CK065Qru.js",
+  "pageId": "Page-CK065Qru",
+  "encrypted": true,
+  "sourceBytes": 74088,
+  "sharedChunks": [
+    "LanguageSwitcher-C48tRXL7.js",
+    "Line2-DXajc1q6.js",
+    "LineSegments2-Ctcw8KR2.js",
+    "index-Ch3WoReZ.js",
+    "stage-DfsrLon3.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

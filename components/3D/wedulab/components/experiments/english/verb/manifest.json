@@ -1,0 +1,28 @@
+{
+  "id": "verb",
+  "title": "一个动词，五个开关 · VerbLab",
+  "subject": "english",
+  "subjectZh": "英语",
+  "stageZh": "初中、高中",
+  "description": "英语语法的第一个实验：一座晚霞里的卡通火车小镇，米娅要赶 18:05 的火车。把句子排进排字盘，小镇就按句子的意思动起来——时间轨道上的灯笼是参考时刻，NOW 小旗是此刻。看时态记号在疑问句里跳到 does 上；把镜头放进事件里面看进行体；站在事件之后回头看完成体；拨动五个开关，墙上的 16 种时态、32 种形式一格格自己排出来；用被动把镜头转向花瓶；用过去式把事情推出现实，看另一个世界里的米娅赶上了火车；凭线索说出 must have / can't have；最后拿掉记号，在一句长难句里找出谓语。每个句子都由经过测试的语法内核现场生成。",
+  "knowledge": "时态与助动词 do、进行体与完成体、16 种时态 = 五个开关、被动语态与虚拟条件句、情态推测与非谓语动词",
+  "route": "/labs/verb",
+  "sourceChunk": "Page-Dgakhub8.js",
+  "pageId": "Page-Dgakhub8",
+  "encrypted": true,
+  "sourceBytes": 137211,
+  "sharedChunks": [
+    "BufferGeometryUtils-DIrs00I_.js",
+    "OrbitControls-CDIEoLUA.js",
+    "OutputPass-CasYoYJR.js",
+    "RoundedBoxGeometry-B5riuI_u.js",
+    "UnrealBloomPass-Bixzwy7N.js",
+    "classroom-DZbhOgYV.js",
+    "index-Ch3WoReZ.js",
+    "meta-D1kcVqvc.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

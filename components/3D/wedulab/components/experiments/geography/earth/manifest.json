@@ -1,0 +1,28 @@
+{
+  "id": "earth",
+  "title": "地球运动课堂",
+  "subject": "geography",
+  "subjectZh": "地理",
+  "stageZh": "初中、高中",
+  "description": "地球运动三维演示：自转与晨昏线、公转与黄赤交角、太阳直射点移动、昼夜长短、正午太阳高度与四季更替。",
+  "knowledge": "昼夜交替、直射点移动、昼夜长短、正午太阳高度",
+  "route": "/labs/earth",
+  "sourceChunk": "Page-DoPPtRAm.js",
+  "pageId": "Page-DoPPtRAm",
+  "encrypted": true,
+  "sourceBytes": 137670,
+  "sharedChunks": [
+    "LanguageSwitcher-C48tRXL7.js",
+    "Line2-DXajc1q6.js",
+    "LineSegments2-Ctcw8KR2.js",
+    "OutputPass-CasYoYJR.js",
+    "RenderPass-_hnd26dU.js",
+    "UnrealBloomPass-Bixzwy7N.js",
+    "aux_2k-CwePq2M0.js",
+    "index-Ch3WoReZ.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

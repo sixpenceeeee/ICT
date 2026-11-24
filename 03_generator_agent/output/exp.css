@@ -164,8 +164,9 @@
   min-height: 420px;
   max-height: 640px;
   border-radius: 10px;
-  background: #fbfdff;
-  border: 1px solid #eef4fa;
+  /* 深色实验台：让溶液颜色、气泡、沉淀和光路在六科实验中更醒目。 */
+  background: #0b1724;
+  border: 1px solid #29445a;
   overflow: hidden;
   isolation: isolate;   /* 画布层独立成栈，图形永远盖不到盒外的文字 */
 }
@@ -207,7 +208,7 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  font-size: 26px;
+  font-size: 14px;
   color: var(--pf-ink);
   margin-bottom: 10px;
 }
@@ -311,21 +312,26 @@
 
 .exp-read .k {
   display: block;
-  font-size: 26px;
+  font-size: 12px;
+  font-weight: 400;
+  font-family: inherit;
+  font-variant: normal;
   color: var(--pf-muted);
   margin-bottom: 2px;
 }
 
 .exp-read .v {
   display: block;
-  font-size: 38px;
-  font-weight: 800;
+  font-size: 12px;
+  font-weight: 400;
+  font-family: inherit;
+  font-variant: normal;
   color: var(--pf-primary-deep);
   font-variant-numeric: tabular-nums;
   line-height: 1.25;
 }
 
-.exp-read .u { font-size: 26px; font-weight: 600; }
+.exp-read .u { font-size: 12px; font-weight: 400; font-family: inherit; font-variant: normal; }
 
 /* 实时代入式：审查会读这一行 */
 .exp-formula {

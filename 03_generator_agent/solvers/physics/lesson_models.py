@@ -332,6 +332,24 @@ def solve_wave_propagation(request):
     }
 
 
+def solve_spring_elasticity(request):
+    """Calculate the spring force and extension for a hanging mass."""
+    mass_g, stiffness, natural_length_cm = quantities(
+        request, "mass_g", "stiffness", "natural_length_cm")
+    if mass_g < 0 or stiffness < 1e-9 or natural_length_cm < 1e-9:
+        raise ValueError("砝码质量不能为负，劲度系数和自然长度必须为正数")
+    force = mass_g / 1000 * G
+    extension_cm = force / stiffness * 100
+    length_cm = natural_length_cm + extension_cm
+    return {
+        "version": 1,
+        "force": force,
+        "extension_cm": extension_cm,
+        "length_cm": length_cm,
+        "state": "弹力与形变量成正比",
+    }
+
+
 SOLVERS = {
     "solveBuoyancy": solve_buoyancy,
     "solveLever": solve_lever,
@@ -347,4 +365,5 @@ SOLVERS = {
     "solvePulleySystem": solve_pulley_system,
     "solvePlaneMirror": solve_plane_mirror,
     "solveWavePropagation": solve_wave_propagation,
+    "solveSpringElasticity": solve_spring_elasticity,
 }

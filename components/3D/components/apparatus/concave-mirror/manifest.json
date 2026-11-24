@@ -1,0 +1,39 @@
+{
+  "id": "concave-mirror",
+  "exportName": "ConcaveMirror",
+  "zhName": "凹面镜",
+  "category": "optics",
+  "categoryZh": "光学仪器",
+  "discipline": "physics",
+  "sourceSymbol": null,
+  "author": "handwritten",
+  "description": "球面凹面反射镜与支架",
+  "defaults": {
+    "curvature": 0.55
+  },
+  "propsSchema": [
+    {
+      "key": "curvature",
+      "type": "number",
+      "default": 0.55,
+      "desc": "球面曲率半径 (m)"
+    }
+  ],
+  "showBench": true,
+  "needsTime": false,
+  "interactiveToggle": null,
+  "camera": [
+    0.809181818181818,
+    1.9506493506493505,
+    1.7339610389610387
+  ],
+  "target": [
+    0,
+    1.1972,
+    0
+  ],
+  "usedInCount": 0,
+  "usedInExperiments": [],
+  "entry": "./index.js",
+  "componentModule": "./component.js"
+}

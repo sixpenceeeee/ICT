@@ -1,0 +1,24 @@
+{
+  "id": "conic",
+  "title": "圆锥曲线 · ConicLab",
+  "subject": "math",
+  "subjectZh": "数学",
+  "stageZh": "高中",
+  "description": "圆锥曲线演示：平面截对顶圆锥得到圆、椭圆、抛物线、双曲线，Dandelin 双球揭示焦点的来历；三种曲线的定义与方程、离心率连续变化、光学性质、直线与圆锥曲线的判别式。",
+  "knowledge": "圆锥截线、焦点与离心率、光学性质、判别式",
+  "route": "/labs/conic",
+  "sourceChunk": "Page-DLqy6onV.js",
+  "pageId": "Page-DLqy6onV",
+  "encrypted": true,
+  "sourceBytes": 37550,
+  "sharedChunks": [
+    "LanguageSwitcher-C48tRXL7.js",
+    "index-Ch3WoReZ.js",
+    "math-8dAt_f3m.js",
+    "outline-Bx1hXxMC.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

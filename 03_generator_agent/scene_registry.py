@@ -11,11 +11,16 @@ import re
 import sys
 
 SOLVER_ROOT = Path(__file__).resolve().parent / "solvers"
+GENERATOR_ROOT = Path(__file__).resolve().parent
+if str(GENERATOR_ROOT) not in sys.path:
+    sys.path.insert(0, str(GENERATOR_ROOT))
 if str(SOLVER_ROOT) not in sys.path:
     sys.path.insert(0, str(SOLVER_ROOT))
 
 from mathematics.lesson_models import SOLVERS as MATH_REFERENCES
 from physics.lesson_models import SOLVERS as PHYSICS_REFERENCES
+from component_assemblies import assembly_record, component_plan, knowledge_scene_match
+from gallery_component_reference import gallery_experiment, match_gallery_experiment
 
 PHYSICS_MODELS = json.loads(
     (SOLVER_ROOT / "physics" / "lesson_models.json").read_text(encoding="utf-8"))
@@ -44,6 +49,7 @@ def lesson_skeleton(key, model, subject="物理"):
         "subject": subject, "patterns": model["patterns"],
         "visual_type": model["visual"], "api": model.get("draw"), "solver_api": api,
         "lesson_model": model, "layout": model["layout"],
+        "component_assembly": list(component_plan(("physics-" if subject == "物理" else "math-") + key)),
         "controls": "每个参数使用真实可见控件，变化时重新求解并刷新读数、图示。",
         "solver_contract": (
             f'{model["assumptions"]} 输入字段：{inputs}。{numeric_limits}'
@@ -123,9 +129,43 @@ SCENE_SKELETONS = [
         "patterns": r"酸碱中和滴定|酸碱滴定|中和滴定|滴定|当量点",
         "visual_type": "apparatus", "api": "CHEM.titration",
         "solver_api": "CHEMSOLVER.solveAcidBaseTitration",
+        # 酸碱滴定使用独立器材组装：143 个完整实验目录中没有完全同名的
+        # 滴定场景，因此绑定一个稳定的生成场景 ID，由统一运行时按下方
+        # component_assembly 装配滴定管、铁架台和锥形瓶，而不是回到 Canvas。
+        "gallery_scene_id": "chemistry-acid-base-titration",
+        "gallery_scene_title": "酸碱中和滴定（三维器材组装）",
+        "gallery_component_ids": [
+            "chem-lab-bench", "chem-stand", "burette", "conical-flask",
+            "dropper-pipette", "reagent-bottle"
+        ],
+        "component_assembly": [
+            {"id": "chem-lab-bench", "at": [0, 0, 0],
+             "props": {"width": 7.4, "depth": 3.2}},
+            {"id": "chem-stand", "at": [-1.25, 0.32, 0],
+             "props": {"height": 3.2, "clampAt": 2.05, "arm": 0.9}},
+            {"id": "burette", "at": [-0.38, 1.45, 0.58],
+             "props": {"reading": 25, "includeClamp": False}},
+            {"id": "conical-flask", "at": [-0.38, 0.72, 0.05],
+             "props": {"fill": 0.34, "color": "#d8b9f0"}},
+            {"id": "dropper-pipette", "at": [1.18, 0.5, 0.34],
+             "rotation": [0, 0, -0.55], "scale": 0.45},
+            {"id": "reagent-bottle", "at": [1.72, 0.62, 0.25],
+             "props": {"text": "NaOH"}}
+        ],
+        "gallery_camera": [4.9, 3.5, 7.4],
+        "gallery_target": [0, 1.25, 0],
         "layout": "②区只展示滴定管向锥形瓶逐滴加入滴定液的实验主图；包含铁架台、滴定管刻度、锥形瓶、指示剂颜色和当量点提示。④区单独展示 pH—滴入体积曲线，在曲线上标出理论当量点和当前输入位置。",
-        "controls": "控制酸/碱浓度、样品体积和滴定液体积/单位；改变任何一个值都重新调用 CHEMSOLVER.solveAcidBaseTitration，并将同一个结果传给 CHEM.titration 与所有读数。",
+        "controls": "控制酸/碱浓度、样品体积和滴定液体积/单位；改变任何一个值都重新调用 CHEMSOLVER.solveAcidBaseTitration，并将同一个结果传给 Three.js 器材控制器与所有读数。",
         "solver_contract": "首版只适用于强一元酸 HCl/HBr/HI/HNO3/HClO4 与强一元碱 LiOH/NaOH/KOH，按 1:1 完全中和；按 25°C、理想溶液处理，并纳入水的自电离以稳定当量点附近 pH。弱酸弱碱、多元酸碱、活度系数和指示剂误差不在适用范围。请求格式为 {acid:{formula,concentration_mol_L,volume,volume_unit},base:{formula,concentration_mol_L,volume,volume_unit}}；每次参数更新调用 CHEMSOLVER.solveAcidBaseTitration(request)，暴露 window.__CHEM_TITRATION_REQUEST__ / window.__CHEM_TITRATION_RESULT__。体积输入标记 data-chem-titration-acid-volume / data-chem-titration-base-volume，浓度标记 data-chem-titration-acid-concentration / data-chem-titration-base-concentration，单位选择标记 data-chem-titration-acid-unit / data-chem-titration-base-unit。显示方程式用 data-chem-titration-equation；pH、当量体积、过量酸碱量均从 result 读取；绘制装置调用 CHEM.titration(cv,result)，曲线上的每个样本都必须再次调用 CHEMSOLVER.solveAcidBaseTitration 后交给 CHEM.titrationCurve(cv,samples,result)。求解失败时显示错误状态，不得手写回退。",
+    },
+    {
+        "id": "chemistry-electrolysis", "subject": "化学",
+        "patterns": r"电解水|水的组成|水由氢.{0,8}氧.{0,8}元素组成|氢氧元素|正氧负氢|氢二氧一|霍夫曼电解器",
+        "visual_type": "apparatus", "api": None, "solver_api": None,
+        "mode": "展示型",
+        "layout": "②演示区使用完整实验库的电解水器材组合：电解装置、两侧集气管、导管、电极与刻度读数；气体体积和电解状态由页面参数驱动。",
+        "controls": "电压与电解时间使用真实可见控件；改变参数时同步更新气体体积读数、装置状态和 Three.js 组件属性。",
+        "required": ["电解水装置", "阴极氢气", "阳极氧气", "体积比 2:1"],
     },
     {
         "id": "chemistry-gas-collection", "subject": "化学",
@@ -139,11 +179,12 @@ SCENE_SKELETONS = [
     {
         "id": "chemistry-reaction-compare", "subject": "化学",
         "patterns": r"置换反应|硫酸铜|金属活动性|酸碱中和|溶液变色|反应前后|化学反应",
-        "visual_type": "apparatus", "api": "CHEM.scene",
+        "visual_type": "apparatus", "api": "FE_CUSO4_3D.mount",
         "solver_api": "CHEMSOLVER.solveStoichiometry",
-        "layout": "反应前后双烧杯对照 + 关键现象标签 + 方程式条。参数区保留影响反应的变量；结果区显示现象、产物和守恒核验。",
-        "controls": "只允许调整铁粉物质的量、硫酸铜物质的量和反应时间；每次变化调用 CHEMSOLVER.solveStoichiometry，以同一个结果更新限量试剂、铁的剩余量、铜析出量、溶液颜色和反应前后演示图。",
-        "solver_contract": "请求为 {reactants,products,initial_amounts_mol:[n(Fe),n(CuSO4)],progress:0..1}，由反应时间 0–60 s 映射到 progress。调用 CHEMSOLVER.solveStoichiometry(request)，暴露 window.__CHEM_STOICH_REQUEST__ 与 window.__CHEM_STOICH_RESULT__。可见方程式、限量试剂、剩余量和生成量全部读取同一结果；反应物控件标记 data-chem-stoich-amount-index，时间控件标记 data-chem-stoich-progress。",
+        "component_engine": "fe-cuso4-3d", "component_api": "FE_CUSO4_3D.mount",
+        "layout": "单一反应容器：烧杯、硫酸铜溶液、铁片和液面组件组合在同一 Three.js 演示区；随反应进度显示溶液由蓝色变浅绿色、铁片表面析出红色铜，并保留方程式条。",
+        "controls": "只允许调整铁粉物质的量、硫酸铜物质的量和反应时间；每次变化调用 CHEMSOLVER.solveStoichiometry，以同一个结果更新限量试剂、铁的剩余量、铜析出量、溶液颜色和单容器 Three.js 演示图。",
+        "solver_contract": "请求为 {reactants,products,initial_amounts_mol:[n(Fe),n(CuSO4)],progress:0..1}，由反应时间 0–60 s 映射到 progress。调用 CHEMSOLVER.solveStoichiometry(request)，暴露 window.__CHEM_STOICH_REQUEST__ 与 window.__CHEM_STOICH_RESULT__。可见方程式、限量试剂、剩余量和生成量全部读取同一结果；反应物控件标记 data-chem-stoich-amount-index，时间控件标记 data-chem-stoich-progress；演示区调用 FE_CUSO4_3D.mount(canvas,{progress,time,volume})，不得回退到双烧杯 CHEM.scene。",
     },
     {
         "id": "chemistry-separation-stages", "subject": "化学",
@@ -449,14 +490,30 @@ for _skeleton in SCENE_SKELETONS:
     # JSON is the public scene contract. During migration, fill any omitted
     # fields from the legacy skeleton so every caller sees one complete shape.
     for _key in ("patterns", "layout", "controls", "api", "solver_api", "visual_type",
-                 "component_engine", "component_api"):
+                 "component_engine", "component_api", "component_assembly",
+                 "component_assembly_plan"):
         if _key in _skeleton and _key not in _config:
             _config[_key] = _skeleton[_key]
     _config.setdefault("subject", _skeleton.get("subject", "通用"))
     _config.setdefault("mode", "计算型" if _config.get("solver_api") else "展示型")
     _config.setdefault("interaction_capabilities", interaction_capabilities(_skeleton["id"]))
+    _assembly = assembly_record(_skeleton["id"])
+    if _assembly:
+        # 所有场景（包括原 143 参考场景）的显式装配契约都必须直接进入
+        # 运行时字段；只保留组件 ID 会导致器材回退到默认散放。
+        if _assembly.get("assembly"):
+            _config["component_assembly"] = list(_assembly["assembly"])
+            _config["component_assembly_plan"] = list(_assembly["assembly"])
+            _config["component_assembly_ids"] = list(_assembly.get("components") or ())
+            _config["component_coordinate_frame"] = dict(_assembly.get("coordinateFrame") or {})
+            _config["component_camera"] = list(_assembly.get("camera") or ())
+            _config["component_target"] = list(_assembly.get("target") or ())
+        else:
+            _config.setdefault("component_assembly_plan", _assembly)
+    _config.setdefault("component_assembly", list(component_plan(_skeleton["id"])))
     _skeleton.update({key: value for key, value in _config.items()
                       if key not in {"subject", "mode"}})
+    _skeleton["component_assembly"] = list(_config.get("component_assembly") or ())
 
 # 生物页面的主画面必须是实验对象/器材，而不是统计图。曲线和条形图
 # 只能作为结果区辅助信息；这里统一把生物场景的主画布声明为 apparatus，
@@ -492,6 +549,8 @@ SCENE_PRIORITY = {
     "physics-optics-3d": 110,
     "physics-thin-lens": 20,
     "physics-circuit-lab": 95,
+    "physics-springElasticity": 105,
+    "physics-buoyancy": 105,
     # 具体的数学立体/截面场景必须优先于 ``math-spatial-geometry``
     # 这种泛化兜底场景。需求文本通常同时包含“空间几何”和“正方体截面”，
     # 若只按首次命中，会错误落到无求解器的展示页。
@@ -517,6 +576,7 @@ SCENE_PRIORITY = {
     "chemistry-redox-electron-balance": 95,
     "chemistry-precipitation-quantitative": 90,
     "chemistry-acid-base-titration": 90,
+    "chemistry-electrolysis": 100,
     "chemistry-gas-collection": 90,
     "chemistry-solution-mixing-stoichiometry": 80,
     "chemistry-stoichiometry-limiting-reagent": 75,
@@ -533,6 +593,14 @@ SUBJECT_ALIASES = {
 }
 
 
+def _runtime_assembly(scene_id, fallback=None):
+    """Return the detailed uniform assembly contract for a scene."""
+    record = assembly_record(scene_id)
+    if isinstance(record, dict) and record.get("assembly"):
+        return record
+    return fallback if isinstance(fallback, dict) else {}
+
+
 def select_page_skeleton(req):
     """Return the highest-priority topic skeleton, else the subject default."""
     req = req or {}
@@ -542,6 +610,29 @@ def select_page_skeleton(req):
     if explicit_scene:
         for item in SCENE_SKELETONS:
             if item.get("id") == explicit_scene:
+                reference = gallery_experiment(explicit_scene)
+                if reference:
+                    result = dict(item)
+                    result["gallery_scene_id"] = explicit_scene
+                    result["gallery_scene_title"] = reference.get("title", "")
+                    result["gallery_component_ids"] = list(reference.get("components") or ())
+                    result["gallery_assembly"] = list(reference.get("assembly") or ())
+                    result["gallery_coordinate_frame"] = dict(reference.get("coordinateFrame") or {})
+                    result["component_reference"] = ("课程实验器材装配预注册库"
+                                                     if reference.get("curriculumBasis")
+                                                     else "内置完整实验场景库 / 完整实验（143）")
+                    # The legacy skeleton may already contain an empty tuple/list.
+                    # ``setdefault`` would preserve that empty value and silently
+                    # drop the gallery assembly from the actual render contract.
+                    contract = _runtime_assembly(explicit_scene, reference)
+                    result["component_assembly"] = list(contract.get("assembly") or reference.get("components") or ())
+                    if contract.get("coordinateFrame"):
+                        result["component_coordinate_frame"] = dict(contract["coordinateFrame"])
+                    if contract.get("camera"):
+                        result["component_camera"] = list(contract["camera"])
+                    if contract.get("target"):
+                        result["component_target"] = list(contract["target"])
+                    return result
                 return dict(item)
     topic = str(req.get("实验主题", ""))
     # 实验名称是教师需求中最稳定的主题锚点。模型可能把“平面截正方体”
@@ -552,6 +643,177 @@ def select_page_skeleton(req):
     if isinstance(req.get("交互要求"), list):
         haystack += " " + " ".join(map(str, req["交互要求"]))
 
+    # 这是组件装配实验的规范路由：先命中课程契约，再禁止旧 gallery 场景
+    # high-phys-hooke 把 insulated-wire / overlay-plot 等历史器材带入新页面。
+    if subject == "物理" and re.search(r"弹力.{0,12}形变量|形变量.{0,12}弹力|胡克定律|弹簧弹力", haystack, re.I):
+        spring_id = "physics-springElasticity"
+        spring_item = next((item for item in SCENE_SKELETONS if item.get("id") == spring_id), None)
+        spring_contract = assembly_record(spring_id) or {}
+        if spring_item and spring_contract:
+            result = dict(spring_item)
+            result["gallery_scene_id"] = spring_id
+            result["gallery_scene_title"] = spring_contract.get("title", "")
+            result["gallery_component_ids"] = list(spring_contract.get("components") or ())
+            result["gallery_assembly"] = list(spring_contract.get("assembly") or ())
+            result["gallery_coordinate_frame"] = dict(spring_contract.get("coordinateFrame") or {})
+            result["component_reference"] = "课程实验器材装配预注册库"
+            result["component_assembly"] = list(spring_contract.get("assembly") or ())
+            result["component_assembly_plan"] = list(spring_contract.get("assembly") or ())
+            result["component_coordinate_frame"] = dict(spring_contract.get("coordinateFrame") or {})
+            result["component_camera"] = list(spring_contract.get("camera") or ())
+            result["component_target"] = list(spring_contract.get("target") or ())
+            return result
+
+    # 浮力实验使用课程专用的“测力计 + 物块 + 溢水杯 + 量筒”组合，
+    # 禁止被 143 参考场景中的旧标注牌、箭头和轨迹组件覆盖。
+    if subject == "物理" and re.search(r"浮力|阿基米德原理|排开液体|浸入液体", haystack, re.I):
+        buoyancy_id = "physics-buoyancy"
+        buoyancy_item = next((item for item in SCENE_SKELETONS if item.get("id") == buoyancy_id), None)
+        buoyancy_contract = assembly_record(buoyancy_id) or {}
+        if buoyancy_item and buoyancy_contract:
+            result = dict(buoyancy_item)
+            result["gallery_scene_id"] = buoyancy_id
+            result["gallery_scene_title"] = buoyancy_contract.get("title", "")
+            result["gallery_component_ids"] = list(buoyancy_contract.get("components") or ())
+            result["gallery_assembly"] = list(buoyancy_contract.get("assembly") or ())
+            result["gallery_coordinate_frame"] = dict(buoyancy_contract.get("coordinateFrame") or {})
+            result["component_reference"] = "课程实验器材装配预注册库"
+            result["component_assembly"] = list(buoyancy_contract.get("assembly") or ())
+            result["component_assembly_plan"] = list(buoyancy_contract.get("assembly") or ())
+            result["component_coordinate_frame"] = dict(buoyancy_contract.get("coordinateFrame") or {})
+            result["component_camera"] = list(buoyancy_contract.get("camera") or ())
+            result["component_target"] = list(buoyancy_contract.get("target") or ())
+            return result
+
+    # 伽利略理想斜面使用专用课程装配契约，不能再回落到旧 gallery
+    # 记录，否则会把标注牌、按钮、圆柱杆和轨迹辅助件误装进实验画面。
+    if subject == "物理" and re.search(r"伽利略.{0,8}斜面|斜面.{0,8}伽利略", haystack, re.I):
+        incline_id = "physics-inclinedPlane"
+        incline_item = next((item for item in SCENE_SKELETONS if item.get("id") == incline_id), None)
+        incline_contract = assembly_record(incline_id) or {}
+        if incline_item and incline_contract:
+            result = dict(incline_item)
+            result["gallery_scene_id"] = incline_id
+            result["gallery_scene_title"] = incline_contract.get("title", "")
+            result["gallery_component_ids"] = list(incline_contract.get("components") or ())
+            result["gallery_assembly"] = list(incline_contract.get("assembly") or ())
+            result["gallery_coordinate_frame"] = dict(incline_contract.get("coordinateFrame") or {})
+            result["component_reference"] = "课程实验器材装配预注册库"
+            result["component_assembly"] = list(incline_contract.get("assembly") or ())
+            result["component_assembly_plan"] = list(incline_contract.get("assembly") or ())
+            result["component_coordinate_frame"] = dict(incline_contract.get("coordinateFrame") or {})
+            result["component_camera"] = list(incline_contract.get("camera") or ())
+            result["component_target"] = list(incline_contract.get("target") or ())
+            return result
+
+    if subject == "物理" and re.search(r"力的作用是相互的|牛顿第三定律|作用力.{0,5}反作用力", haystack):
+        scene_id = "physics-action-reaction"
+        contract = assembly_record(scene_id) or {}
+        if contract:
+            return {
+                "id": scene_id, "subject": subject, "visual_type": "apparatus",
+                "gallery_scene_id": scene_id, "gallery_scene_title": contract["title"],
+                "gallery_component_ids": contract["components"], "gallery_assembly": contract["assembly"],
+                "component_assembly": contract["assembly"],
+                "component_coordinate_frame": contract["coordinateFrame"],
+                "component_reference": "课程实验器材装配预注册库",
+            }
+
+    knowledge_match = knowledge_scene_match(haystack, subject)
+
+    # The named Galileo experiment is a hard route. Generic words such as
+    # “运动规律” must not win against the dedicated incline-plane scene.
+    if subject == "物理" and re.search(r"伽利略.{0,8}斜面|斜面.{0,8}伽利略", haystack, re.I):
+        reference = gallery_experiment("galileo-incline") or {}
+        gallery_match = {"scene_id": "galileo-incline", **reference}
+    else:
+        gallery_match = match_gallery_experiment(haystack, subject)
+
+    def decorate(item):
+        """Attach the matched complete-experiment reference to the skeleton."""
+        result = dict(item)
+        if gallery_match:
+            result["gallery_scene_id"] = gallery_match["scene_id"]
+            result["gallery_scene_title"] = gallery_match.get("title", "")
+            result["gallery_component_ids"] = list(gallery_match.get("components") or ())
+            result["gallery_assembly"] = list(gallery_match.get("assembly") or ())
+            result["gallery_coordinate_frame"] = dict(gallery_match.get("coordinateFrame") or {})
+            result["component_reference"] = ("课程实验器材装配预注册库"
+                                             if gallery_match.get("curriculumBasis")
+                                             else "内置完整实验场景库 / 完整实验（143）")
+            # Always replace the legacy empty assembly. Both former 143
+            # references and newer curriculum scenes use the same explicit
+            # spatial contract in the renderer.
+            contract = _runtime_assembly(gallery_match["scene_id"], gallery_match)
+            if contract.get("assembly"):
+                result["component_assembly"] = list(contract["assembly"])
+                result["component_assembly_plan"] = list(contract["assembly"])
+                result["component_coordinate_frame"] = dict(contract.get("coordinateFrame") or {})
+                result["component_camera"] = list(contract.get("camera") or ())
+                result["component_target"] = list(contract.get("target") or ())
+            else:
+                result["component_assembly"] = list(gallery_match.get("components") or ())
+        if knowledge_match:
+            topic_title, expanded_id, expanded = knowledge_match
+            result["knowledge_scene_id"] = expanded_id
+            result["knowledge_scene_title"] = topic_title
+            # 已经匹配到专用 gallery/课程场景时，知识主题扩展只能补充
+            # 原理和事实，不能覆盖专用场景的器材、装配和坐标框架。
+            if not gallery_match:
+                # The renderer consumes this field directly.  Do not leave the
+                # detailed plan in a side-channel while passing only IDs.
+                result["component_assembly"] = list(expanded.get("assembly") or ())
+                result["component_assembly_plan"] = list(expanded.get("assembly") or ())
+                result["component_coordinate_frame"] = dict(expanded.get("coordinateFrame") or {})
+                result["component_camera"] = list(expanded.get("camera") or ())
+                result["component_target"] = list(expanded.get("target") or ())
+                result["component_reference"] = "统一扩展完整实验场景库 / 知识库主题扩展"
+            # Knowledge topics that map to an existing complete scene should use
+            # its preset camera and runtime; newly expanded topics use mountByNeed.
+            if expanded.get("source") == "gallery143" and not gallery_match:
+                result["gallery_scene_id"] = expanded.get("referenceSceneId")
+                result["gallery_scene_title"] = expanded.get("title", topic_title)
+                result["gallery_component_ids"] = list(expanded.get("components") or ())
+                result["gallery_assembly"] = list(expanded.get("assembly") or ())
+                result["gallery_coordinate_frame"] = dict(expanded.get("coordinateFrame") or {})
+                result["component_reference"] = "统一扩展完整实验场景库 / 已有143场景"
+            else:
+                result["expanded_scene_id"] = expanded_id
+        return result
+
+    # Galileo's incline experiment must use the dedicated incline-plane
+    # solver/layout.  Do not let the generic “motion” pattern win merely
+    # because the learning goals mention acceleration and motion.
+    if subject == "物理" and re.search(r"伽利略.{0,8}斜面|斜面.{0,8}伽利略", haystack, re.I):
+        for item in SCENE_SKELETONS:
+            if item.get("id") == "physics-inclinedPlane":
+                return decorate(item)
+
+    # “欧姆定律/探究电流与电压、电阻的关系” used to fall through to the
+    # legacy CIRCUIT_PAGE renderer.  Route it explicitly to the closest
+    # complete experiment in the embedded 143-scene catalog so the page uses
+    # the catalog's Three.js apparatus and scene assembly instead.
+    if subject == "物理" and re.search(
+            r"欧姆定律|探究电流.{0,8}电压.{0,8}电阻|电流.{0,8}电压.{0,8}电阻|I\s*[=＝]\s*U\s*/\s*R",
+            haystack, re.I):
+        reference = gallery_experiment("lamp-power") or {}
+        gallery_match = {"scene_id": "lamp-power", **reference}
+        # Use a dedicated display skeleton instead of returning the legacy
+        # physics-circuit-lab skeleton.  The latter carries CIRCUIT_PAGE and
+        # CIRCUIT.solve metadata, which makes it look as if the old circuit
+        # renderer is still authoritative even though the actual page should
+        # be rendered by the complete Three.js gallery scene.
+        return decorate({
+            "id": "physics-ohms-law",
+            "subject": "物理",
+            "visual_type": "apparatus",
+            "mode": "展示型",
+            "patterns": r"欧姆定律|探究电流与电压电阻关系",
+            "layout": "电源、开关、滑动变阻器、电流表、电压表和导线组成可观察的完整三维电路实验场景。",
+            "controls": "参数变化必须传递给完整 Three.js 实验场景，并同步更新电表读数和结果。",
+            "required": ("电源", "电流表", "电压表", "电阻", "电路连接"),
+        })
+
     # 凸透镜成像默认走二维光具座模板（PHYS.optics），保证输出与
     # 物距/焦距求解器一致，并提供输入框+滑块。只有需求明确写出 3D、
     # 三维、立体或旋转视角时才使用 3D 组件。
@@ -560,7 +822,7 @@ def select_page_skeleton(req):
         target = "physics-optics-3d" if re.search(r"3d|三维|立体|旋转视角", view, re.I) else "physics-thin-lens"
         for item in SCENE_SKELETONS:
             if item.get("id") == target:
-                return dict(item)
+                    return decorate(item)
 
     # 高置信度的金属置换请求必须优先进入反应对照场景。否则“硫酸铜
     # 溶液”中的“溶液”可能把请求误路由到通用溶液混合模板，导致页面
@@ -568,6 +830,37 @@ def select_page_skeleton(req):
     # 只对明确的置换/金属活动性/铁-硫酸铜组合启用，普通浓度和体积
     # 混合请求仍走 chemistry-solution-mixing-stoichiometry。
     if subject == "化学":
+        # Ksp/沉淀平衡是数值求解场景，不能被“离子/原子”这类宽泛词命中
+        # 的完整分子场景覆盖。否则页面会出现原子结构模型，而不是烧杯、
+        # 溶液离子、晶体和 Q/Ksp 状态。先锁定专用 Ksp 求解模板。
+        if re.search(r"Ksp|K_sp|溶度积|溶解平衡|共同离子效应|沉淀溶解平衡|溶解度积", haystack, re.I):
+            gallery_match = None
+            for item in SCENE_SKELETONS:
+                if item.get("id") == "chemistry-solubility-ksp":
+                    return decorate(item)
+        # “水的组成/电解水”是独立的电解实验，不应落入仅支持三种
+        # 制气反应的气体制取求解器；它使用完整实验库的 chem-electrolysis
+        # 器材组合，并由展示型页面自己的电压/时间状态驱动。
+        if re.search(r"电解水|水的组成|水由氢.{0,8}氧.{0,8}元素组成|氢氧元素|正氧负氢|氢二氧一|霍夫曼电解器", haystack, re.I):
+            for item in SCENE_SKELETONS:
+                if item.get("id") == "chemistry-electrolysis":
+                    # 水的电解必须使用专用课程契约，不能被同名的 143
+                    # 参考场景覆盖成通用玻璃容器/试剂器材清单。
+                    contract = assembly_record("chemistry-electrolysis") or {}
+                    result = dict(item)
+                    result["gallery_scene_id"] = "chemistry-electrolysis"
+                    result["gallery_scene_title"] = contract.get("title", "水的组成：电解水实验")
+                    result["gallery_component_ids"] = list(contract.get("components") or ())
+                    result["gallery_assembly"] = list(contract.get("assembly") or ())
+                    result["gallery_coordinate_frame"] = dict(contract.get("coordinateFrame") or {})
+                    result["component_reference"] = "课程实验专用器材契约（独立于143参考场景）"
+                    result["component_assembly"] = list(contract.get("assembly") or ())
+                    result["component_assembly_plan"] = list(contract.get("assembly") or ())
+                    result["component_coordinate_frame"] = dict(contract.get("coordinateFrame") or {})
+                    result["component_camera"] = list(contract.get("camera") or ())
+                    result["component_target"] = list(contract.get("target") or ())
+                    result["controller_id"] = contract.get("controllerId")
+                    return result
         reaction_terms = (
             r"置换反应", r"金属活动性", r"铁与硫酸铜",
             r"铁钉.*硫酸铜", r"硫酸铜.*铁钉", r"铁.*硫酸铜",
@@ -575,7 +868,7 @@ def select_page_skeleton(req):
         if any(re.search(term, haystack, re.I) for term in reaction_terms):
             for item in SCENE_SKELETONS:
                 if item.get("id") == "chemistry-reaction-compare":
-                    return dict(item)
+                    return decorate(item)
 
     matches = []
     for index, item in enumerate(SCENE_SKELETONS):
@@ -590,17 +883,17 @@ def select_page_skeleton(req):
                     topic_match = max((len(match[0]) for match in re.finditer(item["patterns"], topic, re.I)), default=0)
             matches.append((priority, topic_match, -index, item))
     if matches:
-        return dict(max(matches, key=lambda match: match[:3])[3])
+        return decorate(max(matches, key=lambda match: match[:3])[3])
     if subject == "数学" and re.search(r"概率|统计|平均数|方差|抽样", haystack):
-        return {"id": "math-statistics", "subject": subject,
+        return decorate({"id": "math-statistics", "subject": subject,
                 "visual_type": "graph", "api": None,
                 "layout": "数据样本/分布图 + 可调整样本或参数 + 统计量结果与计算依据。",
-                "controls": "样本变更必须同步更新图表、均值/方差等统计量和记录表。"}
+                "controls": "样本变更必须同步更新图表、均值/方差等统计量和记录表。"})
     key, visual_type, layout = SUBJECT_DEFAULTS.get(
         subject, ("general-investigation", "diagram", "按教学对象选择清晰的图示、操作与结果布局。"))
-    return {"id": key, "subject": subject, "visual_type": visual_type,
+    return decorate({"id": key, "subject": subject, "visual_type": visual_type,
             "api": None, "layout": layout,
-            "controls": "每个控件都应改变教学对象或结果；显示公式、读数与图形须共用同一状态。"}
+            "controls": "每个控件都应改变教学对象或结果；显示公式、读数与图形须共用同一状态。"})
 
 
 def required_scene_call(req):

@@ -1,0 +1,27 @@
+{
+  "id": "drift",
+  "title": "海陆的变迁",
+  "subject": "geography",
+  "subjectZh": "地理",
+  "stageZh": "初中",
+  "description": "海陆的变迁：喜马拉雅海洋化石的剖面动画、台湾海峡冰期陆桥、魏格纳大陆漂移证据、泛大陆分裂的三维重建、六大板块与两大火山地震带。",
+  "knowledge": "沧海桑田、大陆漂移、板块构造、火山地震带",
+  "route": "/labs/drift",
+  "sourceChunk": "Page-oHaANbRA.js",
+  "pageId": "Page-oHaANbRA",
+  "encrypted": true,
+  "sourceBytes": 196574,
+  "sharedChunks": [
+    "LanguageSwitcher-C48tRXL7.js",
+    "OrbitControls-DkDbr4eI.js",
+    "classroom-DZbhOgYV.js",
+    "equirectangular-C1fNF0zd.js",
+    "feature-CP2KbRLs.js",
+    "index-BFjl4aSk.js",
+    "index-Ch3WoReZ.js",
+    "mercator-pLcHVXhI.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

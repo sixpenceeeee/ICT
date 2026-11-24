@@ -1,0 +1,30 @@
+{
+  "id": "rock",
+  "title": "岩石的一生 · RockLab",
+  "subject": "geography",
+  "subjectZh": "地理",
+  "stageZh": "初中、高中",
+  "description": "一块灰扑扑的花岗岩，切下一片、磨到 0.03 mm，放到偏光显微镜下：单偏光下素净透明，推入检偏器，视野变成一面彩窗；转动载物台，每颗晶粒每转 90° 熄灭一次，玻璃质始终漆黑。再回到岩浆、河口与造山带的深处：调冷却速率看晶粒从粗到细直到成为玻璃，看碎屑沉积、压实、胶结，看矿物在高温高压下定向、重结晶却不熔化；最后亲手为一块样品选择去向，走出属于它的岩石圈物质循环。",
+  "knowledge": "三大类岩石、偏光薄片与消光、冷却速率与晶粒、沉积与变质、岩石圈物质循环",
+  "route": "/labs/rock",
+  "sourceChunk": "Page-DVbUdWE1.js",
+  "pageId": "Page-DVbUdWE1",
+  "encrypted": true,
+  "sourceBytes": 167021,
+  "sharedChunks": [
+    "LanguageSwitcher-C48tRXL7.js",
+    "OrbitControls-CDIEoLUA.js",
+    "OutputPass-CasYoYJR.js",
+    "RenderPass-_hnd26dU.js",
+    "RoomEnvironment-jDtJZvia.js",
+    "RoundedBoxGeometry-B5riuI_u.js",
+    "UnrealBloomPass-Bixzwy7N.js",
+    "classroom-DZbhOgYV.js",
+    "index-Ch3WoReZ.js",
+    "meta-F6ZfdKOy.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

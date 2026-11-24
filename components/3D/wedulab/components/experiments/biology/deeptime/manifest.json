@@ -1,0 +1,25 @@
+{
+  "id": "deeptime",
+  "title": "四十亿年 · DeepTime",
+  "subject": "biology",
+  "subjectZh": "生物",
+  "stageZh": "初中、高中",
+  "description": "一镜到底飞跃四十亿年生命演化史：从 45 亿年前炽热的岩浆之海，到冰期洞壁上的一记手印。十二处场景连贯穿行：热液喷口、叠层石浅滩、蓝天初现、雪球地球、埃迪卡拉纪早期动物、寒武纪珊瑚礁、鱼类登陆、石炭纪煤森林、二叠纪末火山灰、恐龙与陨石撞击，直至人类洞穴。可自由拖拽时间轴、在真实比例与对数刻度间切换，随时驻足环顾，实时仪表同步呈现数十亿年来氧气、二氧化碳与地球自转昼长的沧海桑田。",
+  "knowledge": "地质年代与时间尺度、早期生命与大氧化事件、生物大灭绝、线性时间与对数时间",
+  "route": "/labs/deeptime",
+  "sourceChunk": "Page-BKXvhSyZ.js",
+  "pageId": "Page-BKXvhSyZ",
+  "encrypted": true,
+  "sourceBytes": 120586,
+  "sharedChunks": [
+    "BufferGeometryUtils-DIrs00I_.js",
+    "LanguageSwitcher-C48tRXL7.js",
+    "index-Ch3WoReZ.js",
+    "stage-DUH-6lGl.js",
+    "textures-DEN8lgt-.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

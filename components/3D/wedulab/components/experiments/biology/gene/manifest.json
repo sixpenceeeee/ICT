@@ -1,0 +1,28 @@
+{
+  "id": "gene",
+  "title": "基因的表达 · GeneLab",
+  "subject": "biology",
+  "subjectZh": "生物",
+  "stageZh": "高中",
+  "description": "基因怎样表达成蛋白质：看 RNA 聚合酶解开 DNA，亲手为模板链配对核糖核苷酸；在核糖体上为每个密码子挑选 tRNA，改动 β-珠蛋白 mRNA 的碱基，比较同义、错义、无义和移码突变；重做尼伦伯格的多聚 U 实验和克里克的移码实验，破译遗传密码；最后看中心法则的五种信息流动、药物阻断其中哪一步，以及 DNA 甲基化怎样改变小鼠的毛色。",
+  "knowledge": "遗传信息的转录、翻译与密码子、基因突变、中心法则",
+  "route": "/labs/gene",
+  "sourceChunk": "Page-D-AX6_CV.js",
+  "pageId": "Page-D-AX6_CV",
+  "encrypted": true,
+  "sourceBytes": 65361,
+  "sharedChunks": [
+    "LanguageSwitcher-C48tRXL7.js",
+    "cells-CbJ_X6_i.js",
+    "classroom-DZbhOgYV.js",
+    "index-Ch3WoReZ.js",
+    "kit-BN5kyFJ6.js",
+    "kit-D2M691He.js",
+    "ladder-DlKny6Nt.js",
+    "stage-DwTccx_R.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

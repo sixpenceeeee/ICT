@@ -19,11 +19,53 @@
     "页面骨架": {
       "id": "chemistry-reaction-compare",
       "画布类型": "apparatus",
-      "场景库API": "CHEM.scene",
-      "学科求解器": "CHEMSOLVER.solveStoichiometry"
+      "场景库API": "FE_CUSO4_3D.mount",
+      "学科求解器": "CHEMSOLVER.solveStoichiometry",
+      "Three.js器材组合": [
+        "glass-vessel",
+        "reaction-beaker",
+        "reagent-bottle",
+        "chem-stand",
+        "test-tube-clamp",
+        "liquid-fill",
+        "lab-bench",
+        "chem-lab-bench",
+        "bottle-label",
+        "label-badge",
+        "action-button",
+        "metal-block",
+        "cylinder-rod"
+      ],
+      "器材组装方案": [
+        "components",
+        "sharedApparatus",
+        "camera",
+        "target",
+        "runtimeScene",
+        "runtimeModel"
+      ],
+      "gallery_scene_id": "chem-metal-activity",
+      "gallery_scene_title": "金属的活动性顺序",
+      "gallery器材组合": [
+        "glass-vessel",
+        "reaction-beaker",
+        "reagent-bottle",
+        "chem-stand",
+        "test-tube-clamp",
+        "liquid-fill",
+        "lab-bench",
+        "chem-lab-bench",
+        "bottle-label",
+        "label-badge",
+        "action-button",
+        "metal-block",
+        "cylinder-rod"
+      ],
+      "空间坐标框架": {},
+      "器材组合来源": "内置完整实验场景库 / 完整实验（143）"
     },
     "场景配置": {
-      "scene_id": "chemistry-reaction-compare",
+      "scene_id": "chem-metal-activity",
       "学科": "化学",
       "求解器": "",
       "组件": [
@@ -34,6 +76,22 @@
         "records_table",
         "csv_export"
       ],
+      "Three.js器材组合": [
+        "glass-vessel",
+        "reaction-beaker",
+        "reagent-bottle",
+        "chem-stand",
+        "test-tube-clamp",
+        "liquid-fill",
+        "lab-bench",
+        "chem-lab-bench",
+        "bottle-label",
+        "label-badge",
+        "action-button",
+        "metal-block",
+        "cylinder-rod"
+      ],
+      "gallery_scene_id": "chem-metal-activity",
       "必需元素": [
         "反应前后对比",
         "反应现象",
@@ -60,10 +118,10 @@
       "oracle": "rule_state_oracle",
       "reference_inputs": {}
     },
-    "耗时秒": 0.0
+    "耗时秒": 0.01
   },
-  "字符数": 160563,
-  "内容字符数": 8176,
+  "字符数": 5817943,
+  "内容字符数": 14103,
   "文件": "教学资源_铁与硫酸铜反应.html",
   "压缩包": "铁与硫酸铜反应.zip"
 }

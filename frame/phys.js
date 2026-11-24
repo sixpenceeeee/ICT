@@ -1006,6 +1006,111 @@
     };
   }
 
+  function solveSpringElasticity(request) {
+    const mass = quantity(request, 'mass_g', 0);
+    const stiffness = quantity(request, 'stiffness', 1e-9);
+    const naturalLength = quantity(request, 'natural_length_cm', 1e-9);
+    const force = mass / 1000 * LESSON_G;
+    const extension = force / stiffness * 100;
+    return {
+      version: 1, force, extension_cm: extension,
+      length_cm: naturalLength + extension,
+      state: '弹力与形变量成正比'
+    };
+  }
+
+  // 组件式二维装配：每个器材先作为独立图元绘制，再在此按实验关系组合。
+  function springElasticity(canvas, request, result) {
+    const vis = V();
+    // 组件式 stage 使用绝对定位，个别浏览器首帧可能让 VIS.mount 读到 0 高度。
+    // 先用原生 2D canvas 画出可见的装置底图，保证加载异常时也不会出现黑屏。
+    const drawEmergency = () => {
+      const host = canvas.closest ? canvas.closest('.exp-canvas-box') : canvas.parentNode;
+      const rect = host && host.getBoundingClientRect ? host.getBoundingClientRect() : {width: 900, height: 640};
+      const w = Math.max(320, rect.width || 900), h = Math.max(260, rect.height || 640);
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+      const c = canvas.getContext('2d');
+      if (!c) return;
+      c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      c.clearRect(0, 0, w, h);
+      const sx = w * 0.26, top = h * 0.13, base = h * 0.86, x = w * 0.58;
+      c.fillStyle = '#eef7fb'; c.fillRect(0, 0, w, h);
+      c.fillStyle = '#718391'; c.fillRect(0, base, w, h - base);
+      c.fillStyle = '#324653'; c.fillRect(sx - 28, base - 10, w * 0.58, 16);
+      c.fillStyle = '#263844'; c.fillRect(sx - 7, top, 14, base - top);
+      c.fillStyle = '#263844'; c.fillRect(sx - 7, top - 8, x - sx + 14, 12);
+      c.strokeStyle = '#2f4e63'; c.lineWidth = 7;
+      c.beginPath(); c.moveTo(x, top + 10); c.lineTo(x, top + 58); c.stroke();
+      const springEnd = top + 230;
+      c.strokeStyle = '#1d3b50'; c.lineWidth = 6; c.beginPath(); c.moveTo(x, top + 42); 
+      for (let i = 0; i < 18; i++) { const yy = top + 48 + i * 10.5; c.lineTo(x + (i % 2 ? 28 : -28), yy); }
+      c.lineTo(x, springEnd); c.stroke();
+      c.strokeStyle = '#273e4d'; c.lineWidth = 4; c.beginPath(); c.moveTo(x, springEnd); c.lineTo(x, springEnd + 40); c.arc(x + 20, springEnd + 40, 20, Math.PI, 0); c.stroke();
+      c.fillStyle = '#d99528'; c.fillRect(x - 30, springEnd + 68, 60, 72);
+      c.strokeStyle = '#f5c34b'; c.lineWidth = 3; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(x - 30, springEnd + 82 + i * 16); c.lineTo(x + 30, springEnd + 82 + i * 16); c.stroke(); }
+      c.strokeStyle = '#343f49'; c.lineWidth = 3; for (let i = 0; i < 16; i++) { const yy = top + i * 24; c.beginPath(); c.moveTo(x + 80, yy); c.lineTo(x + 80 + (i % 5 === 0 ? 30 : 16), yy); c.stroke(); }
+      c.strokeStyle = '#e34e43'; c.lineWidth = 5; c.beginPath(); c.moveTo(x - 10, springEnd); c.lineTo(x + 145, springEnd); c.stroke();
+      c.fillStyle = '#193e5e'; c.font = 'bold 16px Arial, sans-serif'; c.fillText('铁架台  ·  弹簧  ·  挂钩  ·  砝码  ·  刻度尺', 24, 32);
+    };
+    if (!vis.mount(canvas, {DW, DH})) { drawEmergency(); return; }
+    vis.clear();
+    // 先铺一层确定可见的装置图；后续丰富绘制成功时会覆盖它，
+    // 任何单个材质/渐变绘制异常时仍保留这层可用的实验示意。
+    drawEmergency();
+    const ctx = vis.S.ctx;
+    const tableY = vis.wall({tableY: DH * 0.78, props: true, tone: 'light'});
+    const standX = DW * 0.22;
+    const apparatusX = DW * 0.58;
+    const scale = Math.min(1.25, Math.max(0.72, DW / 900));
+    const topY = 76;
+    const extension = Math.max(0, Number(result.extension_cm) || 0);
+    const springLength = Math.max(92, Math.min(300, 112 + extension * 5));
+    const springTop = topY + 22;
+    const springBottom = springTop + springLength;
+
+    const createIronStand = () => vis.stand({x: standX, baseY: tableY + 2, topY: topY - 18});
+    const createRuler = () => vis.ruler({x: apparatusX + 86, y: springTop - 8,
+      h: Math.min(390, DH - 125), max: 50, value: Number(result.length_cm) || 0, unit: 'cm'});
+    const createSpring = () => vis.spring({x: apparatusX, y1: springTop, y2: springBottom,
+      r: 11 * scale, coils: 16, color: '#274b62'});
+    const createHook = () => {
+      ctx.save();
+      ctx.strokeStyle = '#213b4b'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(apparatusX, springBottom); ctx.lineTo(apparatusX, springBottom + 35);
+      ctx.arc(apparatusX + 17, springBottom + 35, 17, Math.PI, 0, false); ctx.stroke();
+      ctx.restore();
+    };
+    const createWeightSet = () => vis.cyl({x: apparatusX + 17,
+      base: Math.min(tableY - 18, springBottom + 120), rw: 34 * scale,
+      h: 74 * scale, color: '#d99528'});
+    const createPointer = () => {
+      ctx.strokeStyle = '#e34e43'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(apparatusX - 8, springBottom); ctx.lineTo(apparatusX + 125, springBottom); ctx.stroke();
+    };
+
+    // 铁架台组件
+    createIronStand();
+    // 刻度尺组件
+    createRuler();
+    // 弹簧组件
+    createSpring();
+    // 挂钩组件
+    createHook();
+    // 砝码组件
+    createWeightSet();
+    // 指针标记组件
+    createPointer();
+    vis.pill({text: '指针：' + n(result.length_cm, 1) + ' cm', x: apparatusX + 160, y: springBottom - 10, size: 12, bg: '#c84c42'});
+    vis.pill({text: 'F = ' + n(result.force, 2) + ' N', x: apparatusX - 120, y: springTop - 34, size: 12, bg: '#1b62b0'});
+    label(vis, '弹簧', apparatusX - 42, springTop + springLength / 2, {size: 12, color: '#274b62', align: 'right'});
+    label(vis, 'm = ' + n(request.mass_g, 0) + ' g', apparatusX + 17, Math.min(tableY - 34, springBottom + 150), {size: 12, color: '#855214'});
+    label(vis, 'x = ' + n(result.extension_cm, 1) + ' cm', apparatusX + 136, springBottom + 28, {size: 12, color: '#c84c42', align: 'left'});
+    vis.pill({text: '组件装配：铁架台 + 弹簧 + 挂钩 + 砝码 + 刻度尺 + 指针', x: 215, y: 38, size: 12, bg: '#1b62b0'});
+    say(canvas, '铁架台、弹簧、挂钩、砝码、刻度尺和指针标记组成的弹簧实验装置');
+  }
+
   function drawLessonModel(canvas, request, result) {
     const vis = V();
     if (!vis.mount(canvas, {DW, DH})) return;
@@ -1460,5 +1565,6 @@
   window.PHYS = { floating, optics, lever, specificHeat, solveThinLens, solveBuoyancy, solveLever, solveLiquidPressure,
     solveSpecificHeat, solveUniformAcceleration, solveHorizontalProjectile, solveRefraction,
     solveHorizontalForce, solveWorkPower, solveMechanicalEnergy, solveInclinedPlane, solvePulleySystem,
-    drawLessonModel, drawPulleySystem, solvePlaneMirror, drawPlaneMirror, solveWavePropagation, drawWavePropagation, auto };
+    drawLessonModel, drawPulleySystem, solvePlaneMirror, drawPlaneMirror, solveWavePropagation, drawWavePropagation,
+    solveSpringElasticity, springElasticity, auto };
 })();

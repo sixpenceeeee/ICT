@@ -20,6 +20,7 @@ prompts.py —— 教学工具生成 Agent 的提示词（六区域版）
 """
 
 from scene_registry import select_page_skeleton
+from component_assemblies import component_contract
 
 # ============================================================ 六区域骨架
 # 写进提示词里，让模型照着填。放的是"结构示例"，不是完整代码。
@@ -200,6 +201,7 @@ window.__DATA__ = {
 不得把所有页面都画成实验台，也不得用 2.5D 质感代替准确的图表/几何表达：
 
 - `apparatus`：器材具有清晰空间感，玻璃/金属等材质可辨，关键器材带必要刻度/量程；有液体时呈现液面。每个实体至少用渐变、高光或阴影中的两种建立层次。避免器材变成互不相干的纯色矩形。
+- 器材/现象补充规则：先从系统内置 343 项 Three.js 独立器材中查找并复用；只有目录确实没有所需器材或动态现象时，才在同一个 `COMPONENTS3D` 装配场景中通过 `custom` 声明式 Three.js 几何补绘。可用 `box`、`sphere`、`cylinder`、`cone`、`torus`、`bubbles`、`vapor`、`steam`，例如沸腾实验的气泡和水蒸气。补绘对象必须把当前参数/时间传给 `controller.setProps` 后实时变化，不能用图片、静态截图、CSS 假动画或另起 WebGL renderer；已有独立器材不得重复绘制。
 - `graph`：优先保证坐标轴、刻度、单位、数据点/曲线、图例准确可读。网格和坐标线可以是平面线条，不要求玻璃高光或实验台背景；曲线必须由数据计算。
 - `geometry`：优先保证投影、相交、比例关系和标注准确。可用 SVG/Canvas/现有 MATH 场景库；旋转/拖动后拓扑和读数必须一致。不得为了质感牺牲结构可读性。
 - `process`：按真实教学顺序表现阶段变化，使用明确的状态或时间控制；运动由同一实验状态驱动，支持暂停/重看/复位。仅有静态关系时不要添加无意义动画。
@@ -234,6 +236,11 @@ window.__DATA__ = {
    平面镜和折射根据对应求解结果使用 VIS 绘图原语拼装镜面与光线。
 9. **②区一律优先调用「学科场景库」**，不要自己从零画版面——这些版面已经把光影、
    材质、标注位置固定好了，纯靠文字描述是画不出来的：
+   **全局硬规则：②演示区只能使用 `data-components3d-stage` +
+   `COMPONENTS3D.mountByNeed/mountForScene/mountAssembly` 的 Three.js 组件场景，
+   禁止 `<canvas>`、`<svg>`、Canvas 2D 绘图、SVG 绘图和图片回退。Canvas/SVG 仅允许出现在④区的
+   数据曲线或统计结果中；器材、装置、粒子、液体、光线和过程现象必须用 3D 组件或统一运行时的
+   custom Three.js 几何表达，并把求解结果通过 `controller.setProps/setParams` 同步进去。**
    | 需求命中这些词 | 库 | 现成版面 |
    |---|---|---|
    | Ksp、溶度积、溶解平衡、共同离子效应 | 化学 CHEM | 每次 render 调用 `CHEMSOLVER.solveSolubilityEquilibrium(request)`，暴露 `window.__CHEM_KSP_REQUEST__` / `window.__CHEM_KSP_RESULT__`，并调用 `CHEM.solubility(cv,result)`。必须明确输入难溶盐化学式、解离离子/电荷/系数、Ksp 及各离子初始浓度；方程、Q、饱和状态和摩尔溶解度均由同一结果驱动。`data-chem-ksp-equation` 只显示 `result.dissolution_equation` 本身，禁止把 Q/Ksp 说明、公式或其他文字拼接到方程元素；需要补充表达式时放进独立的 `data-chem-ksp-expression` 元素。状态显示须映射为“不饱和 / 饱和 / 过饱和”，不要直接显示内部英文枚举；过饱和时溶解度显示“无定义（过饱和）”或“不计算（过饱和）”。Ksp 和浓度用 `step=any` 的 number 控件；保留共同离子、Ksp 与 Q/Ksp 临界点三组真实控件变形。首版不计算过饱和后的沉淀量、络合或活度系数。 |
@@ -443,6 +450,7 @@ def build_user_prompt(req, pack, feedback=None):
 控件与状态约束：{skeleton_controls}
 场景库调用要求：{scene_api}
 学科求解器调用要求：{solver_contract}
+Three.js 独立器材组件调用要求：{component_contract}
 交互能力契约：{interaction_contract}
 {biology_demo_rule}
 请按这个骨架组织②演示区、③参数区和④结果区，不要另起无关布局；不得为了复用骨架改变学科事实。
@@ -485,6 +493,9 @@ range 的 step 必须按范围自适应：跨度为 10 时步长 1，跨度为 1
         scene_api=(page_skeleton["api"] + "(cv, cfg) 必须在运行代码中实际调用并由当前状态驱动。"
                    if page_skeleton.get("api") else "无对应成品场景 API；遵循上述骨架，必要时用 VIS 原语绘制。"),
         solver_contract=page_skeleton.get("solver_contract", "本主题没有专用数值求解器；使用本学科公式并暴露可复核的机读结果。"),
+        component_contract=component_contract(
+            page_skeleton["id"], page_skeleton.get("gallery_scene_id"),
+            page_skeleton.get("expanded_scene_id") or page_skeleton.get("knowledge_scene_id")),
         interaction_contract=interaction_contract,
         biology_demo_rule=("生物演示区硬约束：②区必须是虚拟生物实验室主画面，使用 apparatus 类型 Canvas/SVG 绘制实验器材、培养容器、样本/植株/叶片/显微视野等可观察对象；禁止用条形图、折线图或纯数据卡片替代实验画面。②区只有实验对象和状态，禁止在②区出现流程步骤卡、步骤列表、按钮或阶段导航。操作步骤放到③区控件或⑥区教学说明，数据图表只能放④结果区。"
                            if subject == "生物" else ""),

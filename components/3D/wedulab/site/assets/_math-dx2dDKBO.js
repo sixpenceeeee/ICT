@@ -1,0 +1,1 @@
+const b={面填充:"면 채우기",被遮挡的棱:"가려진 모서리",顶点字母:"꼭짓점 글자",坐标轴:"좌표축",自动旋转:"자동 회전",纸面:"종이면",章节:"장","<kbd>←</kbd> <kbd>→</kbd> 切换章节<br><kbd>R</kbd> 重置视角 <kbd>T</kbd> 切换风格<br><kbd>Space</kbd> 播放 / 暂停":"<kbd>←</kbd> <kbd>→</kbd> 단원 바꾸기<br><kbd>R</kbd> 시점 되돌리기 <kbd>T</kbd> 스타일 바꾸기<br><kbd>Space</kbd> 재생 / 일시정지"};export{b as default};

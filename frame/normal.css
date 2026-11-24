@@ -172,9 +172,22 @@ html.pf-hosted body {
   font-size: 15px;
 }
 
-/* 读数数值：全站最大的字，读数一眼能看清 */
+/* 结果卡片字段名与字段值统一为 12px 普通字重 */
+.pf-hosted .exp-wrap .exp-read .k,
+.pf-hosted .exp-wrap .exp-read .v,
+.pf-hosted .exp-wrap .exp-read .u {
+  font-size: 12px;
+  font-weight: 400;
+  font-family: inherit;
+  font-variant: normal;
+}
+
+/* 兼容旧页面的重复覆盖规则 */
 .pf-hosted .exp-wrap .exp-read .v {
-  font-size: 23px;
+  font-size: 12px;
+  font-weight: 400;
+  font-family: inherit;
+  font-variant: normal;
 }
 
 /* ---------------------------------------------------------------------
@@ -251,7 +264,18 @@ html.pf-hosted body {
   aspect-ratio: auto;
   min-height: 420px;
 }
-.pf-hosted .exp-read .v { font-size: 23px; }
+.pf-hosted .exp-read .v { font-size: 12px; font-weight: 400; font-family: inherit; font-variant: normal; }
+.pf-hosted .lab-result > span,
+.pf-hosted .lab-result strong,
+.teaching-lab .lab-result > span,
+.teaching-lab .lab-result strong {
+  font-size: 12px !important;
+  font-family: inherit !important;
+  font-weight: 400 !important;
+  font-style: normal !important;
+  font-variant: normal !important;
+  line-height: 1.25 !important;
+}
 .pf-hosted .pf-footer { padding: 14px 18px; font-size: 12px; }
 
 @media (max-width: 1100px) {

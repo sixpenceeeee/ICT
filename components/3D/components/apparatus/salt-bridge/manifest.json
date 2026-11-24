@@ -1,0 +1,30 @@
+{
+  "id": "salt-bridge",
+  "exportName": "SaltBridge",
+  "zhName": "盐桥",
+  "category": "chemistry",
+  "categoryZh": "化学器皿与加热",
+  "discipline": "chemistry",
+  "sourceSymbol": null,
+  "author": "handwritten",
+  "description": "装琼脂饱和溶液的 U 形盐桥",
+  "defaults": {},
+  "propsSchema": [],
+  "showBench": true,
+  "needsTime": false,
+  "interactiveToggle": null,
+  "camera": [
+    0.5670000000000001,
+    1.48,
+    1.215
+  ],
+  "target": [
+    0,
+    0.9476,
+    0
+  ],
+  "usedInCount": 0,
+  "usedInExperiments": [],
+  "entry": "./index.js",
+  "componentModule": "./component.js"
+}

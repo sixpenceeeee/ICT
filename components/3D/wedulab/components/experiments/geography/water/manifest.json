@@ -1,0 +1,25 @@
+{
+  "id": "water",
+  "title": "水循环三维沙盘 · WaterCycle",
+  "subject": "geography",
+  "subjectZh": "地理",
+  "stageZh": "初中、高中",
+  "description": "水循环三维沙盘：从海洋、城市、水库、高山到内陆湖的剖面地形，粒子演示蒸发、水汽输送、降水、径流、下渗与地下径流，三类水循环、城市化与海绵城市、人类活动影响、水量平衡与随堂检测。",
+  "knowledge": "水循环环节、三类水循环、海绵城市、水量平衡",
+  "route": "/labs/water",
+  "sourceChunk": "Page-3_vmtvod.js",
+  "pageId": "Page-3_vmtvod",
+  "encrypted": true,
+  "sourceBytes": 28999,
+  "sharedChunks": [
+    "LanguageSwitcher-C48tRXL7.js",
+    "charts-B-6JsniU.js",
+    "classroom-DZbhOgYV.js",
+    "controls-plM8A_Te.js",
+    "index-Ch3WoReZ.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

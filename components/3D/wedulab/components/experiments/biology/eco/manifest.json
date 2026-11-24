@@ -1,0 +1,25 @@
+{
+  "id": "eco",
+  "title": "生态系统 · EcoLab",
+  "subject": "biology",
+  "subjectZh": "生物",
+  "stageZh": "初中、高中",
+  "description": "一座小岛上的草、花、兔子、蜜蜂、小鸟和狐狸，加上土壤里的分解者，组成一个可以动手改变的生态系统：移除一个物种，看种群数量沿食物网连锁变化；调节分解者强度、抬起一块土壤，看枯落物、腐殖质和养分循环；再打开能量账本和能量金字塔，追踪能量怎样逐级流动。能量面板可在高中与初中视图间切换。",
+  "knowledge": "种群数量变化、食物网、物质循环与分解者、能量流动",
+  "route": "/labs/eco",
+  "sourceChunk": "Page-CDZMEpHJ.js",
+  "pageId": "Page-CDZMEpHJ",
+  "encrypted": true,
+  "sourceBytes": 288298,
+  "sharedChunks": [
+    "BufferGeometryUtils-DIrs00I_.js",
+    "LanguageSwitcher-C48tRXL7.js",
+    "OrbitControls-CDIEoLUA.js",
+    "RoundedBoxGeometry-B5riuI_u.js",
+    "index-Ch3WoReZ.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

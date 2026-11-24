@@ -1,0 +1,41 @@
+{
+  "id": "resistance-wire-post",
+  "exportName": "ResistanceWirePost",
+  "zhName": "电阻丝固定接线立柱",
+  "category": "electricity",
+  "categoryZh": "电学与磁学",
+  "discipline": "physics",
+  "sourceSymbol": "s2",
+  "author": "extracted",
+  "description": "带旋钮压线卡头与正极接线柱的金属丝导轨立柱（已归心）",
+  "defaults": {
+    "color": "#b79c72"
+  },
+  "propsSchema": [
+    {
+      "key": "color",
+      "type": "string",
+      "default": "#b79c72",
+      "desc": "压线块金属色"
+    }
+  ],
+  "showBench": true,
+  "needsTime": false,
+  "interactiveToggle": null,
+  "camera": [
+    1.8,
+    2,
+    3.6
+  ],
+  "target": [
+    0,
+    0.95,
+    0
+  ],
+  "usedInCount": 1,
+  "usedInExperiments": [
+    "high-phys-resistivity"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js"
+}

@@ -1,0 +1,24 @@
+{
+  "id": "arthistory",
+  "title": "我们曾在此 · ArtHistory",
+  "subject": "art",
+  "subjectZh": "美术",
+  "stageZh": "初中、高中",
+  "description": "一镜到底飞跃人类艺术四万年：从冰期洞壁上喷绘的手印，到由光粒子重构的同一只手。十二处时代场景全部为实时三维构建：冰期洞穴、古埃及彩绘墓室、古希腊列柱与黑绘陶壶、拜占庭镶嵌画穹顶、北宋水墨山水、哥特式玫瑰花窗、文艺复兴透视长廊、印象派与后印象派的笔触星空、风格派红蓝黄构图、波普艺术手印墙，以及现代生成式光之手。镜头在每个时代驻足，配合代表作品、技法与历史背景解析；点击“下一步”继续飞行。",
+  "knowledge": "世界艺术的十二个时代、代表作品与艺术家、艺术材料与技法、历史语境中的艺术",
+  "route": "/labs/arthistory",
+  "sourceChunk": "Page-C0hQDD0o.js",
+  "pageId": "Page-C0hQDD0o",
+  "encrypted": true,
+  "sourceBytes": 96599,
+  "sharedChunks": [
+    "LanguageSwitcher-C48tRXL7.js",
+    "index-Ch3WoReZ.js",
+    "stage-DUH-6lGl.js",
+    "textures-DEN8lgt-.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

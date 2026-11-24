@@ -1,0 +1,28 @@
+{
+  "id": "volt",
+  "title": "VoltLab 电学实验台",
+  "subject": "physics",
+  "subjectZh": "物理",
+  "stageZh": "初中、高中",
+  "description": "电学虚拟实验台：自由搭建电路，实时观察电流、电压与元件状态，支持仪表测量与数据记录。",
+  "knowledge": "串并联电路、欧姆定律、电表使用、电功率",
+  "route": "/labs/volt",
+  "sourceChunk": "Page-DUTBUbDR.js",
+  "pageId": "Page-DUTBUbDR",
+  "encrypted": true,
+  "sourceBytes": 206680,
+  "sharedChunks": [
+    "LanguageSwitcher-C48tRXL7.js",
+    "OrbitControls-CDIEoLUA.js",
+    "OutputPass-CasYoYJR.js",
+    "RenderPass-_hnd26dU.js",
+    "RoomEnvironment-jDtJZvia.js",
+    "RoundedBoxGeometry-B5riuI_u.js",
+    "UnrealBloomPass-Bixzwy7N.js",
+    "index-Ch3WoReZ.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

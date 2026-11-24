@@ -1,0 +1,104 @@
+{
+  "id": "8b1dd335b34b",
+  "sceneId": "bio-root-tip",
+  "title": "根尖的结构",
+  "subject": "biology",
+  "subjectZh": "生物",
+  "stage": "junior",
+  "stageZh": "初中",
+  "topic": "植物器官与光合作用",
+  "access": "guest",
+  "summary": "",
+  "model": "根尖纵切分区 · 原创结构剖面",
+  "goal": "从整体到局部观察根尖纵切分区，对照结构位置与功能",
+  "camera": [
+    5,
+    5.7,
+    11.5
+  ],
+  "target": [
+    0.3,
+    2.8,
+    0
+  ],
+  "defaults": {
+    "part": 0,
+    "spread": 0
+  },
+  "fields": [
+    {
+      "key": "part",
+      "label": "观察要点",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "unit": "",
+      "options": [
+        {
+          "value": 0,
+          "label": "整体观察"
+        },
+        {
+          "value": 1,
+          "label": "根冠"
+        },
+        {
+          "value": 2,
+          "label": "分生区"
+        },
+        {
+          "value": 3,
+          "label": "伸长区"
+        },
+        {
+          "value": 4,
+          "label": "成熟区"
+        }
+      ]
+    },
+    {
+      "key": "spread",
+      "label": "观察展开量",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%"
+    }
+  ],
+  "presets": [
+    {
+      "label": "整体观察",
+      "values": {
+        "part": 0,
+        "spread": 0
+      }
+    },
+    {
+      "label": "展开观察",
+      "values": {
+        "part": 0,
+        "spread": 75
+      }
+    }
+  ],
+  "headers": [
+    "观察要点",
+    "观察展开量/%",
+    "当前观察",
+    "条件与说明"
+  ],
+  "hasSimulation": false,
+  "environment": null,
+  "sharedApparatus": [
+    "BioSpecimenBench",
+    "LabelBadge",
+    "ActionButton",
+    "BioVesselMesh",
+    "BioRootTipModel"
+  ],
+  "assets": [],
+  "entry": "./index.js",
+  "sceneModule": "./scene.js",
+  "modelModule": "./model.js",
+  "sourceOrigin": "recovered/src/lab-workspace-Cy8SAFjC.js#L21772"
+}

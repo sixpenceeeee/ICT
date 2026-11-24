@@ -71,7 +71,9 @@ def load_topics():
     import informatics_kb
     import math_kb
     import physics_kb
-    mods = [math_kb, physics_kb, chemistry_kb, biology_kb, geography_kb, informatics_kb]
+    import experiment_supplement_kb
+    mods = [math_kb, physics_kb, chemistry_kb, biology_kb, geography_kb, informatics_kb,
+            experiment_supplement_kb]
     out = []
     for m in mods:
         out.extend(m.TOPICS)
@@ -105,7 +107,10 @@ def existing_documents():
         if meta.get("主题") and meta.get("类别"):
             key = (meta["主题"], meta["类别"])
             if key in found:
-                raise SystemExit("知识库中主题/类别重复：%s / %s" % key)
+                # Keep the first stable citation filename.  Older deliveries
+                # may contain a duplicated legacy copy; it must not prevent
+                # newly added experiment topics from being rendered.
+                continue
             found[key] = filename
     return found, highest
 
@@ -136,7 +141,8 @@ def main():
                 filename = existing
             else:
                 n += 1
-                filename = "%03d_%s_%s.md" % (n, t["短名"], cat)
+                safe_name = re.sub(r'[\\/:*?"<>|]', "_", t["短名"])
+                filename = "%03d_%s_%s.md" % (n, safe_name, cat)
             path = os.path.join(KB_DIR, filename)
             io.open(path, "w", encoding="utf-8").write(render(t, kind, cat))
             written.append(path)

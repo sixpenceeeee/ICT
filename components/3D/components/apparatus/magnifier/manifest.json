@@ -1,0 +1,39 @@
+{
+  "id": "magnifier",
+  "exportName": "Magnifier",
+  "zhName": "放大镜",
+  "category": "biology",
+  "categoryZh": "生物解剖与显微模型",
+  "discipline": "biology",
+  "sourceSymbol": null,
+  "author": "handwritten",
+  "description": "带柄双凸放大镜",
+  "defaults": {
+    "tilt": 0.5
+  },
+  "propsSchema": [
+    {
+      "key": "tilt",
+      "type": "number",
+      "default": 0.5,
+      "desc": "镜面倾角 (rad)"
+    }
+  ],
+  "showBench": true,
+  "needsTime": false,
+  "interactiveToggle": null,
+  "camera": [
+    0.5670000000000001,
+    1.5,
+    1.215
+  ],
+  "target": [
+    0,
+    0.9684,
+    0
+  ],
+  "usedInCount": 0,
+  "usedInExperiments": [],
+  "entry": "./index.js",
+  "componentModule": "./component.js"
+}

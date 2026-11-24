@@ -511,6 +511,28 @@
       ["one_period", "crest_positions.0", "base", "wavelength", 1],
       ["one_period", "crest_positions.1", 0]
     ]
+  },
+  "springElasticity": {
+    "api": "solveSpringElasticity", "prefix": "PHYS_SPRING_ELASTICITY", "check": "J3-30",
+    "title": "探究弹簧弹力与形变量的关系",
+    "patterns": "探究弹簧弹力与形变量|弹簧弹力|弹簧形变量|胡克定律|劲度系数",
+    "visual": "apparatus", "draw": "PHYS.springElasticity",
+    "layout": "演示区由可复用组件组装铁架台、弹簧、挂钩、砝码、刻度尺和指针标记；参数区调整砝码质量、弹簧劲度系数和自然长度；结果区同步显示弹力、形变量与总长。",
+    "assumptions": "弹簧在弹性限度内，挂钩质量忽略不计，g=9.8 m/s²；弹力 F=mg，形变量 x=F/k。",
+    "inputs": {"mass_g": "砝码总质量 g，非负", "stiffness": "弹簧劲度系数 N/m，正数", "natural_length_cm": "弹簧自然长度 cm，正数"},
+    "fields": {"force": "弹力 N", "extension_cm": "形变量 cm", "length_cm": "弹簧总长 cm", "state": "状态"},
+    "cases": {
+      "base": {"mass_g": 200, "stiffness": 20, "natural_length_cm": 20},
+      "double_mass": {"mass_g": 400, "stiffness": 20, "natural_length_cm": 20},
+      "double_stiffness": {"mass_g": 200, "stiffness": 40, "natural_length_cm": 20},
+      "longer_spring": {"mass_g": 200, "stiffness": 20, "natural_length_cm": 30}
+    },
+    "relations": [
+      ["double_mass", "force", "base", "force", 2],
+      ["double_mass", "extension_cm", "base", "extension_cm", 2],
+      ["double_stiffness", "extension_cm", "base", "extension_cm", 0.5],
+      ["longer_spring", "length_cm", 39.8]
+    ]
   }
 }
 

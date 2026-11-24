@@ -1,0 +1,27 @@
+{
+  "id": "dna",
+  "title": "DNA 的结构 · DNALab",
+  "subject": "biology",
+  "subjectZh": "生物",
+  "stageZh": "高中",
+  "description": "DNA 双螺旋结构：像沃森和克里克一样，调节螺距、半径和链数，让计算的 X 射线衍射图样与照片 51 号吻合；亲手组装脱氧核苷酸、按互补配对补全另一条链，再把“梯子”扭成右手双螺旋；按 PDB 1BNA 晶体结构生成任意序列的原子模型，点碱基对看氢键，碱基计算器实时验证查哥夫规则。",
+  "knowledge": "DNA 双螺旋结构、碱基互补配对、照片 51 号、碱基比例计算",
+  "route": "/labs/dna",
+  "sourceChunk": "Page-9jC2RnXA.js",
+  "pageId": "Page-9jC2RnXA",
+  "encrypted": true,
+  "sourceBytes": 47023,
+  "sharedChunks": [
+    "LanguageSwitcher-C48tRXL7.js",
+    "classroom-DZbhOgYV.js",
+    "index-Ch3WoReZ.js",
+    "kit-BN5kyFJ6.js",
+    "ladder-DlKny6Nt.js",
+    "stage-DwTccx_R.js",
+    "textures-Da6ViaHL.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

@@ -1,0 +1,27 @@
+{
+  "id": "cell",
+  "title": "细胞 · 三维结构",
+  "subject": "biology",
+  "subjectZh": "生物",
+  "stageZh": "高中",
+  "description": "细胞三维结构：剖开的动物细胞与植物细胞、线粒体嵴与叶绿体基粒等细胞器详解、原核与真核细胞对比、流动镶嵌模型与物质跨膜运输、分泌蛋白合成与运输、马达蛋白与胞质环流，可切换荧光显微成像。",
+  "knowledge": "细胞器、生物膜系统、物质跨膜运输、分泌蛋白",
+  "route": "/labs/cell",
+  "sourceChunk": "Page-LhVdGRs6.js",
+  "pageId": "Page-LhVdGRs6",
+  "encrypted": true,
+  "sourceBytes": 219799,
+  "sharedChunks": [
+    "BufferGeometryUtils-DIrs00I_.js",
+    "LanguageSwitcher-C48tRXL7.js",
+    "OrbitControls-CDIEoLUA.js",
+    "OutputPass-CasYoYJR.js",
+    "RenderPass-_hnd26dU.js",
+    "UnrealBloomPass-Bixzwy7N.js",
+    "index-Ch3WoReZ.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

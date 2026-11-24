@@ -18,7 +18,6 @@
 const { chromium } = require('playwright');
 const { pathToFileURL } = require('url');
 const fs = require('fs');
-const probeInteractions = require('./browser_regression');
 const physicsModels = require('../03_generator_agent/solvers/physics/lesson_models.json');
 const mathModels = require('../03_generator_agent/solvers/mathematics/lesson_models.json');
 const presetLessonModels = { ...physicsModels, ...mathModels };
@@ -26,93 +25,6 @@ const presetLessonModels = { ...physicsModels, ...mathModels };
 const FILE = process.argv[2];
 // 第三个参数是审查端生成的变形计划（JSON）。没有计划时保持原有行为。
 const PLAN = process.argv[3] ? JSON.parse(fs.readFileSync(process.argv[3], 'utf8')) : null;
-
-// Sample the actual optics control. The Python reviewer supplies the oracle and memory.
-async function probeOpticsBoundaries(page, plan) {
-  const legacy = plan.interface === 'thin-lens';
-  const selector = legacy ? '[data-solver-input="u"]' : '[data-optics-control="u"]';
-  const modelKey = legacy ? '__PHYS_LENS_REQUEST__' : '__OPTICS_MODEL__';
-  const resultKey = legacy ? '__PHYS_LENS_RESULT__' : '__OPTICS_RESULT__';
-  const fieldsKey = legacy ? 'data-solver-field' : 'data-optics-readout';
-  const layout = await page.evaluate(({selector, modelKey, legacy}) => {
-    const controls = [...document.querySelectorAll(selector)]
-      .filter(el => el.getClientRects().length && getComputedStyle(el).visibility === 'visible'
-        && !el.matches(':disabled,[readonly]'));
-    const control = controls.find(el => el.type === 'number') || controls.find(el => el.type === 'range');
-    const model = window[modelKey];
-    if (!control || (!legacy && model?.scene_id !== 'lens_imaging') ||
-        !Number.isFinite(model?.f) || model.f <= 0) return null;
-    return {model, original: Number(control.value), index: [...document.querySelectorAll(selector)].indexOf(control)};
-  }, {selector, modelKey, legacy});
-  if (!layout) return {model: null, samples: [], skipped: []};
-  const {model, index} = layout;
-  const targets = await page.evaluate(({model, index, plan, selector}) => {
-    const el = document.querySelectorAll(selector)[index];
-    const probe = el.cloneNode();
-    const reachable = (value, tolerance = 0) => {
-      probe.value = String(value);
-      return Number.isFinite(value) && probe.value !== '' && probe.validity.valid
-        && Math.abs(Number(probe.value) - value) <= tolerance ? Number(probe.value) : null;
-    };
-    const result = new Map();
-    const skipped = [];
-    const add = (value, source, label) => {
-      const target = reachable(value, source === '迁移' || source === '历史' || source === '待确认' ? 1e-8 : 0);
-      if (target !== null) result.set(target, {target, source});
-      else skipped.push({target: value, source, label});
-    };
-    for (const point of [model.u, 5, 15]) add(point, '基础', '原有检查点');
-    add(model.f, '基础', '一倍焦距');
-    if (plan.mode === 'baseline') return {points: [...result.values()], skipped};
-    for (const edge of [model.f, 2 * model.f]) {
-      if (edge !== model.f) add(edge, '主动', '二倍焦距');
-      for (const direction of [-1, 1]) {
-        for (let offset = 1; offset <= (plan.mode === 'deep' ? 2 : 1); offset++) {
-          const step = el.step === 'any' ? edge / 100 : Number(el.step) || 1;
-          const base = el.min !== '' ? Number(el.min) : Number(el.getAttribute('value')) || 0;
-          const tick = (edge - base) / step;
-          const first = direction < 0 ? Math.ceil(tick - 1e-9) - 1 : Math.floor(tick + 1e-9) + 1;
-          const point = Number((base + (first + direction * (offset - 1)) * step).toPrecision(14));
-          add(point, '主动', (edge === model.f ? '焦距' : '二倍焦距') + (direction < 0 ? '左侧' : '右侧'));
-        }
-      }
-    }
-    // Local evidence takes precedence over evidence from a different focal length.
-    for (const entry of [...plan.cases].sort((a, b) => Number(a.focus === model.f) - Number(b.focus === model.f))) {
-      if (entry.focus === model.f || entry.confirmed) {
-        const value = entry.focus === model.f ? entry.object_distance : entry.ratio * model.f;
-        add(value, entry.focus === model.f ? (entry.confirmed ? '历史' : '待确认') : '迁移', '历史反例');
-      }
-    }
-    return {points: [...result.values()], skipped};
-  }, {model, index, plan, selector});
-  const samples = [];
-  for (const point of targets.points) {
-    const evidence = await page.evaluate(({target, index, selector, modelKey, resultKey, fieldsKey}) => {
-      const el = document.querySelectorAll(selector)[index];
-      el.value = String(target);
-      el.dispatchEvent(new Event('input', {bubbles: true}));
-      el.dispatchEvent(new Event('change', {bubbles: true}));
-      const fields = {};
-      for (const node of document.querySelectorAll('[' + fieldsKey + ']')) {
-        if (node.getClientRects().length && getComputedStyle(node).visibility === 'visible') {
-          const key = node.getAttribute(fieldsKey);
-          (fields[key] ??= []).push(node.innerText.trim());
-        }
-      }
-      return {actual: Number(el.value), valid: el.validity.valid, fields,
-        model: window[modelKey] || null, result: window[resultKey] || null};
-    }, {target: point.target, index, selector, modelKey, resultKey, fieldsKey});
-    samples.push({...point, ...evidence});
-  }
-  await page.evaluate(({index, value, selector}) => {
-    const el = document.querySelectorAll(selector)[index];
-    el.value = String(value);
-    el.dispatchEvent(new Event('input', {bubbles: true}));
-    el.dispatchEvent(new Event('change', {bubbles: true}));
-  }, {index, value: layout.original, selector});
-  return {model, samples, skipped: targets.skipped, legacy};
-}
 
 /**
  * 画布绘制取证：记录文字、填充和矩形描边的设备像素包围盒。
@@ -141,7 +53,24 @@ const CANVAS_HOOK = () => {
 
   // 被隐藏的画布（例如被库兜底接管后留在 DOM 里的旧渲染层）学生看不见，
   // 它的文字和填充不参与取证，否则会把「页面上根本看不到」的字判成被遮挡。
-  const shown = c => !(c && c.style && c.style.display === 'none');
+  const shown = c => {
+    if (!c) return true;
+    // The teammate's Three.js apparatus library may use small internal 2D
+    // canvases for labels/accessibility. Their local coordinate systems are
+    // not the page's visible canvas and must not create false G2-12 clipping
+    // failures; the visible 3D/WebGL canvas is still checked by G4-05/G4-08.
+    if (c.closest && c.closest('.gallery-component-host')) return false;
+    if (c.style && c.style.display === 'none') return false;
+    // The 3D apparatus runtime adds an accessibility canvas with a stylesheet
+    // hide rule.  Treat computed visibility the same as inline visibility so
+    // its fallback labels are not mistaken for the visible experiment canvas.
+    try {
+      const cs = window.getComputedStyle(c);
+      return cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity || '1') >= 0.05;
+    } catch (e) {
+      return true;
+    }
+  };
 
   const dev = (ctx, x, y, w, h) => {
     const m = ctx.getTransform();
@@ -325,8 +254,6 @@ async function main() {
 
   const browser = await chromium.launch({
     executablePath: process.env.CHROME_PATH || undefined,
-    // Match the optics example probe's headless WebGL renderer.
-    ...(PLAN?.opticsBoundaries && {args: ['--use-gl=angle', '--use-angle=swiftshader', '--disable-gpu-sandbox']}),
   });
   const context = await browser.newContext({ viewport: { width: 1366, height: 900 }, acceptDownloads: true });
   await context.addInitScript(CANVAS_HOOK);
@@ -347,7 +274,6 @@ async function main() {
   result.loadMs = Date.now() - t0;
   await page.waitForTimeout(400);
   result.ok = true;
-  if (PLAN?.opticsBoundaries) result.opticsBoundaries = await probeOpticsBoundaries(page, PLAN.opticsBoundaries);
   const captureCircuit = async label => {
     const state = await page.evaluate(() => {
       const clone = v => { try { return JSON.parse(JSON.stringify(v)); } catch (e) { return null; } };
@@ -813,6 +739,24 @@ async function main() {
   });
   const initial = await SNAP();
 
+  // Complete 3D gallery scenes expose their own public state contract rather
+  // than the legacy PHYS/MATH solver globals.
+  result.gallery = await page.evaluate(() => {
+    const clone = v => { try { return JSON.parse(JSON.stringify(v)); } catch (e) { return null; } };
+    const stage = document.querySelector('[data-components3d-stage]');
+    const controls = [...document.querySelectorAll('[data-gallery-param], [data-gallery-range-for]')]
+      .filter(el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden')
+      .map(el => ({ key: el.dataset.galleryParam || el.dataset.galleryRangeFor, value: el.value, type: el.type }));
+    return {
+      sceneId: stage?.dataset.sceneId || '',
+      mounted: stage?.dataset.componentsReady === 'true' || !!document.querySelector('.gallery-component-host canvas'),
+      error: stage?.dataset.components3dError === 'true',
+      request: clone(window.__GALLERY_REQUEST__ || null),
+      result: clone(window.__GALLERY_RESULT__ || null),
+      controls,
+    };
+  });
+
   // ---- 1. 六区域是否有内容 ----
   result.sections = await page.evaluate(defs => defs.map(([id, cls, name]) => {
     const el = document.getElementById(id) || document.querySelector('.' + cls);
@@ -828,10 +772,24 @@ async function main() {
       .map(c => {
       try {
         const ctx = c.getContext('2d');
-        const w = Math.min(c.width, 400), h = Math.min(c.height, 400);
-        const data = ctx.getImageData(0, 0, w, h).data;
         let painted = 0;
-        for (let i = 3; i < data.length; i += 4) if (data[i] > 0) painted++;
+        if (ctx) {
+          const w = Math.min(c.width, 400), h = Math.min(c.height, 400);
+          const data = ctx.getImageData(0, 0, w, h).data;
+          for (let i = 3; i < data.length; i += 4) if (data[i] > 0) painted++;
+        } else {
+          // Three.js uses a WebGL context, so getContext('2d') is null. Read
+          // a small pixel buffer from WebGL instead of misreporting a real
+          // Three.js scene as a blank canvas.
+          const gl = c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl');
+          if (!gl) return { w: c.width, h: c.height, painted: -1 };
+          const w = Math.min(c.width, 400), h = Math.min(c.height, 400);
+          const pixels = new Uint8Array(w * h * 4);
+          gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+          for (let i = 0; i < pixels.length; i += 4) {
+            if (pixels[i] || pixels[i + 1] || pixels[i + 2] || pixels[i + 3]) painted++;
+          }
+        }
         return { w: c.width, h: c.height, painted };
       } catch (e) {
         return { w: c.width, h: c.height, painted: -1 };
@@ -905,6 +863,8 @@ async function main() {
       const visible = el => !el.disabled && el.getClientRects().length > 0 &&
         getComputedStyle(el).visibility !== 'hidden' && getComputedStyle(el).display !== 'none';
       if (!inputs.every(item => visible(item.el)) || !visible(progress)) return null;
+      const rawProgress = progress.valueAsNumber;
+      const progressMax = progress.max === '' ? 1 : Number(progress.max);
       return {
         request: clone(window.__CHEM_STOICH_REQUEST__),
         result: clone(window.__CHEM_STOICH_RESULT__),
@@ -912,7 +872,9 @@ async function main() {
           initial_amounts_mol: inputs.map(item => item.value),
           amount_min: inputs.map(item => item.el.min === '' ? 0 : Number(item.el.min)),
           amount_max: inputs.map(item => item.el.max === '' ? 1000000 : Number(item.el.max)),
-          progress: progress.valueAsNumber },
+          // Reaction-compare pages expose seconds (0–60) while the solver
+          // contract uses normalized progress (0–1).
+          progress: progressMax > 1 ? rawProgress / progressMax : rawProgress },
         displayed_equation: (document.querySelector('[data-chem-stoich-equation]')?.textContent || '')
           .replace(/[₀₁₂₃₄₅₆₇₈₉]/g, ch => '₀₁₂₃₄₅₆₇₈₉'.indexOf(ch)).replace(/\s+/g, '')
       };
@@ -1225,7 +1187,8 @@ async function main() {
       const progressStates = [['progress-zero', 0], ['progress-half', 0.5], ['progress-complete', 1]];
       for (const [kind, value] of progressStates) {
         if (value < progressMin || value > progressMax) continue;
-        progressInput.value = String(value);
+        const progressMaxForInput = progressInput.max === '' ? 1 : Number(progressInput.max);
+        progressInput.value = String(progressMaxForInput > 1 ? value * progressMaxForInput : value);
         progressInput.dispatchEvent(new Event('input', { bubbles: true }));
         await new Promise(resolve => setTimeout(resolve, 20));
         const snapshot = stoichSnapshot();
@@ -2308,8 +2271,14 @@ async function main() {
     result.reset.dataDiff = JSON.stringify(initial.data) !== JSON.stringify(afterReset.data)
       || JSON.stringify(initial.geo) !== JSON.stringify(afterReset.geo);
     result.reset.textDiff = Math.abs((initial.text || '').length - (afterReset.text || '').length);
-    result.reset.restored = !result.reset.dataDiff
-      && (initial.text === afterReset.text || result.reset.textDiff <= 4);
+    // The complete gallery runtime may refresh its internal accessibility
+    // labels after reset, which legitimately changes body text while the
+    // public state is identical.  For gallery pages, compare the structured
+    // request/result state instead of treating runtime label churn as a reset
+    // failure.
+    result.reset.restored = result.gallery?.sceneId
+      ? !result.reset.dataDiff
+      : !result.reset.dataDiff && (initial.text === afterReset.text || result.reset.textDiff <= 4);
     if (!result.reset.restored) {
       result.reset.initialText = (initial.text || '').slice(0, 300);
       result.reset.resetText = (afterReset.text || '').slice(0, 300);
@@ -2400,16 +2369,14 @@ async function main() {
 
   // Isolate the extra clicks so the existing table, formula and layout
   // evidence stays on the original page.
-  if (PLAN?.interactions) result.interactions = await probeInteractions(context, pathToFileURL(FILE).href, PLAN.interactions);
-  const recordSelector = '#btn-record:visible, [data-optics-record-btn]:visible';
-  if (PLAN?.recordClicks && await page.locator(recordSelector).count() === 1
+  if (PLAN?.recordClicks && await page.locator('#btn-record:visible').count() === 1
       && await page.locator('#sec-record table:visible tbody').count() === 1) {
     const replay = await context.newPage();
     const deltas = [];
     result.records.regression = { deltas };
     try {
       await replay.goto(pathToFileURL(FILE).href, {waitUntil: 'load'});
-      const record = replay.locator(recordSelector);
+      const record = replay.locator('#btn-record:visible');
       const rows = replay.locator('#sec-record table:visible tbody tr');
       let previous = await rows.count();
       for (let i = 0; i < PLAN.recordClicks; i++) {

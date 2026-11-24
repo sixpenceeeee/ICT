@@ -1,0 +1,31 @@
+{
+  "id": "analysis",
+  "title": "化学分析实验台 · AnalytLab",
+  "subject": "chemistry",
+  "subjectZh": "化学",
+  "stageZh": "高中",
+  "description": "夜间分析实验室：亲手拧活塞控制滴速、半滴、摇瓶，在背光板前找酚酞终点，自己平视读数、填写记录本，平行测定盐酸浓度；pH 滴定曲线与误差分析；任意试剂滴进任意试管做离子检验，焰色反应透过钴玻璃看钾，最后鉴定一种未知的盐。",
+  "knowledge": "酸碱中和滴定、滴定曲线与误差分析、离子的检验、焰色反应",
+  "route": "/labs/analysis",
+  "sourceChunk": "Page-DGeZaQWa.js",
+  "pageId": "Page-DGeZaQWa",
+  "encrypted": true,
+  "sourceBytes": 117770,
+  "sharedChunks": [
+    "GTAOPass-e06smQdj.js",
+    "LanguageSwitcher-C48tRXL7.js",
+    "OrbitControls-CDIEoLUA.js",
+    "OutputPass-CasYoYJR.js",
+    "RenderPass-_hnd26dU.js",
+    "UnrealBloomPass-Bixzwy7N.js",
+    "classroom-DZbhOgYV.js",
+    "common-DaejChOM.js",
+    "fx-BjCK8thl.js",
+    "index-Ch3WoReZ.js",
+    "textures-DGjpIpup.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

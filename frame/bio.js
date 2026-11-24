@@ -239,10 +239,10 @@
 
     // 柔和实验室背景与台面，减弱矢量贴纸感。
     var bg = ctx.createLinearGradient(0, 0, 0, DH);
-    bg.addColorStop(0, '#f8fbff'); bg.addColorStop(0.72, '#edf4fa'); bg.addColorStop(1, '#dbe7f1');
+    bg.addColorStop(0, '#10293b'); bg.addColorStop(0.72, '#16384b'); bg.addColorStop(1, '#0a1f2d');
     ctx.fillStyle = bg; ctx.fillRect(0, 0, DW, DH);
-    ctx.fillStyle = 'rgba(255,255,255,.62)'; ctx.fillRect(0, 0, DW, 300);
-    ctx.fillStyle = '#d3e0ea'; ctx.fillRect(0, 510, DW, 130);
+    ctx.fillStyle = 'rgba(137,211,255,.12)'; ctx.fillRect(0, 0, DW, 300);
+    ctx.fillStyle = '#173346'; ctx.fillRect(0, 510, DW, 130);
     ctx.fillStyle = 'rgba(82,111,137,.18)';
     ctx.beginPath(); ctx.ellipse(473, 492, 267, 24, 0, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,.62)'; ctx.lineWidth = 2;

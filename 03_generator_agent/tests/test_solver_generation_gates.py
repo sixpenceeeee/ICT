@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.join(PROJECT, "03_generator_agent"))
 
 import generator_agent
 import run_pipeline
+import shell
 from solver_templates import render_ksp_template
 from scene_registry import select_page_skeleton
 from solver_templates import resolve_ksp_config
@@ -109,6 +110,24 @@ class SolverGenerationGateTests(unittest.TestCase):
             "交互要求": ["拖动铁钉", "观察铜层和溶液颜色变化"],
         }
         self.assertEqual(select_page_skeleton(req)["id"], "chemistry-reaction-compare")
+
+    def test_iron_copper_sulfate_uses_reusable_three_scene(self):
+        req = {
+            "学科": "化学",
+            "实验名称": "铁与硫酸铜置换反应",
+            "实验主题": "观察铁片浸入硫酸铜溶液后的置换现象",
+            "原始需求": "生成铁与硫酸铜置换反应的实验",
+        }
+        skeleton = select_page_skeleton(req)
+        sections = generator_agent.render_solver_template(req, skeleton)
+        self.assertEqual(skeleton["api"], "FE_CUSO4_3D.mount")
+        self.assertEqual(skeleton["component_api"], "FE_CUSO4_3D.mount")
+        self.assertIn("FE_CUSO4_3D.mount", sections["js"])
+        self.assertIn("同一 Three.js 演示区", skeleton["layout"])
+
+        html = shell.render("铁与硫酸铜置换反应", sections, slug="fe-cuso4")
+        self.assertIn("FE_CUSO4_3D", html)
+        self.assertIn("WebGLRenderer", html)
 
     def test_solution_mixing_still_routes_to_mixing_scene(self):
         req = {

@@ -1,0 +1,30 @@
+{
+  "id": "cork-borer",
+  "exportName": "CorkBorer",
+  "zhName": "打孔器",
+  "category": "chemistry",
+  "categoryZh": "化学器皿与加热",
+  "discipline": "chemistry",
+  "sourceSymbol": null,
+  "author": "handwritten",
+  "description": "一套三支不同直径的打孔器与手柄",
+  "defaults": {},
+  "propsSchema": [],
+  "showBench": true,
+  "needsTime": false,
+  "interactiveToggle": null,
+  "camera": [
+    0.5670000000000001,
+    1.3900000000000001,
+    1.215
+  ],
+  "target": [
+    0,
+    0.854,
+    0
+  ],
+  "usedInCount": 0,
+  "usedInExperiments": [],
+  "entry": "./index.js",
+  "componentModule": "./component.js"
+}

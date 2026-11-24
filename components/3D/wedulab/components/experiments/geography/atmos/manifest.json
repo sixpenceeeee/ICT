@@ -1,0 +1,24 @@
+{
+  "id": "atmos",
+  "title": "大气环流粒子课堂",
+  "subject": "geography",
+  "subjectZh": "地理",
+  "stageZh": "高中",
+  "description": "大气环流粒子演示：热力环流四步拆解、城市热岛与污染扩散实验、海陆风、山谷风，三维地球上的三圈环流、气压带风带及其季节移动。",
+  "knowledge": "热力环流、海陆风·山谷风、三圈环流、气压带风带",
+  "route": "/labs/atmos",
+  "sourceChunk": "Page-AE_VCvrP.js",
+  "pageId": "Page-AE_VCvrP",
+  "encrypted": true,
+  "sourceBytes": 85608,
+  "sharedChunks": [
+    "LanguageSwitcher-C48tRXL7.js",
+    "aux_2k-CwePq2M0.js",
+    "classroom-DZbhOgYV.js",
+    "index-Ch3WoReZ.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

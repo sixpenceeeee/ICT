@@ -1,0 +1,23 @@
+{
+  "id": "contour",
+  "title": "等高线 3D 课堂",
+  "subject": "geography",
+  "subjectZh": "地理",
+  "stageZh": "初中、高中",
+  "description": "等高线三维教学演示：水平面切割与投影动画、阶梯模型、同步地形图、剖面图绘制与随堂检测。",
+  "knowledge": "等高线形成、山顶·山脊·山谷、鞍部·陡崖·盆地、地形剖面图",
+  "route": "/labs/contour",
+  "sourceChunk": "Page-B7_PRV9i.js",
+  "pageId": "Page-B7_PRV9i",
+  "encrypted": true,
+  "sourceBytes": 69315,
+  "sharedChunks": [
+    "LanguageSwitcher-C48tRXL7.js",
+    "OrbitControls-DkDbr4eI.js",
+    "classroom-DZbhOgYV.js",
+    "index-Ch3WoReZ.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

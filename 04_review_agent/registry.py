@@ -153,6 +153,14 @@ SCENES = {
         "name": "波的传播与声速", "subject": "物理", "engine": "physics_general",
         "required": ["声源", "波前", "探测器"], "facts": [],
     },
+    "galileo-incline": {
+        "name": "伽利略理想斜面实验", "subject": "物理", "engine": "physics_general",
+        "required": ["斜面", "滚动小球", "释放高度", "倾角"], "facts": [],
+    },
+    "springElasticity": {
+        "name": "探究弹簧弹力与形变量的关系", "subject": "物理", "engine": "mechanics",
+        "required": ["铁架台", "弹簧", "挂钩", "砝码", "刻度尺", "指针"], "facts": [],
+    },
     "pulley_system": {
         "name": "滑轮组", "subject": "物理", "engine": "mechanics",
         "required": ["绳路", "定滑轮", "动滑轮", "载荷"], "facts": [],

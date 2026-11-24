@@ -1,0 +1,26 @@
+{
+  "id": "catalyst",
+  "title": "催化剂实验室 · CatalystLab",
+  "subject": "chemistry",
+  "subjectZh": "化学",
+  "stageZh": "高中",
+  "description": "原子尺度的铁表面上合成氨：催化剂怎样降低活化能、表面上的吸附—解离—加氢—脱附循环、为什么不改变平衡，以及选择性与催化剂中毒。",
+  "knowledge": "活化能、表面催化、化学平衡、选择性与中毒",
+  "route": "/labs/catalyst",
+  "sourceChunk": "Page-DEsjtIr9.js",
+  "pageId": "Page-DEsjtIr9",
+  "encrypted": true,
+  "sourceBytes": 53620,
+  "sharedChunks": [
+    "LanguageSwitcher-C48tRXL7.js",
+    "classroom-DZbhOgYV.js",
+    "guide-C7ifJ7QT.js",
+    "index-Ch3WoReZ.js",
+    "kit-BN5kyFJ6.js",
+    "stage-DwTccx_R.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

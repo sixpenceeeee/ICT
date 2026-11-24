@@ -1,0 +1,32 @@
+{
+  "id": "gas",
+  "title": "实验室制取气体 · GasLab",
+  "subject": "chemistry",
+  "subjectZh": "化学",
+  "stageZh": "初中",
+  "description": "写实的化学实验台：加热高锰酸钾、分解过氧化氢制氧气，大理石与稀盐酸制二氧化碳。按“查装定点收离熄”一步步操作，故意做错会看到试管炸裂、倒吸；最后检验并验证两种气体的性质。",
+  "knowledge": "氧气的实验室制法、二氧化碳的实验室制法、排水法与排空气法、气体的检验与验满",
+  "route": "/labs/gas",
+  "sourceChunk": "Page-4VIpVBwZ.js",
+  "pageId": "Page-4VIpVBwZ",
+  "encrypted": true,
+  "sourceBytes": 63845,
+  "sharedChunks": [
+    "GTAOPass-e06smQdj.js",
+    "LanguageSwitcher-C48tRXL7.js",
+    "OrbitControls-CDIEoLUA.js",
+    "OutputPass-CasYoYJR.js",
+    "RenderPass-_hnd26dU.js",
+    "UnrealBloomPass-Bixzwy7N.js",
+    "classroom-DZbhOgYV.js",
+    "collector-DGIbLMDc.js",
+    "common-DaejChOM.js",
+    "fx-BjCK8thl.js",
+    "index-Ch3WoReZ.js",
+    "textures-Da6ViaHL.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

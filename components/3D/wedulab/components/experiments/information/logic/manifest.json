@@ -1,0 +1,24 @@
+{
+  "id": "logic",
+  "title": "从开关到 CPU · LogicLab",
+  "subject": "information",
+  "subjectZh": "信息技术",
+  "stageZh": "初中、高中",
+  "description": "从一只开关搭到一台 CPU：拨动串联、并联的开关和继电器，发现“与”“或”“非”；看信号沿发光的导线流过逻辑门，透视门里一只只通断的晶体管；亲手接线，只用与非门搭出所有的门，再搭出半加器、全加器，验证通过后封装成芯片；把四只全加器排成竖式，看进位一位一位传到最高位；最后按下时钟，看自己搭的加法器在一台 4 位小 CPU 里一条条执行程序，再拉远数一数一块芯片里有多少晶体管。",
+  "knowledge": "逻辑门与真值表、二进制与进位、半加器与全加器、CPU 怎样执行指令",
+  "route": "/labs/logic",
+  "sourceChunk": "Page-mTN-xY4H.js",
+  "pageId": "Page-mTN-xY4H",
+  "encrypted": true,
+  "sourceBytes": 132471,
+  "sharedChunks": [
+    "LanguageSwitcher-C48tRXL7.js",
+    "classroom-DZbhOgYV.js",
+    "index-Ch3WoReZ.js",
+    "stage-DwTccx_R.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

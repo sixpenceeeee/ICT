@@ -1,0 +1,29 @@
+{
+  "id": "motion",
+  "title": "运动与力 · MotionLab",
+  "subject": "physics",
+  "subjectZh": "物理",
+  "stageZh": "初中、高中",
+  "description": "写实三维力学实验台：打点计时器与纸带、光电门、气垫导轨、弹簧测力计，10 个课题覆盖匀变速直线运动、自由落体、牛顿第二定律、摩擦力、斜面、超重失重、机械能与动量守恒。",
+  "knowledge": "匀变速直线运动、牛顿第二定律、摩擦力、动量守恒",
+  "route": "/labs/motion",
+  "sourceChunk": "Page-Bdv0u9hp.js",
+  "pageId": "Page-Bdv0u9hp",
+  "encrypted": true,
+  "sourceBytes": 95853,
+  "sharedChunks": [
+    "LanguageSwitcher-C48tRXL7.js",
+    "RoundedBoxGeometry-B5riuI_u.js",
+    "charts-ua42oq6H.js",
+    "classroom-DZbhOgYV.js",
+    "index-Ch3WoReZ.js",
+    "interact-RUeHFrnt.js",
+    "stage-DUH-6lGl.js",
+    "textures-DGjpIpup.js",
+    "theme-DQv7z-Lv.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

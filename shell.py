@@ -278,9 +278,12 @@ SCENE_LIBS = {
 }
 # 页面 JS 里直接调用的库名，用于正文没写学科时的兜底判断
 CALL_HINTS = [
+    ("COMPONENTS3D.", "components3d_bundle.js"),
+    ("COMPONENT_CONTROLLERS.", "components3d_bundle.js"),
     ("EDU_MODEL.", "model.js"),
     ("CIRCUIT_PAGE.", "circuit_page_bundle.js"),
     ("OPTICS3D.", "optics3d_bundle.js"),
+    ("FE_CUSO4_3D.", "fe_cuso4_3d_bundle.js"),
     ("CIRCUIT.", "circuit_solver.js"),
     ("CHEMSOLVER.", "chem_solver.js"),
     ("BIOSOLVER.", "supplement_solver.js"),
@@ -322,6 +325,100 @@ def _component_bundle(name):
             os.path.join(FRAME_DIR, "optics3d.js"),
         )
         return "\n".join(_read(path) for path in paths)
+    if name == "fe_cuso4_3d_bundle.js":
+        paths = (
+            os.path.join(FRAME_DIR, "optics", "vendor", "three.r118.js"),
+            os.path.join(FRAME_DIR, "fe_cuso4_3d.js"),
+        )
+        # Three.js is a trusted, local runtime rather than model-generated page
+        # code. Keep an explicit boundary so review scanners can exclude the
+        # vendor comments/compatibility helpers from generic source heuristics.
+        return "/*__TRUSTED_OFFLINE_RUNTIME_START__*/\n" + "\n".join(_read(path) for path in paths) + "\n/*__TRUSTED_OFFLINE_RUNTIME_END__*/"
+    if name == "components3d_bundle.js":
+        # 使用系统交付目录中的本地构建产物。它是在开发阶段从组件库
+        # 生成的 JS/CSS 快照，交付和生成时不再读取 gallery HTML。
+        runtime_path = os.path.join(FRAME_DIR, "components3d_runtime.js")
+        workspace_css_path = os.path.join(FRAME_DIR, "components3d_runtime.css")
+        if not os.path.exists(runtime_path):
+            return ""
+        runtime_source = _read(runtime_path)
+        # Formal apparatus components added after the checked-in runtime snapshot.
+        # Keep these as real runtime modules (Component + manifest + mount), not
+        # declarative fallback geometry, so strict assembly can resolve them by id.
+        formal_apparatus = r'''
+function xFormalSpringBody({at:t=[0,0,0],rotation:e=[0,0,0],scale:r=1,stretch:o=.6,coils:n=12,radius:a=.08,...i}){let l=Array.from({length:n},(u,p)=>y.tor([a,.009,8,24],{key:"coil"+p,at:[0,.2+p/(Math.max(1,n-1))*.9*(.72+o*.28),0],rot:[Math.PI/2,0,0],kind:"steel"}));return U({position:t,rotation:e,scale:r,...i},...l,y.cyl([.018,.018,.12,12],{at:[0,.14,0],kind:"steel"}),y.cyl([.018,.018,.12,12],{at:[0,1.08+o*.25,0],kind:"steel"}))}
+function xFormalIronClamp({at:t=[0,0,0],rotation:e=[0,0,0],scale:r=1,...o}){return U({position:t,rotation:e,scale:r,...o},y.box([.34,.08,.14],{at:[0,0,0],kind:"brass"}),y.box([.08,.2,.14],{at:[-.12,.12,0],kind:"brass"}),y.box([.08,.2,.14],{at:[.12,.12,0],kind:"brass"}))}
+function xFormalPointer({at:t=[0,0,0],rotation:e=[0,0,0],scale:r=1,length:o=.8,...n}){return U({position:t,rotation:e,scale:r,...n},y.cyl([.018,.018,o,12],{at:[o/2,0,0],rot:[0,0,Math.PI/2],kind:"red"}))}
+function xFormalSuspensionLine({at:t=[0,0,0],rotation:e=[0,0,0],scale:r=1,length:o=.5,...n}){return U({position:t,rotation:e,scale:r,...n},y.cyl([.009,.009,o,10],{at:[0,-o/2,0],kind:"steel"}),y.tor([.035,.006,8,16],{at:[0,-o,0],rot:[Math.PI/2,0,0],kind:"steel"}))}
+function xFormalModule(t,e,r,o,n){let a={id:t,exportName:e,zhName:n,category:"mechanics",categoryZh:"力学与测量",discipline:"physics",sourceSymbol:null,author:"formal",description:o,defaults:{},propsSchema:[],showBench:!1,needsTime:!1,interactiveToggle:null,camera:[2.4,2.4,4.2],target:[0,.8,0],usedInCount:0,usedInExperiments:[],entry:"./index.js",componentModule:"./component.js"};return{Component:r,[e]:r,Viewport3D:E,default:r,manifest:a,mount:(t,e={})=>z(r,a,t,e)}}
+var xFormalSpringBodyModule=xFormalModule("spring-body","SpringBody",xFormalSpringBody,"独立螺旋弹簧本体","弹簧本体"),xFormalIronClampModule=xFormalModule("iron-clamp","IronClamp",xFormalIronClamp,"独立铁夹本体","铁夹"),xFormalPointerModule=xFormalModule("pointer","Pointer",xFormalPointer,"独立水平指针","水平指针"),xFormalSuspensionLineModule=xFormalModule("suspension-line","SuspensionLine",xFormalSuspensionLine,"连接测力计与金属块的悬挂细线","悬挂细线");
+'''
+        formal_apparatus = formal_apparatus.replace("\n+", "\n")
+        formal_marker = "var Not={"
+        if formal_marker in runtime_source and '"spring-body":xFormalSpringBodyModule' not in runtime_source:
+            runtime_source = runtime_source.replace(
+                formal_marker,
+                formal_apparatus + 'var Not={"spring-body":xFormalSpringBodyModule,"iron-clamp":xFormalIronClampModule,"pointer":xFormalPointerModule,"suspension-line":xFormalSuspensionLineModule,'
+            , 1)
+        # The checked-in runtime is a bundled snapshot.  Keep the source
+        # component's boolean-friendly contract in the snapshot too: the
+        # particle primitive calls active() every frame, while scene assembly
+        # metadata quite correctly supplies active: true/false.
+        runtime_source = runtime_source.replace(
+            'function ox({at:t=[0,0,0],rotation:e=[0,0,0],scale:r=1,time:o,from:n=[-1,.9,0],to:a=[1,.9,0],active:i=!0,count:l=10,...u}){let p=C.useRef(0);return C.createElement("group",{position:t,rotation:e,scale:r},C.createElement(Sy,{...u,time:o??p,from:n,to:a,active:i,count:l}))}',
+            'function ox({at:t=[0,0,0],rotation:e=[0,0,0],scale:r=1,time:o,from:n=[-1,.9,0],to:a=[1,.9,0],active:i=!0,count:l=10,...u}){let p=C.useRef(0),h=typeof i=="function"?i:()=>!!i;return C.createElement("group",{position:t,rotation:e,scale:r},C.createElement(Sy,{...u,time:o??p,from:n,to:a,active:h,count:l}))}'
+        )
+        # Match the source particle primitive's irregular boiling motion in
+        # the bundled snapshot used by generated single-file pages.
+        runtime_source = runtime_source.replace(
+            'let v=(t.current*(u==="sparks"?2:.45)+b*.61803398875)%1,S=b*2.39996323,_=Math.sin(S)*a*(.25+b%7/9),k=v*f,j=Math.cos(S)*a*(.25+b%5/7),I=.02+b%4*.006;',
+            'let A=Math.sin(b*12.9898+7.1)*.5+.5,B=Math.sin(b*78.233+2.4)*.5+.5,v=(t.current*(u==="sparks"?2:.45)*(.82+A*.36)+B)%1,S=b*12.9898+7.1,R=(.26*v+.74*v*v)*(.84+B*.3),_=Math.sin(S)*a*(.16+.72*A)+Math.sin(t.current*.72+S)*a*.16,k=R*f,j=Math.cos(S*.87)*a*(.16+.72*B)+Math.cos(t.current*.61+S)*a*.14,I=(.012+A*.032)*(1-Math.max(0,v-.78)/.22*.45);'
+        )
+        # 滴定页面由化学铁架台提供夹具；组件本体保留独立预览所需的夹具，
+        # 通过 includeClamp:false 支持“滴定管本体 + 外部铁架台”的真实装配。
+        burette_start = runtime_source.find(
+            'function zv({at:t=[0,0,0],rotation:e=[0,0,0],scale:r=1,reading:o=12.5'
+        )
+        burette_end = runtime_source.find('}var jde={id:"burette"', burette_start)
+        if burette_start >= 0 and burette_end > burette_start:
+            burette_function = (
+                'function zv({at:t=[0,0,0],rotation:e=[0,0,0],scale:r=1,reading:o=12.5,includeClamp:n=!0,...a}){'
+                'let i=Math.max(0,Math.min(1,o/50)),l=n?['
+                'y.box([.44,.04,.28],{at:[-.12,.02,0],kind:"castIron"}),'
+                'y.cyl([.016,.02,1.02,16],{at:[-.3,.53,0],kind:"steel"}),'
+                'y.cyl([.026,.026,.05,16],{at:[-.3,.66,0],kind:"brass"}),'
+                'y.box([.28,.026,.03],{at:[-.16,.66,0],kind:"steel"}),'
+                'y.box([.05,.05,.026],{at:[-.035,.66,.028],kind:"steel"}),'
+                'y.box([.05,.05,.026],{at:[-.035,.66,-.028],kind:"steel"}),'
+                'y.cyl([.03,.03,.02,16],{at:[-.3,.2,0],rot:[Math.PI/2,0,0],kind:"brass"})]:[];'
+                'return U({position:t,rotation:e,scale:r,...a},'
+                'y.cyl([.022,.022,.92,24,1,!0],{at:[0,.5,0],kind:"glass"}),'
+                'y.cyl([.02,.02,.1,20,1,!0],{at:[0,.02,0],kind:"glass"}),'
+                'y.cone([.02,.06,18],{at:[0,-.05,0],rot:[Math.PI,0,0],kind:"glass"}),'
+                'y.tor([.022,.006,6,24],{at:[0,.96,0],rot:[Math.PI/2,0,0],kind:"glass"}),'
+                'y.cyl([.026,.026,.05,20],{at:[0,.1,0],kind:"glass"}),'
+                'y.cyl([.012,.012,.12,12],{at:[.08,.1,0],rot:[0,0,Math.PI/2],kind:"glass"}),'
+                'y.cyl([.026,.026,.05,16],{at:[.16,.1,0],rot:[0,0,Math.PI/2],kind:"ivory"}),'
+                'Array.from({length:20},(i,l)=>y.box([.04,.003,.004],{key:"bg"+l,at:[l%2===0?.012:-.012,.16+l*.038,.021],kind:"black"})), '
+                'i>0&&y.cyl([.018,.018,i*.86,20],{at:[0,.1+i*.86/2,0],kind:"water",color:"#d8b9f0",opacity:.75}),l)'
+                '}'
+            )
+            runtime_source = runtime_source[:burette_start] + burette_function + runtime_source[burette_end + 1:]
+        workspace_css = _read(workspace_css_path) if os.path.exists(workspace_css_path) else ""
+        # 生成页面是单文件离线 HTML，不能依赖外部 CSS；把本地构建产物
+        # 内联，尤其保证 scene-shell 和 R3F canvas 获得 100% 宽高。
+        workspace_style = (
+            "\n(function(){var d=document; if(!d.getElementById('zl-components-workspace-css')){" 
+            "var s=d.createElement('style');s.id='zl-components-workspace-css';"
+            "s.textContent=" + json.dumps(workspace_css, ensure_ascii=False) + ";"
+            "(d.head||d.documentElement).appendChild(s);}})();\n"
+        )
+        bridge = _read(os.path.join(FRAME_DIR, "components3d.js"))
+        controllers_path = os.path.join(FRAME_DIR, "component_controllers.js")
+        controllers = _read(controllers_path) if os.path.exists(controllers_path) else ""
+        return ("/*__TRUSTED_COMPONENTS3D_START__*/\n" +
+                runtime_source + workspace_style + "\n" + bridge + "\n" + controllers +
+                "\n/*__TRUSTED_COMPONENTS3D_END__*/")
     return None
 
 
@@ -478,14 +575,18 @@ UI_GUARD_JS = r'''(function () {
       if (!wrap) {
         wrap = document.createElement('span');
         wrap.className = 'exp-control-pair';
-        parent.insertBefore(wrap, number.parentNode === parent ? number : range);
+        parent.insertBefore(wrap, number || range);
       }
       wrap.appendChild(number);
       wrap.appendChild(range);
     }
     var ranges = Array.prototype.slice.call(document.querySelectorAll('input[type="range"]'));
     Array.prototype.forEach.call(document.querySelectorAll('input[type="number"]'), function (number) {
-      if (!number.id || document.querySelector('input[data-solver-range-for="' + number.id + '"]')) return;
+      // 新版完整场景模板已经提供了 data-gallery-range-for；如果数字框
+      // 已经位于带 range 的双控件容器中，也不能再次补一套旧版控件。
+      var existingPair = number.closest && number.closest('.exp-control-pair');
+      if (!number.id || document.querySelector('input[data-solver-range-for="' + number.id + '"]') ||
+          (existingPair && existingPair.querySelector('input[type="range"]'))) return;
       var parent = number.parentElement;
       if (!parent || parent.querySelector('select')) return;
       var range = document.createElement('input');
@@ -500,8 +601,12 @@ UI_GUARD_JS = r'''(function () {
       pair(parent, number, range);
     });
     ranges.forEach(function (range) {
-      if (range.hasAttribute('data-optics-control') || range.getAttribute('data-solver-range-for')
-          || range.getAttribute('data-pf-generated-range')) return;
+      // data-gallery-range-for 与 data-solver-range-for 都表示该滑块
+      // 已经和页面参数绑定，不能再为它生成第二个 number 输入框。
+      var existingPair = range.closest && range.closest('.exp-control-pair');
+      if (range.getAttribute('data-solver-range-for') || range.getAttribute('data-gallery-range-for') ||
+          range.getAttribute('data-pf-generated-range') ||
+          (existingPair && existingPair.querySelector('input[type="number"]'))) return;
       var parent = range.parentElement;
       if (!parent || parent.querySelector('select')) return;
       var base = (range.id || '数值').replace(/-(range|slider)$/, '');
@@ -515,12 +620,15 @@ UI_GUARD_JS = r'''(function () {
     });
   }
   function simplifyPresetButtons() {
-    // 统一的最小按钮策略：所有实验只保留“重置”和“记录”。
+    // 统一的最小按钮策略：普通页面保留“重置”和“记录”；
+    // 完整 3D 实验必须额外保留“开始演示”，否则会退化成只展示器材组装。
     // 旧页面的按钮 ID 不统一，因此不能只依赖 preset-* 选择器，必须按按钮语义兜底。
     Array.prototype.forEach.call(document.querySelectorAll('button'), function (button) {
       var label = (button.textContent || '').replace(/\s+/g, '').trim();
       var id = (button.id || '').toLowerCase();
-      var keep = label.indexOf('记录') === 0 || label.indexOf('重置') === 0 ||
+      var keep = label.indexOf('开始演示') === 0 || label.indexOf('暂停演示') === 0 ||
+        id === 'gallery-run' ||
+        label.indexOf('记录') === 0 || label.indexOf('重置') === 0 ||
         label.indexOf('复位') === 0 || id === 'reset' || id === 'record' ||
         /(?:^|-)reset$/.test(id) || /(?:^|-)record$/.test(id) ||
         id.indexOf('btn-reset') === 0 || id.indexOf('btn-record') === 0;
@@ -566,12 +674,18 @@ def render(title, secs, slug=None):
     secs["1"] = strip_exp_name(secs.get("1") or "")   # ① 区不重复名字
     secs["1"] = strip_info_metadata(secs["1"])         # ① 区不放来源/性质元信息
     secs["2"] = strip_stage_explanatory_text(secs.get("2") or "")
+    js_source = secs.get("js") or ""
+    scene_meta = ""
+    if "FE_CUSO4_3D.mount" in js_source:
+        scene_meta = ('<meta name="scene-engine" content="virtual_reaction">\n'
+                      '<meta name="scene-id" content="fe_cuso4">')
     mapping = {
         "{{TITLE}}": _esc(title),
         "{{SLUG}}": _esc(slug or title),
         "{{EXTRA_CSS}}": (secs.get("css") or "").strip(),
         "{{NORMAL_CSS}}": _read_soft(NORMAL_CSS).strip(),
         "{{TYPO_JS}}": _read_soft(TYPO_JS).strip(),
+        "{{SCENE_META}}": scene_meta,
         "{{JS}}": _with_libs((secs.get("js") or "").strip(), secs) + "\n\n" + UI_GUARD_JS,
     }
     for key, _ in SECTIONS:

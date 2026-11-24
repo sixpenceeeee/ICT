@@ -1,0 +1,27 @@
+{
+  "id": "stem",
+  "title": "细胞的分化 · StemLab",
+  "subject": "biology",
+  "subjectZh": "生物",
+  "stageZh": "初中、高中",
+  "description": "同一个受精卵怎样变成各种细胞：看受精卵分裂、分化成三种鸡的细胞，用 DNA 和 mRNA 探针做分子杂交，发现细胞的 DNA 相同而 mRNA 不同；把胡萝卜组织培养成试管苗，调激素比例决定长根还是长芽；在显微操作台上做体细胞核移植，看克隆羊像谁；最后在沃丁顿地形上释放干细胞，加入 EPO，或者用 4 个基因把成纤维细胞重编程为 iPS 细胞。",
+  "knowledge": "细胞分化、基因的选择性表达、细胞的全能性、干细胞",
+  "route": "/labs/stem",
+  "sourceChunk": "Page-Ww_zHlUY.js",
+  "pageId": "Page-Ww_zHlUY",
+  "encrypted": true,
+  "sourceBytes": 70209,
+  "sharedChunks": [
+    "LanguageSwitcher-C48tRXL7.js",
+    "cells-CbJ_X6_i.js",
+    "classroom-DZbhOgYV.js",
+    "index-Ch3WoReZ.js",
+    "kit-D2M691He.js",
+    "stage-DwTccx_R.js",
+    "three.module-LqKx5YLA.js",
+    "world-CrGjbFqR.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

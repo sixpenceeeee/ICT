@@ -1,0 +1,41 @@
+{
+  "browser": {
+    "mode": "launch",
+    "executable_path": "C:/Program Files/Google/Chrome/Application/chrome.exe"
+  },
+  "start_url": {
+    "url": "http://127.0.0.1:8900/components/gallery.html"
+  },
+  "capture": {
+    "after_each_step": [
+      "dom"
+    ],
+    "network": {
+      "request_body": false,
+      "response_body": false,
+      "header_values": false
+    }
+  },
+  "actions": [
+    {
+      "step_id": "wait-list",
+      "action": "wait_for_timeout",
+      "duration_ms": 2000
+    },
+    {
+      "step_id": "click-volt",
+      "action": "click",
+      "timeout_ms": 10000,
+      "locator": {
+        "kind": "role",
+        "role": "button",
+        "name": "我们曾在此 · ArtHistory"
+      }
+    },
+    {
+      "step_id": "iframe-mount",
+      "action": "wait_for_timeout",
+      "duration_ms": 6000
+    }
+  ]
+}

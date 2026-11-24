@@ -1,0 +1,23 @@
+{
+  "id": "reaction",
+  "title": "化学反应 · 微观世界",
+  "subject": "chemistry",
+  "subjectZh": "化学",
+  "stageZh": "高中",
+  "description": "化学反应微观演示：有效碰撞与取向、麦克斯韦–玻尔兹曼分布与活化分子、催化剂表面、浓度与压强、平衡的建立与移动、光照引发的链式爆炸。",
+  "knowledge": "有效碰撞、反应速率、化学平衡、链式反应",
+  "route": "/labs/reaction",
+  "sourceChunk": "Page-CHmV--Jo.js",
+  "pageId": "Page-CHmV--Jo",
+  "encrypted": true,
+  "sourceBytes": 40023,
+  "sharedChunks": [
+    "LanguageSwitcher-C48tRXL7.js",
+    "index-Ch3WoReZ.js",
+    "studio-BlaTXQjs.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

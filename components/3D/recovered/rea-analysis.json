@@ -1,0 +1,51 @@
+{
+  "evidence_id": "ev_275ceb3dc071c66b3daed0f75524d2b46529b4b0549224e13702e8590ddd1df4",
+  "operation": "analyze_javascript_application",
+  "predicate_type": "rea.javascript-application-analysis",
+  "root_artifact_sha256": "065bef30e273cc977f3446ef1343374b1889637012228bb9f6fbe342da3e9f25",
+  "inventory_manifest_id": "agm_78fd724f42d96a0f6e8e7eb4a71d235ade1191f187870cfa4ca62b7806873650",
+  "inventory_graph_sha256": "f735361b18fa27525ea882fec94994179690bb917a0ebe1c96ae37711855ad3c",
+  "format": "directory",
+  "summary": {
+    "browser_windows": 0,
+    "explicit_web_preferences": 0,
+    "preload_entrypoints": 0,
+    "context_bridge_apis": 0,
+    "exposed_api_members": 0,
+    "ipc": {
+      "operations": 0,
+      "literal_channels": 0,
+      "dynamic_channel_operations": 0,
+      "renderer_transmissions": 0,
+      "renderer_listeners": 0,
+      "main_handlers": 0,
+      "paired_renderer_transmissions": 0,
+      "ambiguous_renderer_transmissions": 0,
+      "unpaired_literal_renderer_transmissions": 0
+    },
+    "sender_validation_observations": 0,
+    "utility_processes": 0,
+    "resolved_utility_entrypoints": 0,
+    "native_addon_bindings": 0,
+    "resolved_native_addon_bindings": 0
+  },
+  "statistics": {
+    "relevant_files": 2,
+    "nested_asar_containers": 0,
+    "text_bytes_read": 296155,
+    "invalid_utf8_files": 0,
+    "parsed_javascript_files": 2,
+    "visited_ast_nodes": 94270,
+    "findings": 88,
+    "modules": 0,
+    "parse_failures": 0
+  },
+  "limitations": [
+    "CommonJS and ESM binding relationships were recovered from inert syntax and resolved only within the inventoried artifact container.",
+    "Graph coverage is incomplete; unavailable facts remain explicit and must not be read as absence.",
+    "JavaScript and HTML were parsed as inert text; bundle bootstrap code was never executed.",
+    "Static imports, entrypoints, workers, endpoints, and storage relationships do not prove runtime execution.",
+    "Static paths and relationships may remain unresolved when expressions are dynamic or obfuscated.",
+    "Webpack/Rspack factories were recovered from AST literals; REA did not invoke push handlers or bundle bootstrap code."
+  ]
+}

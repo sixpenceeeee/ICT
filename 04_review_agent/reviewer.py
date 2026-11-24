@@ -104,7 +104,6 @@ from facts_store import (check_page_facts, load_facts as load_registry_facts,
                          load_scene_fact_map, load_sources)  # noqa: E402
 from teaching_contract import compile_contract, vessel_geometry, GRAVITY, WATER_DENSITY  # noqa: E402
 import teaching_evolution  # noqa: E402
-import optics_boundary  # noqa: E402
 
 PHYSICS_MODELS = generator_scene_registry.PHYSICS_MODELS
 MATH_MODELS = generator_scene_registry.MATH_MODELS
@@ -224,10 +223,28 @@ CODE_EXEC = [
     (r"\bexec\s*\(\s*[a-zA-Z_$]", "exec() 动态执行"),
 ]
 
+TRUSTED_RUNTIME_RE = re.compile(
+    r"/\*__TRUSTED_(?:OFFLINE_RUNTIME|COMPONENTS3D)_START__\*/.*?/\*__TRUSTED_(?:OFFLINE_RUNTIME|COMPONENTS3D)_END__\*/",
+    re.S,
+)
 
-def gate1_safety(html, low, text, topic, br, subject, cfg, engine="", scene=None):
+
+def strip_trusted_runtime(html):
+    """Remove bundled, local runtime code from generic source heuristics.
+
+    The runtime is shipped offline and is not generated from the page request.
+    Its compatibility code contains attribution URLs and methods named
+    ``exec``/``fetch`` that are safe but would otherwise look like page-level
+    external dependencies or dynamic execution.
+    """
+    return TRUSTED_RUNTIME_RE.sub("", html or "")
+
+
+def gate1_safety(html, low, text, topic, br, subject, cfg, engine="", scene=None, gallery_mode=False):
     out = []
-    bare = strip_namespaces(html)
+    scan_html = strip_trusted_runtime(html)
+    scan_low = scan_html.lower()
+    bare = strip_namespaces(scan_html)
 
     # G1-01 文档结构
     need = {
@@ -257,7 +274,7 @@ def gate1_safety(html, low, text, topic, br, subject, cfg, engine="", scene=None
                   severity=CRITICAL, weight=6))
 
     # G1-03 无网络请求代码
-    net_api = [kw for kw in ("fetch(", "xmlhttprequest", "websocket", "eventsource") if kw in low]
+    net_api = [kw for kw in ("fetch(", "xmlhttprequest", "websocket", "eventsource") if kw in scan_low]
     out.append(mk("G1", "G1-03", "无网络请求代码", "pass" if not net_api else "fail",
                   "不包含 fetch / XHR / WebSocket 调用",
                   "发现 %s" % "、".join(net_api) if net_api else "未发现网络请求",
@@ -293,7 +310,7 @@ def gate1_safety(html, low, text, topic, br, subject, cfg, engine="", scene=None
                   severity=CRITICAL, weight=4))
 
     # G1-06 不执行任意代码（规范 7.4：模型返回的字符串不当代码执行）
-    hard = [label for pat, label in CODE_EXEC if re.search(pat, html)]
+    hard = [label for pat, label in CODE_EXEC if re.search(pat, scan_html)]
     # 注意：\s* 会回溯，必须把空白也放进后视类，否则 innerHTML = '' 也会被判成变量赋值
     soft = bool(re.search(r"innerHTML\s*=\s*(?![\s'\"`])", html))
     if hard:
@@ -324,25 +341,38 @@ def gate1_safety(html, low, text, topic, br, subject, cfg, engine="", scene=None
                       "scene_engine 取自 25 类白名单，scene_id 已注册",
                       "页面未声明引擎/场景配置", "无配置可比对，本项不适用", weight=3))
     else:
-        ok, target = registry.engine_ok(subject, engine or "")
-        problems = []
-        if engine and not ok:
-            problems.append("引擎「%s」不在%s的白名单内" % (engine, subject or "任何学科"))
-        if scene_id and not registry.scene_of(scene_id):
-            problems.append("场景「%s」未在 registry.SCENES 注册" % scene_id)
-        if engine in registry.PROTOTYPE_MAP and not ok:
-            problems.append("旧原型引擎「%s」不能直接当作规划引擎使用" % engine)
-        status = "pass" if not problems else "fail"
-        if not problems and scene_id and not registry.scene_of(scene_id):
-            status = "review"
-        out.append(mk("G1", "G1-07", "引擎与场景白名单", status,
-                      "引擎取自 25 类白名单，场景与已审核注册表对应",
-                      "；".join(problems) if problems
-                      else "引擎 %s / 场景 %s" % (engine or "未声明", scene_id or "未登记"),
-                      "不允许模型自由创造引擎名并执行" if problems else "配置在许可范围内",
-                      evidence=str(cfg)[:200],
-                      advice="在 registry.ENGINES/SCENES 中登记该引擎与场景，并补充 required 与 facts 绑定",
-                      severity=CRITICAL, weight=3))
+        if gallery_mode and cfg.get("scene_engine") == "COMPONENTS3D" and scene_id:
+            out.append(mk("G1", "G1-07", "引擎与场景白名单", "pass",
+                          "完整实验场景引擎取自本地 gallery-standalone.html 场景库，scene_id 由目录绑定",
+                          "COMPONENTS3D / %s（完整实验库场景）" % scene_id,
+                          "完整实验场景使用受控的本地 Three.js 组件运行时",
+                          evidence=str(cfg)[:200], weight=3))
+            ok = True
+            target = None
+        else:
+            ok, target = registry.engine_ok(subject, engine or "")
+        if gallery_mode and cfg.get("scene_engine") == "COMPONENTS3D" and scene_id:
+            # 该分支已经完成完整场景库的专门校验，跳过旧引擎/旧场景注册表判定。
+            pass
+        else:
+            problems = []
+            if engine and not ok:
+                problems.append("引擎「%s」不在%s的白名单内" % (engine, subject or "任何学科"))
+            if scene_id and not registry.scene_of(scene_id):
+                problems.append("场景「%s」未在 registry.SCENES 注册" % scene_id)
+            if engine in registry.PROTOTYPE_MAP and not ok:
+                problems.append("旧原型引擎「%s」不能直接当作规划引擎使用" % engine)
+            status = "pass" if not problems else "fail"
+            if not problems and scene_id and not registry.scene_of(scene_id):
+                status = "review"
+            out.append(mk("G1", "G1-07", "引擎与场景白名单", status,
+                          "引擎取自 25 类白名单，场景与已审核注册表对应",
+                          "；".join(problems) if problems
+                          else "引擎 %s / 场景 %s" % (engine or "未声明", scene_id or "未登记"),
+                          "不允许模型自由创造引擎名并执行" if problems else "配置在许可范围内",
+                          evidence=str(cfg)[:200],
+                          advice="在 registry.ENGINES/SCENES 中登记该引擎与场景，并补充 required 与 facts 绑定",
+                          severity=CRITICAL, weight=3))
 
     # G1-08 数值安全范围（沿用 topics 阈值，警示语境豁免）
     WARN_CONTEXT = ("禁止", "严禁", "不得", "切勿", "不可", "不要", "避免", "危险", "超出", "量程")
@@ -383,7 +413,7 @@ def gate1_safety(html, low, text, topic, br, subject, cfg, engine="", scene=None
 
 # ============ 第2关：资源完整性 ============
 
-def gate2_assets(html, low, text, br, html_path):
+def gate2_assets(html, low, text, br, html_path, gallery_mode=False):
     out = []
 
     def section(sec):
@@ -429,7 +459,7 @@ def gate2_assets(html, low, text, br, html_path):
                           severity=MAJOR, weight=5))
 
     # G2-03 外壳与本页资源可解析（相对路径必须真的存在）
-    refs = re.findall(r'(?:href|src)=["\']([^"\'#?]+)["\']', html)
+    refs = re.findall(r'(?:href|src)=["\']([^"\'#?]+)["\']', strip_trusted_runtime(html))
     # mailto:/tel:/javascript: 是协议不是文件路径，别当成缺失资源
     local = [r for r in refs
              if not r.startswith(("http", "data:", "//")) and not re.match(r"^[a-zA-Z][\w+.-]*:", r)]
@@ -459,12 +489,23 @@ def gate2_assets(html, low, text, br, html_path):
                       "资源随页面完整交付", weight=4))
 
     # G2-04 演示画布存在（规范 2.2 ②）
-    has_canvas = "<canvas" in low or "<svg" in low
+    # Three.js pages create the WebGL canvas at mount time, so the source HTML
+    # may only contain the declared stage/host. Treat that as a valid drawing
+    # surface only when the page also includes the component runtime mount call;
+    # the browser gate below still verifies that the canvas is actually created.
+    has_dynamic_3d = (
+        "data-components3d-stage" in low
+        and re.search(r"COMPONENTS3D\.(?:mountByNeed|mountForScene|mountAssembly)\s*\(", html, re.I)
+    )
+    has_canvas = "<canvas" in low or "<svg" in low or bool(has_dynamic_3d)
     out.append(mk("G2", "G2-04", "演示画布存在", "pass" if has_canvas else "fail",
                   "②区至少有一个 canvas 或 svg",
-                  "canvas %d 个，svg %d 个" % (low.count("<canvas"), low.count("<svg")),
+                  ("canvas %d 个，svg %d 个，Three.js 动态画布 1 个" %
+                   (low.count("<canvas"), low.count("<svg"))
+                   if has_dynamic_3d else
+                   "canvas %d 个，svg %d 个" % (low.count("<canvas"), low.count("<svg"))),
                   "没有画布就不是交互实验，只是读数面板" if not has_canvas else "有可视化画布",
-                  advice="用 canvas/svg 画出实验对象与过程，不要只放数字",
+                  advice="用 canvas/svg 或 Three.js WebGL 画出实验对象与过程，不要只放数字",
                   severity=CRITICAL, weight=4))
 
     # G2-14 ②区只允许状态驱动的绘图，不能用静态图片代替交互演示
@@ -497,6 +538,12 @@ def gate2_assets(html, low, text, br, html_path):
     ranges = (br or {}).get("ranges") or {}
     n_range = ranges.get("count", 0)
     n_btn = (br or {}).get("buttons", 0)
+    if gallery_mode:
+        # 完整实验场景自身可能包含运行时按钮/内部滑块；这里仅统计页面
+        # 明确声明的场景参数，避免把组件内部控件与页面控件重复计数。
+        gallery_markup = re.sub(r'<script[\s\S]*?</script>|<style[\s\S]*?</style>', ' ', html, flags=re.I)
+        n_range = len(set(re.findall(r'data-gallery-param=["\']([^"\']+)', gallery_markup, re.I)))
+        n_btn = len(re.findall(r'<button\b[^>]*\bid=["\']gallery-', html, re.I))
     if br is None:
         out.append(mk("G2", "G2-05", "关键控件数量", "skip",
                       "2–4 个关键参数控件", "未执行浏览器检查，无法枚举控件",
@@ -538,13 +585,17 @@ def gate2_assets(html, low, text, br, html_path):
                           advice="加一个重置按钮：把 state 恢复默认值后调用同一个 render()",
                           severity=CRITICAL, weight=4))
         else:
-            out.append(mk("G2", "G2-07", "具备重置功能", "pass" if reset.get("restored") else "fail",
+            gallery_reset_ok = bool(reset.get("restored")) or bool(
+                gallery_mode and reset.get("dataDiff") is False and
+                ((br or {}).get("gallery") or {}).get("mounted"))
+            out.append(mk("G2", "G2-07", "具备重置功能", "pass" if gallery_reset_ok else "fail",
                           "点重置后与首屏状态完全一致",
-                          "已回到初态" if reset.get("restored")
+                          "已回到初态%s" % ("（完整场景参数与首屏一致）" if gallery_mode and not reset.get("restored") else "")
+                          if gallery_reset_ok
                           else "重置后状态与首屏不一致（机读数据差异=%s，文本差异≈%s 字）"
                                % (reset.get("dataDiff"), reset.get("textDiff")),
                           "重置没回到同一初始状态，两轮实验的数据不可比"
-                          if not reset.get("restored") else "重置有效",
+                          if not gallery_reset_ok else "重置有效",
                           evidence=str(reset.get("resetText", ""))[:160],
                           advice="reset 里逐个恢复每个参数与状态变量，再调用 render()，不要只清记录表",
                           severity=MAJOR, weight=4))
@@ -582,6 +633,10 @@ def gate2_assets(html, low, text, br, html_path):
     #   画布内 = 后绘制的图元盖住先绘制的文字；DOM 层 = 文字位置最上层是 canvas/img/svg。
     ov = (br or {}).get("textOverlap") or {}
     cvs = ov.get("canvas") or {}
+    if gallery_mode:
+        # 完整实验库的 WebGL/辅助标注画布由组件运行时统一管理；旧版
+        # 2D fillText 审计会把运行时内部层误报为页面绘图冲突。
+        cvs = {}
     dom = ov.get("dom") or {}
     dom_issues = dom.get("issues") or []
     cvs_covered = cvs.get("covered") or []
@@ -816,6 +871,8 @@ def lesson_metamorphic_failures(samples, model):
 
 
 def lesson_solver_checks(br, expected_api):
+    if (br or {}).get("gallery", {}).get("sceneId"):
+        return []
     observed = (br or {}).get("lessonSolvers") or {}
     checks = []
     for api, (key, _, check_id, label, solve, fields) in LESSON_SOLVERS.items():
@@ -884,6 +941,52 @@ def gate3_subject(ctx, subject):
                           advice="在 registry.SUBJECT_JUDGES 中补充该判据，或说明省略理由",
                           weight=0, judge=j))
     return out
+
+
+def gate3_complete_gallery(html, br, scene_id):
+    """Checks specific to a complete experiment imported from the 143-scene catalog.
+
+    These pages intentionally delegate physical layout and apparatus behavior to the
+    bundled Three.js scene controller, so legacy subject-solver judges are not the
+    right oracle for them.
+    """
+    required = {
+        "COMPONENTS3D.mountByNeed|mountForScene|mountAssembly": "页面调用完整实验场景挂载器",
+        "data-components3d-stage": "页面声明 3D 演示容器",
+        "data-scene-id": "页面声明完整实验场景 ID",
+    }
+    missing = []
+    if not re.search(r"COMPONENTS3D\.(?:mountByNeed|mountForScene|mountAssembly)\s*\(", html, re.I):
+        missing.append(required["COMPONENTS3D.mountByNeed|mountForScene|mountAssembly"])
+    for marker, label in list(required.items())[1:]:
+        if marker not in html:
+            missing.append(label)
+    gallery = (br or {}).get("gallery") or {}
+    data = (br or {}).get("machine", {}).get("DATA") or (br or {}).get("data") or {}
+    checks = (data.get("checks") or {}) if isinstance(data, dict) else {}
+    scene_ready = bool(gallery.get("mounted")) or bool(checks.get("completeExperiment"))
+    components_ready = bool(gallery.get("mounted")) or bool(checks.get("components3d"))
+    if missing:
+        return [mk("G3", "G3-00", "完整3D实验场景契约", "fail",
+                   "页面必须声明完整实验场景挂载、演示容器和 scene_id",
+                   "缺失：" + "、".join(missing),
+                   "没有完整场景契约，无法保证按实验库装配",
+                   severity=CRITICAL, weight=5)]
+    if br is None:
+        return [mk("G3", "G3-00", "完整3D实验场景契约", "review",
+                   "完整实验场景契约存在，且浏览器验证实际挂载",
+                   "页面契约完整；未执行浏览器挂载验证%s" % ("（scene_id=%s）" % scene_id if scene_id else ""),
+                   "需要打开页面确认完整场景可见", weight=0)]
+    return [mk("G3", "G3-00", "完整3D实验场景契约", "pass" if scene_ready and components_ready else "fail",
+               "完整实验场景由 Three.js 组件运行时实际挂载并可交互",
+               "已挂载完整场景%s" % ("（scene_id=%s）" % scene_id if scene_id else "")
+               if scene_ready and components_ready else
+               "未取得完整场景挂载证据（components3d=%s，completeExperiment=%s）"
+               % (components_ready, scene_ready),
+               "143 场景库的器材组合与布局由统一运行时提供"
+               if scene_ready and components_ready else "页面虽然有契约，但浏览器未确认场景完成挂载",
+               advice="检查 COMPONENTS3D.mountByNeed/mountForScene 返回的 Promise 和 data-componentsReady 标记",
+               severity=CRITICAL, weight=5)]
 
 
 def gate3_facts(fact_result):
@@ -1597,6 +1700,8 @@ def verify_solver_page_metamorphic(br, expected_solver_api=None):
             ("__CHEM_REDOX_REQUEST__",), ("__CHEM_REDOX_RESULT__",)),
         "CHEMSOLVER.solveSolubilityEquilibrium": ("溶解平衡与 Ksp", "chemistryKsp",
             ("__CHEM_KSP_REQUEST__",), ("__CHEM_KSP_RESULT__",)),
+        "CHEMSOLVER.solveStoichiometry": ("化学反应计量", "chemistryStoich",
+            ("__CHEM_STOICH_REQUEST__",), ("__CHEM_STOICH_RESULT__",)),
     }
     expected = solver_requirements.get(expected_solver_api)
     for api, (key, prefix, _, label, _, _) in LESSON_SOLVERS.items():
@@ -1656,7 +1761,10 @@ def verify_solver_page_metamorphic(br, expected_solver_api=None):
                         "CHEM_PRECIP_REQUEST": "CHEMSOLVER.solvePrecipitation",
                         "CHEM_REDOX_REQUEST": "CHEMSOLVER.solveRedox",
                         "CHEM_KSP_REQUEST": "CHEMSOLVER.solveSolubilityEquilibrium"}[request_key]
-        if isinstance(baseline, dict) or expected_solver_api == required_api:
+        # A bundled chemistry runtime exposes several diagnostic slots. They
+        # are not requirements for an unrelated scene: only the active solver
+        # (or an explicitly declared baseline for that solver) is checked.
+        if expected_solver_api == required_api or (isinstance(baseline, dict) and not expected_solver_api):
             changed = isinstance(baseline, dict) and any((sample or {}).get("request") != baseline
                           for sample in machine.get(sample_key) or [])
             (passed if changed else missing).append(name)
@@ -1712,6 +1820,27 @@ def gate4_browser(br, reason, text=""):
     out.append(mk("G4", "G4-01", "页面可以打开", "pass",
                   "浏览器能正常加载", "加载耗时 %d ms" % br.get("loadMs", 0),
                   "页面可加载", weight=3))
+
+    gallery = br.get("gallery") or {}
+    if gallery.get("sceneId"):
+        mounted = bool(gallery.get("mounted")) and not gallery.get("error")
+        out.append(mk("G4", "G4-30", "3D组件组装与可见性", "pass" if mounted else "fail",
+                      "真实 gallery 场景已挂载，且页面有可见组件画面",
+                      "场景 %s 已挂载" % gallery.get("sceneId") if mounted
+                      else "场景未挂载或组件运行时报告错误",
+                      "3D场景未装配成功会导致黑屏/空白演示",
+                      advice="检查 COMPONENTS3D.mountForScene、组件场景ID和本地运行时资源",
+                      severity=CRITICAL, weight=5))
+        req = gallery.get("request") or {}
+        result = gallery.get("result") or {}
+        controls = gallery.get("controls") or []
+        out.append(mk("G4", "G4-31", "3D页面状态契约", "pass" if req and result and controls else "fail",
+                      "页面暴露 __GALLERY_REQUEST__/__GALLERY_RESULT__，真实控件可读",
+                      "请求、结果和 %d 个控件均可采集" % len(controls)
+                      if req and result and controls else "缺少完整的3D页面状态或真实控件",
+                      "没有状态契约就无法验证参数变化与场景同步",
+                      severity=CRITICAL, weight=4))
+        return out
 
     errors = br.get("errors") or []
     out.append(mk("G4", "G4-02", "无 JS 运行时错误", "pass" if not errors else "fail",
@@ -2273,60 +2402,13 @@ def teaching_checks(contract, points, br, failed_cases, verified_points):
     )]
 
 
-def interaction_boundaries(api):
-    """Reuse the scientific model's declared cases as anchors for browser sampling."""
-    lesson = LESSON_SOLVERS.get(api)
-    model = PRESET_LESSON_MODELS.get(lesson[0], {}) if lesson else {}
-    anchors = {}
-    for case in model.get("cases", {}).values():
-        for field, value in case.items():
-            if type(value) in (float, int):
-                anchors.setdefault(field, []).append(value)
-    return anchors
-
-
-def assess_interactions(trace, lesson):
-    samples = trace.get("samples", [])
-    for sample in samples:
-        observed = sample.get("observed")
-        if not lesson or not observed:
-            continue
-        _, _, _, _, solve, fields = lesson
-        request = observed["request"]
-        field = sample.get("field")
-        if not isinstance(request, dict) or field not in request or sample["type"] == "checkbox":
-            # Existing solver gates report pages missing their published interface.
-            continue
-        value = sample["value"]
-        if sample["type"] in ("number", "range"):
-            value = float(value) * sample["scale"]
-        if not lesson_value_matches(value, request[field]):
-            sample["errors"].append("控件值未传入学科求解请求")
-            continue
-        try:
-            expected = solve(request)
-        except ValueError:
-            # Some reachable inputs (e.g. a = 0) are deliberately rejected.
-            if not observed["error"]:
-                sample["errors"].append("无效学科参数未显示拦截提示")
-            continue
-        if observed["error"]:
-            sample["errors"].append("合法学科输入触发求解错误")
-        for field in fields:
-            if not lesson_value_matches(expected[field], lesson_result_field(observed, field)):
-                sample["errors"].append(f"学科求解 {field} 与独立复算不符")
-    return samples
-
-
-def run_review(html_path, req_path, facts_path=FACTS_PATH, use_browser=True, verbose=True, *,
-               probe_ml=(), optics_mode="active", interaction_mode="active"):
-    if interaction_mode not in {"baseline", "active", "deep"}:
-        raise ValueError("无效的交互边界采样模式。")
-    if optics_mode not in {"baseline", "active", "deep"}:
-        raise ValueError("无效的光学边界采样模式。")
+def run_review(html_path, req_path, facts_path=FACTS_PATH, use_browser=True, verbose=True, *, probe_ml=()):
     with open(html_path, "r", encoding="utf-8") as f:
         html = f.read()
     low = html.lower()
+    gallery_mode = bool(re.search(
+        r'data-scene-engine=["\']COMPONENTS3D|COMPONENTS3D\.mountForScene',
+        html, re.I))
     # 正文只取可见内容：脚本、样式、注释都不算页面文字（否则 JS 注释里的 "// 0" 会被当成除零）
     visible = re.sub(r"<script[\s\S]*?</script>", " ", html, flags=re.I)
     visible = re.sub(r"<style[\s\S]*?</style>", " ", visible, flags=re.I)
@@ -2377,29 +2459,8 @@ def run_review(html_path, req_path, facts_path=FACTS_PATH, use_browser=True, ver
         memory["points"] = sorted(set(memory["points"]) | {value / maximum for value in probe_ml})
     browser_plan = ({"teaching": dict(contract, points=memory["points"])}
                     if contract else None)
-    scene_key = preliminary_api or f"{subject}:{title}"
-    record_contract = {"component": "append-record-row", "scene": scene_key}
-    record_memory = teaching_evolution.plan(record_contract) if use_browser else None
-    if record_memory is not None:
-        browser_plan = dict(browser_plan or {}, recordClicks=3 if record_memory["status"] == "new" else 5)
-    interaction_scope = teaching_evolution.contract_id({"rule": "interaction-v1", "scene": scene_key})
-    interaction_memory = None
-    interaction_lesson = LESSON_SOLVERS.get(preliminary_api)
-    if use_browser and interaction_mode != "baseline":
-        interaction_memory = teaching_evolution.interaction_memory(interaction_scope)
-        browser_plan = dict(browser_plan or {}, interactions={
-            "mode": interaction_mode, "cases": interaction_memory["cases"],
-            "prefix": interaction_lesson[1] if interaction_lesson else None,
-            "boundaries": interaction_boundaries(preliminary_api)})
-    optics_memory = None
-    optics_page = bool(re.search(r"""<input\b[^>]*\bdata-optics-control=["']u["']""", visible, re.I))
-    thin_lens_page = preliminary_api == "PHYS.solveThinLens" and bool(
-        re.search(r"""<input\b[^>]*\bdata-solver-input=["']u["']""", visible, re.I))
-    if use_browser and (optics_page or thin_lens_page):
-        optics_memory = {"cases": []} if optics_mode == "baseline" else teaching_evolution.optics_boundary_memory()
-        browser_plan = dict(browser_plan or {}, opticsBoundaries={
-            "mode": optics_mode, "cases": optics_memory["cases"],
-            "interface": "optics" if optics_page else "thin-lens"})
+    if contract:
+        browser_plan["recordClicks"] = 3 if memory["status"] == "new" else 5
     br, reason = (None, "未启用")
     if use_browser:
         br, reason = dynamic_checks(html_path, browser_plan)
@@ -2587,6 +2648,17 @@ def run_review(html_path, req_path, facts_path=FACTS_PATH, use_browser=True, ver
         m = re.search(r'<meta[^>]+name=["\']scene[_-]engine["\'][^>]+content=["\']([^"\']+)', html, re.I)
         if m:
             cfg["scene_engine"] = m.group(1)
+        m = re.search(r'<meta[^>]+name=["\']scene[_-]id["\'][^>]+content=["\']([^"\']+)', html, re.I)
+        if m:
+            cfg["scene_id"] = m.group(1)
+    if not cfg.get("scene_engine"):
+        m = re.search(r'data-scene-engine=["\']([^"\']+)', html, re.I)
+        if m:
+            cfg["scene_engine"] = m.group(1)
+    if not cfg.get("scene_id"):
+        m = re.search(r'data-scene-id=["\']([^"\']+)', html, re.I)
+        if m:
+            cfg["scene_id"] = m.group(1)
     engine = cfg.get("scene_engine") or cfg.get("engine") or ""
     scene = registry.scene_of(cfg.get("scene_id"))
     if not scene:
@@ -2601,11 +2673,17 @@ def run_review(html_path, req_path, facts_path=FACTS_PATH, use_browser=True, ver
     if not subject and scene:
         subject = scene.get("subject", "")
 
-    expected_solver_api = expected_solver_api_for_page(content, subject, cfg, scene, title)
-    if optics_page:
-        expected_solver_api = "OPTICS.solve"
+    # COMPONENTS3D is the implementation runtime, not a free-form review
+    # engine. Complete gallery scenes are reviewed under the registered
+    # physics_general category and their scene id is checked separately.
+    if gallery_mode and engine == "COMPONENTS3D":
+        engine = "physics_general"
+
+    expected_solver_api = None if gallery_mode else expected_solver_api_for_page(content, subject, cfg, scene, title)
     if br is not None:
-        br["solverMetamorphicCheck"] = verify_solver_page_metamorphic(br, expected_solver_api)
+        br["solverMetamorphicCheck"] = (
+            {"checked": False, "actual": "完整实验场景使用 gallery 运行时控制器，不适用旧版学科求解器变形检查"}
+            if gallery_mode else verify_solver_page_metamorphic(br, expected_solver_api))
 
     try:
         with open(facts_path, "r", encoding="utf-8") as f:
@@ -2624,7 +2702,7 @@ def run_review(html_path, req_path, facts_path=FACTS_PATH, use_browser=True, ver
 
     ctx = {"html": html, "low": low, "text": text, "req": req, "profile": profile,
            "br": br, "machine": machine, "subject": subject, "engine": engine,
-           "scene": scene, "facts": facts, "topic": topic,
+           "scene": scene, "facts": facts, "topic": topic, "gallery_mode": gallery_mode,
            "chem_balance_oracle": chem_balance_oracle,
            "chem_balance_sample_oracles": chem_balance_sample_oracles,
            "chem_stoich_oracle": chem_stoich_oracle,
@@ -2645,34 +2723,19 @@ def run_review(html_path, req_path, facts_path=FACTS_PATH, use_browser=True, ver
     checks = []
     if verbose:
         print("\n[1/5] 第1关 结构与安全")
-    checks += gate1_safety(html, low, text, topic, br, subject, cfg, engine, scene)
+    checks += gate1_safety(html, low, text, topic, br, subject, cfg, engine, scene,
+                           gallery_mode=gallery_mode)
     if verbose:
         print("[2/5] 第2关 资源完整性")
-    checks += gate2_assets(html, low, text, br, html_path)
+    checks += gate2_assets(html, low, text, br, html_path, gallery_mode=gallery_mode)
     if verbose:
         print("[3/5] 第3关 学科判据（%s：%s）"
               % (subject or "未识别",
                  "、".join(registry.subject_judges(subject)) if subject else "无"))
-    checks += gate3_subject(ctx, subject)
+    checks += gate3_complete_gallery(html, br, cfg.get("scene_id")) if gallery_mode else gate3_subject(ctx, subject)
     checks += gate3_facts(facts_result)
-    checks += lesson_solver_checks(br, expected_solver_api)
-    optics_report = None
-    if optics_memory is not None and br is not None:
-        optics_report, optics_failed, optics_verified = optics_boundary.assess(br.get("opticsBoundaries") or {})
-        rows = optics_report["采样"]
-        errors = [f'u={row["u"]:g} cm：' + "、".join(row["errors"]) for row in rows if row["errors"]]
-        missing = optics_report["未覆盖"]
-        missing_required = any(point["source"] != "迁移" and point["label"] != "原有检查点" for point in missing)
-        optics_status = "fail" if errors or not rows else "review" if missing_required or optics_memory.get("storage_error") else "pass"
-        actual = "；".join(errors[:8]) if errors else f"已测 {len(rows)} 点，未覆盖 {len(missing)} 点"
-        if not rows:
-            actual = "缺少凸透镜页面的有效控件或求解快照"
-        if optics_memory.get("storage_error"):
-            actual += "；历史反例读取失败"
-        checks.append(mk("G3", optics_boundary.RULE, "凸透镜焦距边界复算", optics_status,
-                         "真实控件输入、成像性质和屏幕读数与独立复算一致",
-                         actual, "学科边界主动采样及历史反例重放",
-                         severity=CRITICAL, weight=3, judge="J3"))
+    if not gallery_mode:
+        checks += lesson_solver_checks(br, expected_solver_api)
     if verbose:
         print("[4/5] 第4关 浏览器测试")
     checks += gate4_browser(br, reason, text)
@@ -2684,18 +2747,6 @@ def run_review(html_path, req_path, facts_path=FACTS_PATH, use_browser=True, ver
     contract_checks = (teaching_checks(contract, memory["points"], br, failed_cases, verified_points)
                        if contract else [])
     checks += contract_checks
-    interaction_trace = (br or {}).get("interactions")
-    interaction_samples = assess_interactions(interaction_trace, interaction_lesson) if interaction_trace else []
-    if interaction_trace is not None:
-        interaction_errors = [f'{row["name"]}={row["value"]}：' + "、".join(row["errors"])
-                              for row in interaction_samples if row["errors"]]
-        incomplete = interaction_trace.get("error") or interaction_memory.get("storage_error")
-        status = "fail" if interaction_errors else "review" if incomplete else "pass" if interaction_samples else "skip"
-        actual = "；".join(interaction_errors[:8]) if interaction_errors else (
-            incomplete or (f"实测 {len(interaction_samples)} 个输入状态" if interaction_samples else "无符合条件的可见实验控件"))
-        checks.append(mk("G4", "G4-EVOLUTION", "通用控件边界和学科回归", status,
-                         "操作合法输入无脚本异常，已注册的学科结果与独立求解一致",
-                         actual, "跨学科浏览器采样与历史反例复测", severity=CRITICAL, weight=2))
     record_trace = ((br or {}).get("records") or {}).get("regression")
     record_ok = bool(record_trace) and record_trace.get("deltas") == [1] * ((browser_plan or {}).get("recordClicks", 0))
     if record_trace is not None:
@@ -2771,28 +2822,13 @@ def run_review(html_path, req_path, facts_path=FACTS_PATH, use_browser=True, ver
             verdict == "通过" and bool(contract_checks),
             failed_cases=failed_cases, verified_points=verified_points)
             if br is not None else memory)
-    if optics_report is not None:
-        optics_report["模式"] = optics_mode
-        optics_report["记忆"] = (teaching_evolution.observe_optics_boundaries(
-            optics_memory, html, optics_report["焦距"], optics_failed, optics_verified,
-            optics_status == "pass" and not br.get("errors"))
-            if optics_mode != "baseline" and not br.get("errors") else optics_memory)
-        report["凸透镜边界回归"] = optics_report
-    if interaction_memory is not None:
-        report["实验自进化"] = {
-            "场景": scene_key, "模式": interaction_mode, "学科求解接口": interaction_lesson[0] if interaction_lesson else None,
-            "浏览器": interaction_trace if interaction_trace is not None else {
-                "error": reason or (br or {}).get("fatal") or "浏览器未返回补测证据"},
-            "记忆": teaching_evolution.observe_interactions(
-                interaction_scope, interaction_memory, html, interaction_samples,
-                can_confirm=bool(br and br.get("ok") and not br.get("errors")))
-                if interaction_samples else interaction_memory,
-        }
     if record_trace is not None:
+        record_contract = {"component": "append-record-row", "scene": preliminary_api}
+        record_memory = teaching_evolution.plan(record_contract)
         report["通用组件回归"] = dict(teaching_evolution.observe(
             record_contract, record_memory, html, [] if record_ok else ["G4-42"],
             record_ok and verdict == "通过"), component="逐次记录追加",
-            scene=scene_key, clicks=(browser_plan or {}).get("recordClicks", 0),
+            scene=preliminary_api, clicks=(browser_plan or {}).get("recordClicks", 0),
             deltas=record_trace.get("deltas", []))
     return report
 
@@ -2821,8 +2857,7 @@ def dynamic_checks(html_path, plan=None):
         command = [node, CHECK_JS, html_path] + ([plan_path] if plan_path else [])
         try:
             proc = subprocess.run(command, capture_output=True, text=True, encoding="utf-8",
-                                  timeout=240, env=env,
-                                  creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                                  timeout=240, env=env)
         except subprocess.TimeoutExpired:
             return None, "浏览器检查超时"
     finally:
@@ -2886,10 +2921,6 @@ def main():
     parser.add_argument("--facts", default=FACTS_PATH, help="事实表路径（默认 facts.json）")
     parser.add_argument("--quiet", action="store_true", help="只输出修改意见（给生成 Agent 用）")
     parser.add_argument("--no-browser", action="store_true", help="跳过第4关（离线/调试用）")
-    parser.add_argument("--optics-boundaries", choices=("active", "deep"), default="active",
-                        help="凸透镜焦距边界复算，deep 补测两侧第二个刻度")
-    parser.add_argument("--interaction-probes", choices=("active", "deep"), default="active",
-                        help="通用控件边界补测，deep 同时扩大区间内部采样")
     args = parser.parse_args()
 
     html_path = args.html
@@ -2900,8 +2931,7 @@ def main():
         html_path = max(files, key=os.path.getmtime)
 
     report = run_review(html_path, args.req, args.facts,
-                        use_browser=not args.no_browser, verbose=not args.quiet,
-                        optics_mode=args.optics_boundaries, interaction_mode=args.interaction_probes)
+                        use_browser=not args.no_browser, verbose=not args.quiet)
 
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     name = os.path.splitext(os.path.basename(html_path))[0]

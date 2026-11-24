@@ -1,0 +1,26 @@
+{
+  "id": "stomach",
+  "title": "胃的结构与功能 · StomachLab",
+  "subject": "biology",
+  "subjectZh": "生物",
+  "stageZh": "初中",
+  "description": "展台上的写实胃模型：先在半透明人体里找到胃的位置，再看贲门、胃底、胃体、幽门和两条弯；把胃壁像台阶一样一层层剥开，点一层看黏膜、黏膜下层、肌层、浆膜的显微结构，理解四种组织怎样构成一个器官；看蠕动把食物磨成食糜、一点点排进十二指肠，最后放大到胃腺，看胃蛋白酶在强酸里把蛋白质切成多肽。",
+  "knowledge": "消化系统的组成、胃壁与四种组织、胃的蠕动与排空、胃液与蛋白质消化",
+  "route": "/labs/stomach",
+  "sourceChunk": "Page-BAgtx-XL.js",
+  "pageId": "Page-BAgtx-XL",
+  "encrypted": true,
+  "sourceBytes": 87292,
+  "sharedChunks": [
+    "BufferGeometryUtils-DIrs00I_.js",
+    "LanguageSwitcher-C48tRXL7.js",
+    "classroom-DZbhOgYV.js",
+    "guide-C7ifJ7QT.js",
+    "index-Ch3WoReZ.js",
+    "stage-DwTccx_R.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

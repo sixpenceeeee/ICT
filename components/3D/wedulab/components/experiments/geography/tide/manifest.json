@@ -1,0 +1,32 @@
+{
+  "id": "tide",
+  "title": "潮汐的形成 · TideLab",
+  "subject": "geography",
+  "subjectZh": "地理",
+  "stageZh": "高中",
+  "description": "潮汐形成原因的三维演示：真实地球与月球，引力、惯性离心力与引潮力的箭头分解，随月球移动的潮汐隆起与等潮高线，一天两涨两落、大潮与小潮、日潮不等；角落的海岸小窗实时显示观测点的涨落、水尺读数与昼夜。",
+  "knowledge": "引潮力、两次涨落、大潮与小潮、日潮不等",
+  "route": "/labs/tide",
+  "sourceChunk": "Page-DH0eGyZi.js",
+  "pageId": "Page-DH0eGyZi",
+  "encrypted": true,
+  "sourceBytes": 75822,
+  "sharedChunks": [
+    "GLTFLoader-C_eHokQg.js",
+    "LanguageSwitcher-C48tRXL7.js",
+    "OrbitControls-CDIEoLUA.js",
+    "OutputPass-CasYoYJR.js",
+    "RenderPass-_hnd26dU.js",
+    "UnrealBloomPass-Bixzwy7N.js",
+    "atmo-D1pZUpj4.js",
+    "classroom-DZbhOgYV.js",
+    "director-BjCMkViJ.js",
+    "index-Ch3WoReZ.js",
+    "stars-DmUb6hIv.js",
+    "three.module-LqKx5YLA.js",
+    "water-DJZa_PVA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

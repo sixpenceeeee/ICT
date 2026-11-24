@@ -1,0 +1,1 @@
+const b={面填充:"面填充",被遮挡的棱:"被遮擋的稜",顶点字母:"頂點字母",坐标轴:"座標軸",自动旋转:"自動旋轉",纸面:"紙面",章节:"章節","<kbd>←</kbd> <kbd>→</kbd> 切换章节<br><kbd>R</kbd> 重置视角 <kbd>T</kbd> 切换风格<br><kbd>Space</kbd> 播放 / 暂停":"<kbd>←</kbd> <kbd>→</kbd> 切換章節<br><kbd>R</kbd> 重置視角 <kbd>T</kbd> 切換風格<br><kbd>Space</kbd> 播放 / 暫停"};export{b as default};

@@ -1,0 +1,18 @@
+{
+  "id": "float",
+  "title": "液体压强与浮力 · FloatLab",
+  "subject": "physics",
+  "subjectZh": "物理",
+  "stageZh": "初中",
+  "description": "在真实的港口和海底里学液体压强与浮力：深潜器一路下潜到马里亚纳海沟、船闸让货船升降 3 m、吊车把混凝土块放进海里称浮力、潜艇靠压载水舱浮沉、集装箱船越装越深直到载重线。海面是实时的波浪，船随浪起伏的姿态由浮力逐点算出。",
+  "knowledge": "液体压强与深度、连通器与船闸、阿基米德原理、物体的浮沉条件",
+  "route": "/labs/float",
+  "sourceChunk": "Page-DlYTO27o.js",
+  "pageId": "Page-DlYTO27o",
+  "encrypted": false,
+  "sourceBytes": 56358,
+  "sharedChunks": [],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

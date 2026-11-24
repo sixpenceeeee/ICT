@@ -1,0 +1,22 @@
+{
+  "id": "func",
+  "title": "函数图像 · FuncLab",
+  "subject": "math",
+  "subjectZh": "数学",
+  "stageZh": "高中",
+  "description": "函数图像演示：参数一拖，图像怎么平移、伸缩、翻折；指数与对数互为反函数；单位圆展开成正弦曲线与五点法；割线逼近切线、导函数与单调性极值；二分法求零点与定积分的黎曼和。",
+  "knowledge": "图像变换、三角函数、导数、二分法",
+  "route": "/labs/func",
+  "sourceChunk": "Page-BpgEhla7.js",
+  "pageId": "Page-BpgEhla7",
+  "encrypted": true,
+  "sourceBytes": 31921,
+  "sharedChunks": [
+    "LanguageSwitcher-C48tRXL7.js",
+    "index-Ch3WoReZ.js",
+    "math-8dAt_f3m.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

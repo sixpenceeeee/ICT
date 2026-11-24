@@ -1,0 +1,27 @@
+{
+  "id": "stellar",
+  "title": "恒星的一生 · StellarLab",
+  "subject": "geography",
+  "subjectZh": "地理",
+  "stageZh": "高中",
+  "description": "恒星的一生：从星云坍缩、原恒星、主序星到红巨星、超新星与白矮星/中子星/黑洞，按质量追踪恒星的演化路径与核聚变过程。",
+  "knowledge": "恒星演化、核聚变、主序星、超新星",
+  "route": "/labs/stellar",
+  "sourceChunk": "Page-zNo8pJwY.js",
+  "pageId": "Page-zNo8pJwY",
+  "encrypted": true,
+  "sourceBytes": 67483,
+  "sharedChunks": [
+    "LanguageSwitcher-C48tRXL7.js",
+    "OrbitControls-CDIEoLUA.js",
+    "OutputPass-CasYoYJR.js",
+    "RenderPass-_hnd26dU.js",
+    "UnrealBloomPass-Bixzwy7N.js",
+    "classroom-DZbhOgYV.js",
+    "index-Ch3WoReZ.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

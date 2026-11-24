@@ -1,0 +1,33 @@
+{
+  "id": "fields",
+  "title": "电场与磁场 · FieldLab",
+  "subject": "physics",
+  "subjectZh": "物理",
+  "stageZh": "高中",
+  "description": "电场与磁场三维实验：可拖动电荷的电场线与等势面、电容器、示波管、铁屑显示的磁感线、安培力、洛伦兹力、质谱仪与回旋加速器、电磁感应与楞次定律、交流发电机，共 11 个课题。",
+  "knowledge": "电场线、洛伦兹力、电磁感应、交流电",
+  "route": "/labs/fields",
+  "sourceChunk": "Page-B9Zw0ake.js",
+  "pageId": "Page-B9Zw0ake",
+  "encrypted": true,
+  "sourceBytes": 268992,
+  "sharedChunks": [
+    "BufferGeometryUtils-DIrs00I_.js",
+    "LanguageSwitcher-C48tRXL7.js",
+    "LineSegments2-Ctcw8KR2.js",
+    "RoundedBoxGeometry-B5riuI_u.js",
+    "charts-ua42oq6H.js",
+    "classroom-DZbhOgYV.js",
+    "equirectangular-C1fNF0zd.js",
+    "feature-CP2KbRLs.js",
+    "index-Ch3WoReZ.js",
+    "interact-RUeHFrnt.js",
+    "stage-DUH-6lGl.js",
+    "textures-DGjpIpup.js",
+    "theme-DQv7z-Lv.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

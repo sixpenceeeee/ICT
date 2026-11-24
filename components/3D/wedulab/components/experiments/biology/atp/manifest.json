@@ -1,0 +1,29 @@
+{
+  "id": "atp",
+  "title": "细胞的能量“货币” · ATPLab",
+  "subject": "biology",
+  "subjectZh": "生物",
+  "stageZh": "高中",
+  "description": "细胞的能量“货币”：在暗室里亲手做萤火虫发光器实验，比较蒸馏水、葡萄糖、ATP 与煮沸对照；按 PubChem 三维结构旋转 ATP 分子、看水解时特殊化学键断裂；Ca²⁺ 载体蛋白的磷酸化循环与 ATP—ADP 动态平衡；线粒体内膜上旋转的 ATP 合酶。",
+  "knowledge": "ATP 是直接能源物质、ATP 的结构、ATP 与 ADP 的相互转化、ATP 合酶",
+  "route": "/labs/atp",
+  "sourceChunk": "Page-CqcLNhY6.js",
+  "pageId": "Page-CqcLNhY6",
+  "encrypted": true,
+  "sourceBytes": 79624,
+  "sharedChunks": [
+    "LanguageSwitcher-C48tRXL7.js",
+    "classroom-DZbhOgYV.js",
+    "collector-DGIbLMDc.js",
+    "common-DaejChOM.js",
+    "fx-BjCK8thl.js",
+    "index-Ch3WoReZ.js",
+    "kit-BN5kyFJ6.js",
+    "stage-DwTccx_R.js",
+    "textures-Da6ViaHL.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

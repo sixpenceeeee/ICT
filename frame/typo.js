@@ -112,13 +112,15 @@
     for (var i = 0; i < list.length; i++) {
       var el = list[i];
       if (inCanvas(el)) continue;
-      var size = 23, guard = 0;                 // 数值档：23px
-      el.style.setProperty('font-size', size + 'px', 'important');
-      while (lineCount(el) > 1 && size - 2 >= MIN && guard < 6) {
-        size -= 2;                              // 数字放得下就用 24，文字太长就一档档降到装得下
-        el.style.setProperty('font-size', size + 'px', 'important');
-        guard++; n++;
-      }
+      // 读数值与同一卡片的字段标签保持完全一致，不再被旧的 23px 规则覆盖。
+      var peer = el.parentElement ? el.parentElement.querySelector('.k') : null;
+      var peerStyle = peer ? getComputedStyle(peer) : null;
+      el.style.setProperty('font-size', peerStyle ? peerStyle.fontSize : MIN + 'px', 'important');
+      el.style.setProperty('font-family', peerStyle ? peerStyle.fontFamily : 'inherit', 'important');
+      el.style.setProperty('font-weight', peerStyle ? peerStyle.fontWeight : '400', 'important');
+      el.style.setProperty('font-style', peerStyle ? peerStyle.fontStyle : 'normal', 'important');
+      el.style.setProperty('font-variant', peerStyle ? peerStyle.fontVariant : 'normal', 'important');
+      el.style.setProperty('line-height', peerStyle ? peerStyle.lineHeight : 'normal', 'important');
     }
     return n;
   }

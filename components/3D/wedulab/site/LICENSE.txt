@@ -1,0 +1,39 @@
+WeduLab 使用许可 / WeduLab Usage Notice
+版权所有 © 2026 WY（WeduLab 作者）。保留所有权利。
+Copyright (c) 2026 WY (author of WeduLab). All rights reserved.
+
+一、本站免费
+  wedulab.com 上的全部实验、课件与页面向所有人免费开放，不收取任何费用。
+  WeduLab 没有付费版、会员版、授权版或代理商，任何向你收费的“WeduLab”都不是作者提供的。
+
+二、允许（无需另行申请）
+  1. 个人学习，以及学校、教师在课堂教学中通过 wedulab.com 在线使用；
+  2. 通过链接分享 wedulab.com 的页面；
+  3. 对页面截图、录屏，用于非商业的教学或介绍，并注明“来源：WeduLab（wedulab.com），作者 WY”。
+
+三、未经作者书面许可，不得
+  1. 将本项目的任何部分（网站、源代码、构建产物、离线单文件版、课件文案、
+     数据、插图、模型、程序生成的贴图等）出售、出租、转授权，或作为付费产品、
+     付费服务、会员内容、引流或广告的一部分提供；
+  2. 把整站或部分页面镜像、抓取、打包后部署到其他域名、服务器、小程序、App
+     或教学一体机中对外提供；
+  3. 删除、遮盖、替换页面中的作者署名、版权声明、许可声明或其他标记，
+     或改成他人的名称、品牌后发布；
+  4. 将本项目用于任何商业应用，或授权他人用于商业应用。
+  作者尚未将本项目授权给任何个人、公司或机构用于商业应用。
+
+四、第三方内容
+  本项目使用的开源软件库（如 three.js、React 等）与第三方素材（如 CC0 贴图、模型）
+  各自遵循其原有许可，不受本声明改变；本声明约束的是作者本人创作的部分，
+  以及对本项目整体的搬运、转售与冒名行为。
+
+五、违反的后果
+  违反上述条款的，作者保留通过平台投诉、版权登记证据与法律途径追究责任的权利。
+  发现盗用、转卖请通过 wedulab.com 的“问题反馈”告知。
+
+English summary
+  WeduLab is free to use at wedulab.com. It is NOT licensed to anyone for any
+  commercial use. You may not sell, rent, mirror, repackage, re-host or rebrand
+  it, or remove its author marks. If someone charged you for "WeduLab", it is an
+  unauthorized resale: ask them for a refund and report it. Bundled open-source
+  libraries and third-party assets keep their own licenses.

@@ -1,0 +1,23 @@
+{
+  "id": "pythagoras",
+  "title": "勾股定理 · PythagoLab",
+  "subject": "math",
+  "subjectZh": "数学",
+  "stageZh": "初中",
+  "description": "勾股定理：亲手把碎片拼进斜边上的正方形，赵爽弦图与刘徽出入相补，欧几里得证明的剪切变换，转动水槽让 a² 和 b² 的水倒满 c²，勾股数散点图。",
+  "knowledge": "拼图证明、出入相补、欧几里得、勾股数",
+  "route": "/labs/pythagoras",
+  "sourceChunk": "Page-By3S_eUk.js",
+  "pageId": "Page-By3S_eUk",
+  "encrypted": true,
+  "sourceBytes": 28225,
+  "sharedChunks": [
+    "LanguageSwitcher-C48tRXL7.js",
+    "confetti-D_DoZ5bY.js",
+    "index-Ch3WoReZ.js",
+    "math-8dAt_f3m.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

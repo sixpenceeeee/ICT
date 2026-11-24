@@ -1,0 +1,19 @@
+{
+  "name": "zhiliao-lab-3d-replica",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "知了实验室 (Zhiliao Lab) 143 项 3D 交互实验完整离线复刻工程",
+  "scripts": {
+    "start": "node server.mjs",
+    "gallery": "node scripts/serve_gallery.mjs",
+    "components:build": "node scripts/extract_components.mjs",
+    "components:html": "node scripts/build_standalone_html.mjs",
+    "components:verify": "node tests/verify_components.mjs",
+    "verify": "node tests/verify_replica.mjs",
+    "components:serve": "node components/serve.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

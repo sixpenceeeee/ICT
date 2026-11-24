@@ -5,7 +5,10 @@ from __future__ import annotations
 
 import html
 import json
+import re
 
+from gallery_component_reference import gallery_experiment
+from component_assemblies import assembly_record
 from page_components import (
     render_action_buttons,
     render_learning_goals,
@@ -360,7 +363,7 @@ function drawBiologyLab(canvas,result){
 """
 
 
-def _js(model):
+def _js(model, scene_id="", assembly_ids=(), assembly_contract=None):
     sid = model["title"]
     solver = model["solver"]
     draw = model["draw"]
@@ -379,6 +382,16 @@ def _js(model):
             _, _, minimum, maximum, step, unit = item
             model_spec["inputs"][key] = {"label": label, "type": "number", "min": minimum, "max": maximum, "step": step, "unit": unit}
     model_js = json.dumps(model_spec, ensure_ascii=False, separators=(",", ":"))
+    assembly_spec = list(assembly_ids or ())
+    contract = assembly_contract if isinstance(assembly_contract, dict) else {}
+    component_ids = list(contract.get("components") or ())
+    if not component_ids:
+        component_ids = [item.get("component") if isinstance(item, dict) else item for item in assembly_spec]
+    assembly_json = json.dumps(assembly_spec, ensure_ascii=False, separators=(",", ":"))
+    component_ids_json = json.dumps(component_ids, ensure_ascii=False, separators=(",", ":"))
+    coordinate_frame_json = json.dumps(contract.get("coordinateFrame") or {}, ensure_ascii=False, separators=(",", ":"))
+    camera_json = json.dumps(contract.get("camera") or [], ensure_ascii=False, separators=(",", ":"))
+    target_json = json.dumps(contract.get("target") or [], ensure_ascii=False, separators=(",", ":"))
     climate = model["title"] == "世界气候判读"
     stats = model["title"] == "数据可视化与统计"
     if climate:
@@ -393,14 +406,16 @@ def _js(model):
     return f"""
 var SUPP_DEFAULTS={defaults}, SUPP_MODEL=EDU_MODEL.define({model_js}); window.__EDU_MODEL__=SUPP_MODEL;
 var suppCanvas=document.getElementById('supp-canvas'), suppRows=document.getElementById('supp-rows'), suppAlert=document.getElementById('supp-alert');
+var assemblyHost=document.getElementById('supp-components'), assemblySpec={assembly_json}, assemblyIds={component_ids_json}, coordinateFrame={coordinate_frame_json}, camera={camera_json}, target={target_json}, components3d=null;
 function suppFmt(v){{if(Array.isArray(v))return v.map(function(x){{return Number(x).toFixed(2);}}).join('、');if(typeof v==='number')return Number(v).toFixed(3).replace(/\\.?0+$/,'');return v==null?'—':String(v);}}
 {biology_draw}
 function suppState(){{var s={{}}; {key_js}.forEach(function(k){{var el=document.querySelector('[data-supp-input="'+k+'"]');s[k]=el&&el.type==='number'?el.valueAsNumber:el.value;}}); {request_js} return s;}}
-function suppRender(){{try{{var state=EDU_MODEL.normalize(SUPP_MODEL,suppState());window.__SUPP_REQUEST__=state;var result={solver}(state);window.__SUPP_RESULT__=result;if(!result.checks||result.checks.ok!==true)throw new Error('求解器检查未通过');{draw_call}{fields}suppAlert.hidden=true;suppAlert.textContent='';window.__DATA__=EDU_MODEL.expose(SUPP_MODEL,state,result,{{state:result.state||result.status||null}});}}catch(error){{window.__SUPP_RESULT__=null;window.__DATA__=EDU_MODEL.expose(SUPP_MODEL,null,null,{{error:error.message}});suppAlert.textContent='输入无效或求解失败：'+error.message;suppAlert.hidden=false;document.querySelectorAll('[data-supp-field]').forEach(function(el){{el.textContent='—';}});}}}}
+function suppRender(){{try{{var state=EDU_MODEL.normalize(SUPP_MODEL,suppState());window.__SUPP_REQUEST__=state;var result={solver}(state);window.__SUPP_RESULT__=result;if(!result.checks||result.checks.ok!==true)throw new Error('求解器检查未通过');{draw_call}{fields}if(components3d&&components3d.setProps){{try{{components3d.setProps(Object.assign({{}},state,result));}}catch(ignore){{}}}}suppAlert.hidden=true;suppAlert.textContent='';window.__DATA__=EDU_MODEL.expose(SUPP_MODEL,state,result,{{state:result.state||result.status||null,components3d:!!components3d}});}}catch(error){{window.__SUPP_RESULT__=null;window.__DATA__=EDU_MODEL.expose(SUPP_MODEL,null,null,{{error:error.message,components3d:!!components3d}});suppAlert.textContent='输入无效或求解失败：'+error.message;suppAlert.hidden=false;document.querySelectorAll('[data-supp-field]').forEach(function(el){{el.textContent='—';}});}}}}
 document.querySelectorAll('[data-supp-input]').forEach(function(el){{el.addEventListener('input',suppRender);el.addEventListener('change',suppRender);}});
 document.getElementById('supp-record').addEventListener('click',function(){{var r=window.__SUPP_RESULT__;if(!r)return;var key=Object.keys(r).find(function(k){{return k!=='checks'&&!/^_/.test(k);}});var tr=document.createElement('tr');[suppRows.children.length+1,suppFmt(r[key]),new Date().toLocaleTimeString()].forEach(function(v){{var td=document.createElement('td');td.textContent=String(v);tr.appendChild(td);}});suppRows.appendChild(tr);}});
 document.getElementById('supp-reset').addEventListener('click',function(){{document.querySelectorAll('[data-supp-input]').forEach(function(el){{var k=el.getAttribute('data-supp-input');el.value=SUPP_DEFAULTS[k];}});suppRender();}});
 window.addEventListener('resize',function(){{if(window.__SUPP_RESULT__){{try{{{draw_call.replace('result','window.__SUPP_RESULT__')}}}catch(e){{}}}}}});suppRender();
+if(assemblyHost&&assemblyIds.length&&window.COMPONENTS3D&&window.COMPONENTS3D.mountByNeed){{window.COMPONENTS3D.mountByNeed(assemblyHost,{{id:{json.dumps(scene_id + '-assembly', ensure_ascii=False)},assembly:assemblySpec,components:assemblyIds,coordinateFrame:coordinateFrame,anchors:(coordinateFrame.anchors||{{}}),camera:camera,target:target,autoFitCamera:true,initialParams:suppState(),placementPolicy:'explicit-anchors',noInferredPlacement:true}}).then(function(controller){{components3d=controller;assemblyHost.dataset.componentsReady='true';if(suppCanvas)suppCanvas.style.visibility='hidden';suppRender();}}).catch(function(error){{assemblyHost.dataset.components3dError='true';assemblyHost.textContent='3D独立器材装配加载失败：'+error.message;}});}}
 """
 
 
@@ -412,15 +427,18 @@ def render_supplement_template(req, scene_id):
     controls = _control_html(model)
     outputs = "".join(render_result_card(label, "data-supp-field", marker_value=key) for key, label in model["outputs"])
     visual_type = "apparatus" if model["subject"] == "生物" else ("graph" if scene_id in ("geography-climate-reading", "informatics-data-visualization") else ("process" if model["subject"] == "信息科技" else "diagram"))
+    assembly = assembly_record(scene_id) or {}
+    assembly_ids = list(assembly.get("assembly") or assembly.get("components") or ())
     return {
         "1": render_subject_tags(model["subject"], req.get("年级") or model["grade"], "计算型教学仿真") + render_learning_goals(goals) + '<p class="exp-note">本页由场景配置、组件模板和确定性求解器装配；结果仅适用于页面注明的教学模型。</p>',
-        "2": '<div class="supp-stage" data-page-component="experiment_stage"><canvas id="supp-canvas" data-visual-type="%s" aria-label="%s"></canvas><p class="supp-caption">%s</p></div>' % (visual_type, html.escape(model["title"]), html.escape(model["note"])),
+        "2": ('<div class="supp-stage" data-page-component="experiment_stage"><div class="supp-3d-stage" data-components3d-stage="true" data-scene-engine="COMPONENTS3D" data-scene-id="%s"><canvas id="supp-canvas" data-visual-type="%s" aria-label="%s"></canvas><div id="supp-components" class="supp-component-host" aria-label="Three.js独立器材组装演示"></div></div><p class="supp-caption">%s</p></div>' % (html.escape(scene_id), visual_type, html.escape(model["title"]), html.escape(model["note"])) if assembly_ids else
+             '<div class="supp-stage" data-page-component="experiment_stage"><canvas id="supp-canvas" data-visual-type="%s" aria-label="%s"></canvas><p class="supp-caption">%s</p></div>' % (visual_type, html.escape(model["title"]), html.escape(model["note"]))),
         "3": '<div data-page-component="parameter_controls">%s</div>%s' % (controls, render_action_buttons([("supp-record", "记录当前状态", True), ("supp-reset", "重置", False)])),
         "4": '<div class="exp-reads" data-page-component="result_cards">%s</div><div class="exp-formula">%s</div><div class="exp-alert" id="supp-alert" hidden></div>' % (outputs, html.escape(model["formula"])),
         "5": '<div data-page-component="records_table">%s</div>' % render_record_table(["序号", "关键结果", "记录时间"], "supp-rows"),
         "6": '<h3>模型说明</h3><p>%s</p><h3>组件与验收</h3><p>参数控件、演示图示、结果卡和记录表共享同一次求解结果；改变任一输入后，页面重新求解、重绘并刷新读数。</p>' % html.escape(model["note"]),
-        "css": '.supp-stage{width:100%;min-width:0;padding:12px;box-sizing:border-box;border:1px solid #d8e7f5;border-radius:14px;background:linear-gradient(160deg,#fbfdff,#eaf3fb)}.supp-stage canvas{display:block;width:100%;height:clamp(300px,44vw,520px);max-width:100%}.supp-caption{color:#536b80;font-size:14px;line-height:1.6}.exp-alert{margin-top:10px;color:#b42318}.exp-reads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(max-width:700px){.exp-reads{grid-template-columns:minmax(0,1fr)}.supp-stage canvas{height:340px}}',
-        "js": _js(model),
+        "css": '.supp-stage{width:100%;min-width:0;padding:12px;box-sizing:border-box;border:1px solid #d8e7f5;border-radius:14px;background:linear-gradient(160deg,#fbfdff,#eaf3fb)}.supp-stage canvas{display:block;width:100%;height:clamp(300px,44vw,520px);max-width:100%}.supp-3d-stage{position:relative;width:100%;height:clamp(300px,44vw,520px);min-height:300px;overflow:hidden;border:1px solid #bcd5e5;border-radius:12px;background:#eaf4f8}.supp-3d-stage #supp-canvas,.supp-component-host{position:absolute;inset:0;width:100%;height:100%;display:block}.supp-component-host{z-index:1}.supp-caption{color:#536b80;font-size:14px;line-height:1.6}.exp-alert{margin-top:10px;color:#b42318}.exp-reads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(max-width:700px){.exp-reads{grid-template-columns:minmax(0,1fr)}.supp-stage canvas,.supp-3d-stage{height:340px}}',
+        "js": _js(model, scene_id, assembly_ids, assembly),
     }
 
 
@@ -432,6 +450,384 @@ def _catalog_title(req, skeleton):
     return patterns.split("|")[0] or str(skeleton.get("id") or "场景演示")
 
 
+def render_complete_gallery_template(req, skeleton):
+    """Render any complete experiment from the 143-scene gallery catalog.
+
+    The gallery manifest is the source of truth for apparatus, fields, defaults,
+    camera and result headers.  This template only provides the surrounding
+    six-section page and delegates the actual 3D scene to the bundled runtime.
+    """
+    skeleton = skeleton or {}
+    scene_id = str(skeleton.get("gallery_scene_id") or "")
+    reference = gallery_experiment(scene_id) or assembly_record(scene_id) or {}
+    title = _catalog_title(req or {}, skeleton)
+    subject = str(skeleton.get("subject") or "通用")
+    grade = str((req or {}).get("年级") or "初中九年级")
+    goals = (req or {}).get("学习目标") or []
+    if not goals:
+        goal = str(reference.get("goal") or "观察完整实验场景，理解器材、操作和实验现象之间的关系。")
+        goals = [goal]
+    # 场景库以 key 作为参数唯一标识。即使某次导入或旧 manifest
+    # 重复提供同一参数，也只渲染一个调整块，避免数字输入/滑块整组重复。
+    fields = []
+    seen_field_keys = set()
+    for item in (reference.get("fields") or ()):
+        if not isinstance(item, dict):
+            continue
+        key = str(item.get("key") or "").strip()
+        if not key or key in seen_field_keys:
+            continue
+        seen_field_keys.add(key)
+        fields.append(item)
+    defaults = dict(reference.get("defaults") or {})
+    # 课程装配方案可能已经有器材和场景，但尚未登记参数字段。此时不能
+    # 渲染空白“参数与操作”区；从需求中的核心变量生成受控的数值控件。
+    if not fields:
+        for index, variable in enumerate((req or {}).get("核心变量") or ()):
+            if not isinstance(variable, dict):
+                continue
+            label = str(variable.get("名称") or variable.get("label") or "参数%d" % (index + 1))
+            raw_range = str(variable.get("范围") or variable.get("range") or "")
+            numbers = re.findall(r"-?\d+(?:\.\d+)?", raw_range)
+            minimum = float(numbers[0]) if numbers else 0
+            maximum = float(numbers[1]) if len(numbers) > 1 else max(100, minimum + 100)
+            if maximum < minimum:
+                minimum, maximum = maximum, minimum
+            key = re.sub(r"[^a-zA-Z0-9_]+", "_", label).strip("_").lower() or "param_%d" % (index + 1)
+            if key in defaults:
+                value = defaults[key]
+            else:
+                value = minimum if minimum == maximum else (minimum + maximum) / 2
+                defaults[key] = value
+            fields.append({"key": key, "label": label, "min": minimum, "max": maximum,
+                           "step": (maximum - minimum) / 10 if maximum > minimum else 1,
+                           "unit": str(variable.get("单位") or variable.get("unit") or "")})
+    if not fields and not defaults:
+        fields = [{"key": "observation", "label": "观察阶段", "min": 0, "max": 4, "step": 1, "unit": ""}]
+        defaults["observation"] = 0
+    for field in fields:
+        key = str(field.get("key") or "").strip()
+        if key and key not in defaults:
+            options = field.get("options") or ()
+            defaults[key] = (options[0].get("value") if options else field.get("min", 0))
+    if not fields:
+        fields = [{"key": key, "label": key, "min": 0, "max": 100, "step": 1, "unit": ""}
+                  for key in defaults]
+
+    def slug(value):
+        return re.sub(r"[^a-zA-Z0-9_-]+", "-", str(value or "field")).strip("-") or "field"
+
+    control_parts = []
+    for field in fields:
+        key = str(field.get("key") or "field").strip()
+        field_id = "gallery-param-" + slug(key)
+        label = html.escape(str(field.get("label") or key))
+        unit = html.escape(str(field.get("unit") or ""))
+        options = field.get("options") or ()
+        value = defaults.get(key, field.get("min", 0))
+        if options:
+            option_html = []
+            for option in options:
+                option_value = option.get("value")
+                selected = " selected" if str(option_value) == str(value) else ""
+                option_html.append('<option value="%s"%s>%s</option>' % (
+                    html.escape(str(option_value), quote=True), selected,
+                    html.escape(str(option.get("label") or option_value))))
+            control_parts.append(
+                '<label class="exp-field"><span class="exp-label"><span>%s</span><span class="exp-val" data-gallery-value="%s">%s</span></span>'
+                '<select id="%s" data-gallery-param="%s" aria-label="%s">%s</select></label>' % (
+                    label, html.escape(key, quote=True), html.escape(str(value)), field_id,
+                    html.escape(key, quote=True), label, "".join(option_html)))
+        else:
+            minimum = field.get("min", 0)
+            maximum = field.get("max", max(100, minimum + 100))
+            step = field.get("step", "any")
+            control_parts.append(
+                '<label class="exp-field exp-dual-field"><span class="exp-label"><span>%s %s</span>'
+                '<span class="exp-val"><b data-gallery-value="%s">%s</b></span></span>'
+                '<span class="exp-control-pair"><input id="%s" type="number" min="%s" max="%s" step="%s" value="%s" data-gallery-param="%s" aria-label="输入%s">'
+                '<input type="range" min="%s" max="%s" step="%s" value="%s" data-gallery-range-for="%s" aria-label="拖动调节%s"></span></label>' % (
+                    label, unit, html.escape(key, quote=True), html.escape(str(value)), field_id,
+                    html.escape(str(minimum), quote=True), html.escape(str(maximum), quote=True),
+                    html.escape(str(step), quote=True), html.escape(str(value), quote=True),
+                    html.escape(key, quote=True), label, html.escape(str(minimum), quote=True),
+                    html.escape(str(maximum), quote=True), html.escape(str(step), quote=True),
+                    html.escape(str(value), quote=True), html.escape(key, quote=True), label))
+
+    headers = [str(item) for item in (reference.get("headers") or ())]
+    if not headers:
+        headers = ["序号", "参数", "结果"]
+    header_html = "".join("<th>%s</th>" % html.escape(item) for item in headers)
+    assembly_record_data = assembly_record(scene_id) or {}
+    # 143 记录也已经被转换成统一场景契约；优先使用场景库中的显式
+    # anchors/camera/assembly，而不是回到 gallery 原始 manifest。
+    contract = assembly_record_data or reference
+    is_uniform_contract = bool(contract.get("runtimeMode") == "assembly-controller" or
+                               contract.get("uniformAssemblyMode"))
+    apparatus_ids = list(contract.get("components") or skeleton.get("gallery_component_ids") or reference.get("components") or ())
+    assembly_source = (contract.get("assembly") or skeleton.get("gallery_assembly") or reference.get("assembly") or ())
+    assembly = list(assembly_source or ())
+    custom_effects = (reference.get("custom") or assembly_record_data.get("custom") or [])
+    meta_json = json.dumps({
+        "sceneId": scene_id,
+        "title": reference.get("title") or title,
+        "model": reference.get("model") or "",
+        "defaults": defaults,
+        "fields": fields,
+        "headers": headers,
+        "components": apparatus_ids,
+        "requiredComponents": contract.get("requiredComponents") or [],
+        "optionalComponents": contract.get("optionalComponents") or [],
+        "forbiddenComponents": contract.get("forbiddenComponents") or [],
+        "controllerId": contract.get("controllerId") or (contract.get("runtimeContract") or {}).get("controllerId") or "",
+        "assembly": assembly,
+        "custom": custom_effects,
+        "coordinateFrame": contract.get("coordinateFrame") or reference.get("coordinateFrame") or {},
+        "anchors": (contract.get("coordinateFrame") or reference.get("coordinateFrame") or {}).get("anchors") or {},
+        "autoFitCamera": bool(is_uniform_contract),
+        "camera": contract.get("camera") or reference.get("camera") or [],
+        "target": contract.get("target") or reference.get("target") or [],
+        "placementPolicy": contract.get("placementPolicy") or ("explicit-anchors" if is_uniform_contract else "catalog-scene"),
+        "noInferredPlacement": bool(contract.get("qualityGate", {}).get("requiresExplicitAnchors")),
+        "strictComponents": bool((contract.get("runtimeContract") or {}).get("strictComponents") or contract.get("requiredComponents") or contract.get("forbiddenComponents")),
+    }, ensure_ascii=False).replace("</", "<\\/")
+    scene_json = json.dumps(scene_id, ensure_ascii=False)
+    js = r"""
+(function(){
+  'use strict';
+  var META=__META_JSON__, sceneId=__SCENE_ID__, host=document.getElementById('gallery-components'),
+      stage=document.getElementById('gallery-3d-stage'), fallback=document.getElementById('gallery-fallback'),
+      rows=document.getElementById('gallery-rows'), alertBox=document.getElementById('gallery-alert'),
+      view=null, logic=null, state=Object.assign({},META.defaults||{}), running=false, timer=null;
+  var isGalileo=META.controllerId==='physics-galileo-incline', demoTime=0, lastFrame=0;
+  var isActionReaction=META.controllerId==='physics-action-reaction', focusedMeter=null;
+  function focusMeter(id){if(id===focusedMeter)return;focusedMeter=id;sync();evaluate();}
+  var runButton=document.getElementById('gallery-run');
+  if(isGalileo||isActionReaction)runButton.disabled=true;
+  function stopGalileo(){
+    if(timer!==null)cancelAnimationFrame(timer);
+    timer=null;lastFrame=0;running=false;runButton.textContent='开始演示';
+  }
+  function animateGalileo(now){
+    if(!running)return;
+    if(lastFrame)demoTime+=Math.min((now-lastFrame)/1000,0.05)*0.45;
+    lastFrame=now;
+    sync();
+    if(logic.getState().result.ended)stopGalileo();
+    evaluate();
+    if(running)timer=requestAnimationFrame(animateGalileo);
+  }
+  function params(){return META.fields||[];}
+  function dedupeParameterBlocks(){
+    var seen={};
+    document.querySelectorAll('[data-gallery-param]').forEach(function(control){
+      var key=control.getAttribute('data-gallery-param'), block=control.closest('.exp-field')||control.parentElement;
+      if(!key||!block)return;
+      if(seen[key]){block.remove();return;}
+      seen[key]=block;
+    });
+  }
+  function esc(v){return String(v==null?'':v);}
+  function valueNodes(key){return Array.prototype.slice.call(document.querySelectorAll('[data-gallery-param="'+CSS.escape(key)+'"]'));}
+  function read(){params().forEach(function(f){var key=f.key,n=valueNodes(key)[0];if(!n)return;var v=n.value;
+    if(n.tagName==='INPUT'&&n.type!=='text'&&n.type!=='range')v=Number(v);
+    else if(n.tagName==='SELECT'){var raw=n.value;v=raw!==''&&isFinite(Number(raw))?Number(raw):raw;}
+    else if(n.type==='number')v=Number(v);state[key]=v;
+    document.querySelectorAll('[data-gallery-value="'+CSS.escape(key)+'"]').forEach(function(el){el.textContent=esc(v);});
+    document.querySelectorAll('[data-gallery-range-for="'+CSS.escape(key)+'"]').forEach(function(el){el.value=v;});
+  });}
+  function setControls(){params().forEach(function(f){var key=f.key,v=state[key];valueNodes(key).forEach(function(el){el.value=v;});document.querySelectorAll('[data-gallery-range-for="'+CSS.escape(key)+'"]').forEach(function(el){el.value=v;});document.querySelectorAll('[data-gallery-value="'+CSS.escape(key)+'"]').forEach(function(el){el.textContent=esc(v);});});}
+  function fallbackDraw(){if(!fallback)return;var box=fallback.parentElement,w=box.clientWidth||760,h=box.clientHeight||430,d=window.devicePixelRatio||1;fallback.width=Math.round(w*d);fallback.height=Math.round(h*d);fallback.style.width=w+'px';fallback.style.height=h+'px';var c=fallback.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);var g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#eff8fc');g.addColorStop(1,'#b8ced8');c.fillStyle=g;c.fillRect(0,0,w,h);c.fillStyle='#16364b';c.font='600 16px Microsoft YaHei,sans-serif';c.fillText(esc(META.title),20,32);c.font='13px Microsoft YaHei,sans-serif';c.fillText('完整实验3D场景正在加载…',20,58);}
+  function timeField(){return params().find(function(f){return /^(seconds?|time|time_s|elapsed|elapsed_s|duration|duration_s)$/i.test(String(f.key||''));})||null;}
+  function sceneProps(){var p=Object.assign({},state,{running:running});if(isActionReaction)p.focusedMeter=focusedMeter;if(isGalileo)p.demoTime=demoTime;var tf=timeField();if(tf)p.time=Number(state[tf.key])||0;if(sceneId==='physics-gravity-mass'){var mass=Math.max(0,Number(state.mass)||0),g=Number(state.g)||9.8,weight=mass*g,progress=Math.min(1,Math.max(0,(Number(state.seconds)||0)/1.5));p.value=weight*(running?progress:1);p.count=Math.max(1,Math.round((mass/0.05)*(running?progress:1)));p.max=10;p.time=Number(state.seconds)||0;p.phase=progress;}return p;}
+  function sync(){if(!view)return;try{var props=sceneProps();if(logic&&typeof logic.setParameters==='function'){logic.setParameters(props);}else if(typeof view.setParams==='function'){view.setParams(props);}else if(typeof view.setProps==='function'){view.setProps(props);}if(!isGalileo&&typeof view.setRunning==='function')view.setRunning(running);}catch(ignore){}}
+  function evaluate(){var raw=null;try{raw=logic&&typeof logic.getState==='function'?(logic.getState().result||{}):(view&&typeof view.evaluate==='function'?view.evaluate():null);}catch(ignore){};var result=raw&&typeof raw==='object'?raw:{};
+    if(sceneId==='physics-average-speed'){
+      var distance=Math.max(0,Number(state.distance)||0), speed=Math.max(0.01,Number(state.cartSpeed)||0), seconds=Math.max(0,Number(state.seconds)||0), ideal=distance/speed;
+      result={title:'平均速度测量结果',value:seconds>0?('v='+((distance/seconds).toFixed(2))+' m/s'):'等待计时',details:['路程 s='+distance.toFixed(1)+' m','时间 t='+(seconds?seconds.toFixed(1):'—')+' s','公式 v=s/t；参考用时 '+ideal.toFixed(1)+' s']};
+    }
+    if(sceneId==='physics-gravity-mass'){
+      var mass=Math.max(0,Number(state.mass)||0),g=Number(state.g)||9.8,weight=mass*g;
+      result={title:'重力与质量关系',value:'G='+weight.toFixed(2)+' N',details:['质量 m='+mass.toFixed(2)+' kg','重力加速度 g='+g.toFixed(1)+' N/kg','比值 G/m='+(mass?g.toFixed(2):'—')+' N/kg',running?'测力计读数演示中':'可开始逐级加载测量']};
+    }
+    var title=result.title||META.title, value=result.value||META.model||'已加载完整实验场景', details=Array.isArray(result.details)?result.details:[];document.querySelector('[data-gallery-field="title"]').textContent=esc(title);document.querySelector('[data-gallery-field="value"]').textContent=esc(value);document.querySelector('[data-gallery-field="state"]').textContent=running?'演示中':(view?'已加载':'等待3D场景');document.querySelector('[data-gallery-field="details"]').textContent=details.length?details.join('；'):'器材由完整实验场景配置组装';window.__GALLERY_REQUEST__={scene_id:sceneId,params:Object.assign({},state),running:running};window.__GALLERY_RESULT__={title:title,value:value,details:details,params:Object.assign({},state)};window.__DATA__={params:window.__GALLERY_REQUEST__,result:window.__GALLERY_RESULT__,checks:{components3d:!!view,completeExperiment:stage&&stage.dataset.componentsReady==='true',sceneId:sceneId}};}
+  function render(){read();sync();evaluate();fallbackDraw();}
+  function parameterChanged(){if(isGalileo){stopGalileo();demoTime=0;}render();}
+  function record(){var row=isActionReaction&&logic?logic.getState().result.readings:null;try{if(!row)row=view&&typeof view.record==='function'?view.record():null;}catch(ignore){}var values=Array.isArray(row)?row:[Object.keys(state).map(function(k){return k+'='+state[k];}).join(';'),document.querySelector('[data-gallery-field="value"]').textContent];var tr=document.createElement('tr');[rows.children.length+1].concat(values).forEach(function(v){var td=document.createElement('td');td.textContent=esc(v);tr.appendChild(td);});rows.appendChild(tr);}
+  function exportCsv(){var lines=[META.headers.join(',')];Array.prototype.slice.call(rows.querySelectorAll('tr')).forEach(function(tr){lines.push(Array.prototype.slice.call(tr.children).map(function(td){return JSON.stringify(td.textContent);}).join(','));});var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv;charset=utf-8'}));a.download=(META.title||'实验记录')+'.csv';a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);}
+  dedupeParameterBlocks();
+  document.querySelectorAll('[data-gallery-param]').forEach(function(el){el.addEventListener('input',function(){parameterChanged();});el.addEventListener('change',function(){parameterChanged();});});
+  document.querySelectorAll('[data-gallery-range-for]').forEach(function(range){range.addEventListener('input',function(){var key=range.getAttribute('data-gallery-range-for');var n=valueNodes(key)[0];if(n)n.value=range.value;parameterChanged();});});
+  document.getElementById('gallery-run').addEventListener('click',function(){
+    if(isActionReaction){
+      running=!running;this.textContent=running?'释放':'拉动';render();return;
+    }
+    if(isGalileo){
+      if(running){stopGalileo();evaluate();return;}
+      if(logic.getState().result.ended)demoTime=0;
+      running=true;this.textContent='暂停演示';
+      timer=requestAnimationFrame(animateGalileo);
+      return;
+    }
+    running=!running;this.textContent=running?'暂停演示':'开始演示';var field=timeField();if(running&&field&&!timer){timer=setInterval(function(){var key=field.key,limit=Number(field.max),step=Math.max(0.1,Number(field.step)||1),next=(Number(state[key])||0)+step;state[key]=isFinite(limit)?Math.min(limit,next):next;setControls();render();if(isFinite(limit)&&state[key]>=limit){running=false;clearInterval(timer);timer=null;document.getElementById('gallery-run').textContent='开始演示';render();}},100);}else if(!running&&timer){clearInterval(timer);timer=null;}render();});
+  document.getElementById('gallery-record').addEventListener('click',record);
+  document.getElementById('gallery-reset').addEventListener('click',function(){
+    if(isGalileo){stopGalileo();demoTime=0;}
+    state=Object.assign({},META.defaults||{});running=false;if(timer){clearInterval(timer);timer=null;}setControls();
+    try{
+      if(view&&typeof view.reset==='function')view.reset();
+      if(view&&typeof view.setProps==='function')view.setProps(sceneProps());
+    }catch(ignore){}
+    document.getElementById('gallery-run').textContent=isActionReaction?'拉动':'开始演示';rows.textContent='';render();
+  });
+  document.getElementById('gallery-export').addEventListener('click',exportCsv);
+  window.addEventListener('resize',fallbackDraw);setControls();render();
+  if(window.COMPONENTS3D&&host){window.COMPONENTS3D.mountByNeed(host,{id:sceneId,components:META.components,assembly:META.assembly,custom:META.custom||[],coordinateFrame:META.coordinateFrame,anchors:META.anchors,autoFitCamera:!isActionReaction&&META.autoFitCamera,onInstanceHover:isActionReaction?focusMeter:null,initialParams:Object.assign({},state),camera:META.camera,target:META.target,placementPolicy:'explicit-anchors',noInferredPlacement:true,strictComponents:META.strictComponents===true,requiredComponents:META.requiredComponents||[],forbiddenComponents:META.forbiddenComponents||[],uniformAssemblyMode:true})
+    .then(function(controller){view=controller;if(META.controllerId&&window.COMPONENTS3D&&typeof window.COMPONENTS3D.createController==='function'){logic=window.COMPONENTS3D.createController(META.controllerId,view,{initial:state,layout:META});}if(isGalileo||isActionReaction)runButton.disabled=false;stage.dataset.componentsReady='true';stage.dataset.components3dMode='complete-experiment';stage.dataset.components3dController=META.controllerId||'';if(fallback)fallback.style.visibility='hidden';render();})
+    .catch(function(error){stage.dataset.components3dError='true';alertBox.textContent='3D完整实验场景加载失败：'+error.message;alertBox.hidden=false;render();});}
+  else{alertBox.textContent='未加载3D实验运行时';alertBox.hidden=false;}
+})();
+""".replace("__META_JSON__", meta_json).replace("__SCENE_ID__", scene_json)
+    is_curriculum_plan = is_uniform_contract
+    run_label = "拉动" if scene_id == "physics-action-reaction" else "开始演示"
+    source_text = ("课程实验器材装配预注册库；可拖动视角观察按教材组合的装置。"
+                   if is_curriculum_plan else
+                   "系统内置完整实验场景库（143）；可拖动视角观察装置。")
+    source_note = ("本页面的器材组合和空间布局来自课程实验器材装配预注册库；页面参数通过统一控制器传递给 Three.js 组件组装场景。"
+                   if is_curriculum_plan else
+                   "本页面的实验场景、器材组合和空间布局来自系统内置完整实验场景库；页面参数通过统一控制器传递给对应的 Three.js 场景。")
+    result_fallback = ("器材由课程实验器材装配方案组装" if is_curriculum_plan else "器材由完整实验场景配置组装")
+    outputs = ('<div class="exp-read"><span class="k">实验场景</span><span class="v" data-gallery-field="title">%s</span></div>'
+               '<div class="exp-read"><span class="k">模型</span><span class="v" data-gallery-field="value">%s</span></div>'
+               '<div class="exp-read"><span class="k">状态</span><span class="v" data-gallery-field="state">等待3D场景</span></div>'
+               '<div class="exp-read"><span class="k">器材数量</span><span class="v">%s</span></div>' % (
+                   html.escape(str(reference.get("title") or title)),
+                   html.escape(str(reference.get("model") or reference.get("goal") or
+                                   (req or {}).get("实验主题") or "完整实验场景")), len(apparatus_ids)))
+    return {
+        "1": render_subject_tags(subject, grade, "教学演示（虚拟仿真）") + render_learning_goals(goals),
+        "2": '<div id="gallery-3d-stage" class="gallery-3d-stage" data-components3d-stage="true" data-scene-engine="COMPONENTS3D" data-scene-id="%s"><canvas id="gallery-fallback" data-visual-type="apparatus" aria-label="%s"></canvas><div id="gallery-components" class="gallery-component-host" aria-label="Three.js完整实验场景"></div><p class="gallery-3d-caption">场景来源：%s</p></div>' % (html.escape(scene_id), html.escape(str(reference.get("title") or title)), html.escape(source_text)),
+        "3": '<div data-page-component="parameter_controls">%s</div><div class="exp-btns"><button class="exp-btn is-primary" id="gallery-run" type="button">%s</button><button class="exp-btn" id="gallery-record" type="button">记录当前数据</button><button class="exp-btn" id="gallery-reset" type="button">重置参数</button><button class="exp-btn" id="gallery-export" type="button">导出CSV</button></div>' % ("".join(control_parts), run_label),
+        "4": '<div class="exp-reads" data-page-component="result_cards">%s</div><div class="exp-formula" data-gallery-field="details">%s</div><div class="exp-alert" id="gallery-alert" hidden></div>' % (outputs, result_fallback),
+        "5": '<div data-page-component="records_table"><table class="exp-table"><thead><tr><th>序号</th>%s</tr></thead><tbody id="gallery-rows"></tbody></table></div>' % header_html,
+        "6": '<h3>实验原理</h3><p>%s</p><h3>实验步骤</h3><ol>%s</ol><p>%s</p>' % (
+            html.escape(str(reference.get("model") or reference.get("goal") or "按完整实验场景观察器材和现象。")),
+            "".join("<li>%s</li>" % html.escape(str(step)) for step in (reference.get("steps") or ())),
+            html.escape(source_note)),
+        "css": '.gallery-3d-stage{position:relative;width:100%;height:clamp(360px,48vw,560px);min-height:360px;overflow:hidden;border:1px solid #bcd5e5;border-radius:14px;background:#eaf4f8}.gallery-3d-stage #gallery-fallback,.gallery-component-host{position:absolute;inset:0;width:100%;height:100%;display:block}.gallery-component-host{z-index:1}.gallery-component-host .component3d-a11y-canvas{display:none!important}.gallery-component-host .scene-shell *{color:#000!important}.gallery-3d-caption{position:absolute;z-index:3;left:14px;bottom:10px;margin:0;padding:5px 10px;border-radius:8px;color:#000!important;background:rgba(255,255,255,.82);font-size:12px;pointer-events:none}.pf-main .exp-card p,.pf-main .exp-card h2,.pf-main .exp-card h3,.pf-main .exp-card label,.pf-main .exp-card span,.pf-main .exp-card td,.pf-main .exp-card th{color:#000!important}.exp-reads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}@media(max-width:800px){.exp-reads{grid-template-columns:repeat(2,minmax(0,1fr))}.gallery-3d-stage{height:420px}}',
+        "js": js,
+    }
+
+
+def render_gallery_component_template(req, skeleton):
+    """Render a gallery-referenced 3D apparatus scene.
+
+    This is intentionally a small display template: the authoritative geometry
+    comes from ``COMPONENTS3D.mountForScene`` and the complete-experiment
+    catalog, while the page state only drives safe visual readouts such as
+    voltage, elapsed time and the idealised gas-volume ratio.
+    """
+    skeleton = skeleton or {}
+    scene_id = str(skeleton.get("gallery_scene_id") or "")
+    title = _catalog_title(req or {}, skeleton)
+    subject = str(skeleton.get("subject") or "化学")
+    grade = str((req or {}).get("年级") or "初中九年级")
+    goals = (req or {}).get("学习目标") or [
+        "观察电解水装置中两极气体生成现象。",
+        "比较氢气与氧气的体积比，认识水的元素组成。",
+    ]
+    voltage = {"id": "gallery-voltage", "label": "电解电压", "kind": "dual", "value": 6,
+               "min": 4, "max": 12, "step": 1, "unit": "V",
+               "marker": "data-gallery-input", "marker_value": "voltage", "aria_label": "电解电压"}
+    elapsed = {"id": "gallery-time", "label": "电解时间", "kind": "dual", "value": 0,
+               "min": 0, "max": 300, "step": 1, "unit": "s",
+               "marker": "data-gallery-input", "marker_value": "time", "aria_label": "电解时间"}
+    controls = render_model_controls([voltage, elapsed])
+    outputs = render_model_result_cards([
+        {"id": "hydrogen", "label": "阴极氢气体积", "marker": "data-gallery-field"},
+        {"id": "oxygen", "label": "阳极氧气体积", "marker": "data-gallery-field"},
+        {"id": "ratio", "label": "体积比 H₂:O₂", "marker": "data-gallery-field"},
+        {"id": "state", "label": "实验状态", "marker": "data-gallery-field"},
+    ])
+    scene_json = json.dumps(scene_id, ensure_ascii=False)
+    js = r"""
+(function(){
+  'use strict';
+  var sceneId=__SCENE_ID__, stage=document.getElementById('gallery-3d-stage'), host=document.getElementById('gallery-components');
+  var fallback=document.getElementById('gallery-fallback'), rows=document.getElementById('gallery-rows'), alertBox=document.getElementById('gallery-alert');
+  var view=null, timer=null, state={voltage:6,time:0,running:false};
+  function inputs(key){return Array.prototype.slice.call(document.querySelectorAll('[data-gallery-input="'+key+'"]'));}
+  function read(){
+    inputs('voltage').forEach(function(el){if(el.type==='range'||el.type==='number')state.voltage=Number(el.value);});
+    inputs('time').forEach(function(el){if(el.type==='range'||el.type==='number')state.time=Number(el.value);});
+  }
+  function fmt(v){return Number(v).toFixed(1).replace(/\.0$/,'');}
+  function drawFallback(result){
+    if(!fallback)return; var box=fallback.parentElement, w=box.clientWidth||760, h=box.clientHeight||430, dpr=window.devicePixelRatio||1;
+    fallback.width=Math.round(w*dpr);fallback.height=Math.round(h*dpr);fallback.style.width=w+'px';fallback.style.height=h+'px';
+    var c=fallback.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+    var wall=c.createLinearGradient(0,0,0,h);wall.addColorStop(0,'#f7fcff');wall.addColorStop(.58,'#dceff7');wall.addColorStop(1,'#b7d0dc');c.fillStyle=wall;c.fillRect(0,0,w,h);
+    var bench=c.createLinearGradient(0,h*.72,0,h);bench.addColorStop(0,'#718995');bench.addColorStop(1,'#263c48');c.fillStyle=bench;c.fillRect(0,h*.72,w,h*.28);
+    c.strokeStyle='rgba(48,76,90,.8)';c.lineWidth=5;c.beginPath();c.moveTo(w*.16,h*.70);c.lineTo(w*.82,h*.70);c.stroke();
+    c.strokeStyle='#496a79';c.lineWidth=3;c.beginPath();c.moveTo(w*.25,h*.70);c.lineTo(w*.25,h*.20);c.lineTo(w*.65,h*.20);c.stroke();
+    var water=c.createLinearGradient(0,h*.40,0,h*.68);water.addColorStop(0,'rgba(151,221,235,.62)');water.addColorStop(1,'rgba(45,144,183,.28)');c.fillStyle=water;c.beginPath();c.roundRect(w*.33,h*.40,w*.24,h*.29,12);c.fill();c.strokeStyle='rgba(56,115,137,.86)';c.stroke();
+    c.strokeStyle='rgba(255,255,255,.88)';c.lineWidth=2;c.beginPath();c.moveTo(w*.40,h*.25);c.bezierCurveTo(w*.36,h*.31,w*.44,h*.35,w*.40,h*.41);c.moveTo(w*.52,h*.25);c.bezierCurveTo(w*.56,h*.31,w*.48,h*.35,w*.52,h*.41);c.stroke();
+    c.fillStyle='rgba(255,255,255,.72)';c.beginPath();c.ellipse(w*.45,h*.40,w*.12,8,0,0,Math.PI*2);c.fill();
+    var tx=Math.max(12,Math.min(w-118,w*.68));c.fillStyle='#111';c.font='600 14px Microsoft YaHei,sans-serif';c.fillText('电解水  H₂:O₂ ≈ 2:1',Math.min(24,Math.max(12,w-220)),34);
+    c.font='12px Microsoft YaHei,sans-serif';c.fillText('阴极 H₂ '+fmt(result.hydrogen),tx,Math.max(60,Math.min(h-44,h*.48)));c.fillText('阳极 O₂ '+fmt(result.oxygen),tx,Math.max(78,Math.min(h-20,h*.54)));
+  }
+  function sync3d(result){
+    if(!view)return;
+    try{
+      /* chem-electrolysis 的完整场景参数是 current/seconds/connected；
+         页面控件仍保留电压/时间的教学表达，这里做显式映射。 */
+      var params={current:Math.max(.5,Math.min(2,state.voltage/6)),seconds:Math.max(60,Math.min(300,state.time?state.time*10:180)),connected:1};
+      if(typeof view.setParams==='function')view.setParams(params);
+      else if(typeof view.setProps==='function')view.setProps({voltage:state.voltage,time:state.time,phase:Math.min(4,Math.floor(state.time/75)),componentProps:{
+        'liquid-fill':{fill:Math.min(.8,.2+result.hydrogen/180)},
+        'particle-cloud':{opacity:Math.min(.9,.25+state.time/360)}
+      }});
+    }catch(ignore){}
+  }
+  function render(){
+    read();
+    var rate=Math.max(0,state.voltage-3)/9, hydrogen=state.time*rate*.55, oxygen=hydrogen/2;
+    var result={hydrogen:hydrogen,oxygen:oxygen,ratio:'2:1',state:state.running?'电解进行中':(state.time?'已暂停/可继续':'待开始')};
+    window.__GALLERY_REQUEST__={scene_id:sceneId,voltage:state.voltage,time:state.time,running:state.running};
+    window.__GALLERY_RESULT__=result;
+    window.__DATA__={params:window.__GALLERY_REQUEST__,result:result,checks:{ratio_2_to_1:Math.abs(hydrogen/Math.max(oxygen,1e-9)-2)<1e-9,components3d:!!view}};
+    document.querySelector('[data-gallery-field="hydrogen"]').textContent=fmt(hydrogen)+' mL';
+    document.querySelector('[data-gallery-field="oxygen"]').textContent=fmt(oxygen)+' mL';
+    document.querySelector('[data-gallery-field="ratio"]').textContent=result.ratio;
+    document.querySelector('[data-gallery-field="state"]').textContent=result.state;
+    drawFallback(result);sync3d(result);
+  }
+  function setValue(key,value){inputs(key).forEach(function(el){el.value=value;});state[key]=Number(value);}
+  document.querySelectorAll('[data-gallery-input]').forEach(function(el){el.addEventListener('input',function(){var key=el.getAttribute('data-gallery-input');setValue(key,el.value);render();});el.addEventListener('change',function(){var key=el.getAttribute('data-gallery-input');setValue(key,el.value);render();});});
+  document.getElementById('gallery-start').addEventListener('click',function(){state.running=!state.running;this.textContent=state.running?'暂停电解':'开始电解';if(state.running&&!timer)timer=setInterval(function(){if(state.time<300){setValue('time',Math.min(300,state.time+1));render();}else{state.running=false;clearInterval(timer);timer=null;}},1000);render();});
+  document.getElementById('gallery-reset').addEventListener('click',function(){state.running=false;if(timer){clearInterval(timer);timer=null;}setValue('voltage',6);setValue('time',0);document.getElementById('gallery-start').textContent='开始电解';rows.textContent='';render();});
+  document.getElementById('gallery-record').addEventListener('click',function(){var r=window.__GALLERY_RESULT__;var tr=document.createElement('tr');[rows.children.length+1,fmt(r.hydrogen)+' mL',fmt(r.oxygen)+' mL',r.ratio].forEach(function(v){var td=document.createElement('td');td.textContent=v;tr.appendChild(td);});rows.appendChild(tr);});
+  window.addEventListener('resize',function(){if(window.__GALLERY_RESULT__)drawFallback(window.__GALLERY_RESULT__);});
+  render();
+  if(window.COMPONENTS3D&&host){
+    window.COMPONENTS3D.mountForScene(host,sceneId,{id:sceneId,initialParams:{current:1,seconds:180,connected:1}})
+      .then(function(controller){view=controller;stage.dataset.componentsReady='true';if(fallback)fallback.style.visibility='hidden';render();})
+      .catch(function(error){stage.dataset.components3dError='true';alertBox.textContent='3D器材加载失败：'+error.message;alertBox.hidden=false;render();});
+  }else{alertBox.textContent='未加载 3D 器材运行时';alertBox.hidden=false;}
+})();
+""".replace("__SCENE_ID__", scene_json)
+    return {
+        "1": render_subject_tags(subject, grade, "教学演示（虚拟仿真）") + render_learning_goals(goals),
+        "2": '<div id="gallery-3d-stage" class="gallery-3d-stage" data-components3d-stage="true" data-scene-engine="COMPONENTS3D" data-scene-id="%s"><canvas id="gallery-fallback" data-visual-type="apparatus" aria-label="%s"></canvas><div id="gallery-components" class="gallery-component-host" aria-label="Three.js 3D实验器材组装演示"></div><p class="gallery-3d-caption">器材组合来源：系统内置完整实验场景库（143）；可拖动视角观察装置。</p></div>' % (html.escape(scene_id), html.escape(title)),
+        "3": '<div data-page-component="parameter_controls">%s</div>%s' % (controls, render_action_buttons([("gallery-start", "开始电解", True), ("gallery-record", "记录当前数据", False), ("gallery-reset", "重置", False)])),
+        "4": '<div class="exp-reads" data-page-component="result_cards">%s</div><div class="exp-formula">2H₂O → 2H₂↑ + O₂↑（通电）；理想体积比 H₂:O₂ = 2:1</div><div class="exp-alert" id="gallery-alert" hidden></div>' % outputs,
+        "5": '<div data-page-component="records_table">%s</div>' % render_record_table(["序号", "阴极氢气", "阳极氧气", "体积比"], "gallery-rows"),
+        "6": '<h3>实验原理</h3><p>水在通电条件下分解生成氢气和氧气；页面使用理想化模型展示两极气体体积比约为 2:1。</p><h3>安全边界</h3><p>本页面为离线虚拟演示，不替代真实实验；真实操作须在教师指导下进行。</p>',
+        "css": '.gallery-3d-stage{position:relative;width:100%;height:clamp(360px,48vw,560px);min-height:360px;overflow:hidden;border:1px solid #bcd5e5;border-radius:14px;background:#eaf4f8}.gallery-3d-stage #gallery-fallback,.gallery-component-host{position:absolute;inset:0;width:100%;height:100%;display:block}.gallery-component-host{z-index:1}.gallery-component-host .component3d-a11y-canvas{display:none!important}.gallery-component-host .scene-shell *{color:#000!important}.gallery-3d-caption{position:absolute;z-index:3;left:14px;bottom:10px;margin:0;padding:5px 10px;border-radius:8px;color:#000!important;background:rgba(255,255,255,.82);font-size:12px;pointer-events:none}.gallery-3d-stage .exp-alert,.gallery-3d-stage + .exp-alert{color:#000!important}.pf-main .exp-card p,.pf-main .exp-card h2,.pf-main .exp-card h3,.pf-main .exp-card label,.pf-main .exp-card span,.pf-main .exp-card td,.pf-main .exp-card th{color:#000!important}.exp-reads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}@media(max-width:800px){.exp-reads{grid-template-columns:repeat(2,minmax(0,1fr))}.gallery-3d-stage{height:420px}}',
+        "js": js,
+    }
+
+
 def render_catalog_template(req, skeleton):
     """为尚未迁移专用求解器的生地信场景生成统一展示型页面。
 
@@ -439,10 +835,27 @@ def render_catalog_template(req, skeleton):
     计算“示意强度/阶段”这类教学展示状态，不冒充学科定量求解器。
     """
     skeleton = skeleton or {}
+    if skeleton.get("gallery_scene_id"):
+        return render_complete_gallery_template(req or {}, skeleton)
     scene_id = str(skeleton.get("id") or "catalog-scene")
     if scene_id == "physics-optics-bench":
         return render_optics_rule_template(req, skeleton)
     subject = str(skeleton.get("subject") or "通用")
+    assembly_record_data = assembly_record(scene_id) or {}
+    assembly_spec = list(skeleton.get("component_assembly") or ())
+    if not assembly_spec:
+        assembly_spec = list(assembly_record_data.get("assembly") or ())
+    if not assembly_spec:
+        assembly_spec = list(skeleton.get("component_assembly_plan") or ())
+    # Keep the old variable name for the layout condition, but its contents
+    # are now full assembly objects, not a bare list of IDs.
+    assembly_ids = assembly_spec
+    component_ids = list(skeleton.get("component_assembly_ids") or assembly_record_data.get("components") or ())
+    if not component_ids:
+        component_ids = [item.get("component") if isinstance(item, dict) else item for item in assembly_spec]
+    coordinate_frame = skeleton.get("component_coordinate_frame") or assembly_record_data.get("coordinateFrame") or {}
+    camera = skeleton.get("component_camera") or assembly_record_data.get("camera") or []
+    target = skeleton.get("component_target") or assembly_record_data.get("target") or []
     title = _catalog_title(req or {}, skeleton)
     grade = str((req or {}).get("年级") or "小学/初中/高中")
     visual_type = "apparatus" if subject == "生物" else str(skeleton.get("visual_type") or "diagram")
@@ -493,12 +906,24 @@ def render_catalog_template(req, skeleton):
     catalog_defaults = json.dumps(profile_defaults, ensure_ascii=False, separators=(",", ":"))
     catalog_keys = json.dumps(profile_keys, ensure_ascii=False, separators=(",", ":"))
     catalog_output_keys = json.dumps([x[0] for x in profile_outputs], ensure_ascii=False, separators=(",", ":"))
+    assembly_json = json.dumps(assembly_ids, ensure_ascii=False, separators=(",", ":"))
+    component_ids_json = json.dumps(component_ids, ensure_ascii=False, separators=(",", ":"))
+    coordinate_frame_json = json.dumps(coordinate_frame, ensure_ascii=False, separators=(",", ":"))
+    camera_json = json.dumps(camera, ensure_ascii=False, separators=(",", ":"))
+    target_json = json.dumps(target, ensure_ascii=False, separators=(",", ":"))
+    mount_spec = "{id:%s,assembly:assemblySpec,components:assemblyIds,coordinateFrame:coordinateFrame,anchors:(coordinateFrame.anchors||{}),camera:camera,target:target,autoFitCamera:true,initialParams:state(),placementPolicy:'explicit-anchors',noInferredPlacement:true}" % json.dumps(scene_id + "-assembly", ensure_ascii=False)
+    # 143 参考场景和非143场景统一走独立器材装配；gallery_scene_id
+    # 只保留为场景契约的参考标识，不再触发完整场景运行时。
+    mount_expression = "window.COMPONENTS3D.mountByNeed(assemblyHost,%s)" % mount_spec
     biology_draw = _biology_lab_draw_source() if subject == "生物" else ""
     biology_draw_call = "drawBiologyLab(canvas,result);return;" if subject == "生物" else ""
     js = f"""
 (function(){{
   var CATALOG_DEFAULTS={catalog_defaults}, CATALOG_KEYS={catalog_keys}, CATALOG_OUTPUT_KEYS={catalog_output_keys}, CATALOG_MODEL=EDU_MODEL.define({catalog_model}); window.__EDU_MODEL__=CATALOG_MODEL;
   var canvas=document.getElementById('catalog-canvas');
+  var assemblyHost=document.getElementById('catalog-components');
+  var assemblySpec={assembly_json}, assemblyIds={component_ids_json}, coordinateFrame={coordinate_frame_json}, camera={camera_json}, target={target_json};
+  var components3d=null;
   var rows=document.getElementById('catalog-rows');
   var alertBox=document.getElementById('catalog-alert');
   var DISPLAY_PACK={rule_pack};
@@ -517,23 +942,29 @@ def render_catalog_template(req, skeleton):
     else {{var count=kind==='process'?4:3;for(var k=0;k<count;k++){{var bx=34+k*(w-68)/count, by=h*.38, bw=(w-90)/count;c.fillStyle=k<=result.phase%count?'#d9edff':'#eef3f7';c.fillRect(bx,by,bw,64);c.strokeStyle='#8fb5d4';c.strokeRect(bx,by,bw,64);c.fillStyle='#2b587c';c.font='14px sans-serif';c.fillText((k+1)+' · '+(k<=result.phase%count?'已观察':'待观察'),bx+10,by+36);if(k<count-1){{c.strokeStyle='#6d91ac';c.beginPath();c.moveTo(bx+bw+4,by+32);c.lineTo(bx+bw+22,by+32);c.stroke();}}}}}}
     c.fillStyle='#476278';c.font='13px sans-serif';c.fillText('展示型教学模型：不产生现实决策或实验结论',18,h-14);
   }}
-  function render(){{try{{var s=EDU_MODEL.normalize(CATALOG_MODEL,state());if(!window.DISPLAYRULES)throw new Error('规则求解器未装载');var result=window.DISPLAYRULES.solveScene({json.dumps(scene_id,ensure_ascii=False)},s,DISPLAY_PACK);window.__DISPLAY_REQUEST__=s;window.__DISPLAY_RESULT__=result;window.__SOLVER_LAYER__=DISPLAY_PACK.solver_layer;window.__LAW_CONTRACT__=DISPLAY_PACK.law_contract;window.__DATA__=EDU_MODEL.expose(CATALOG_MODEL,s,result,{{scene_id:{json.dumps(scene_id,ensure_ascii=False)},solver_layer:DISPLAY_PACK.solver_layer,law_contract:DISPLAY_PACK.law_contract,state:result.status||null}});draw(result);CATALOG_OUTPUT_KEYS.forEach(function(k){{var el=document.querySelector('[data-catalog-field="'+k+'"]');if(el)el.textContent=fmt(result[k]);}});alertBox.hidden=true;}}catch(e){{alertBox.textContent='模型计算失败：'+e.message;alertBox.hidden=false;}}}}
+  function render(){{try{{var s=EDU_MODEL.normalize(CATALOG_MODEL,state());if(!window.DISPLAYRULES)throw new Error('规则求解器未装载');var result=window.DISPLAYRULES.solveScene({json.dumps(scene_id,ensure_ascii=False)},s,DISPLAY_PACK);window.__DISPLAY_REQUEST__=s;window.__DISPLAY_RESULT__=result;window.__SOLVER_LAYER__=DISPLAY_PACK.solver_layer;window.__LAW_CONTRACT__=DISPLAY_PACK.law_contract;window.__DATA__=EDU_MODEL.expose(CATALOG_MODEL,s,result,{{scene_id:{json.dumps(scene_id,ensure_ascii=False)},solver_layer:DISPLAY_PACK.solver_layer,law_contract:DISPLAY_PACK.law_contract,state:result.status||null,components3d:!!components3d}});draw(result);CATALOG_OUTPUT_KEYS.forEach(function(k){{var el=document.querySelector('[data-catalog-field="'+k+'"]');if(el)el.textContent=fmt(result[k]);}});if(components3d&&components3d.setProps){{try{{components3d.setProps(Object.assign({{}},s,result));}}catch(ignore){{}}}}alertBox.hidden=true;}}catch(e){{alertBox.textContent='模型计算失败：'+e.message;alertBox.hidden=false;}}}}
   document.querySelectorAll('[data-catalog-input]').forEach(function(el){{el.addEventListener('input',render);el.addEventListener('change',render);}});
   document.getElementById('catalog-record').addEventListener('click',function(){{var r=window.__DISPLAY_RESULT__;if(!r)return;var tr=document.createElement('tr');[rows.children.length+1,fmt(r.signal),'阶段 '+r.phase].forEach(function(v){{var td=document.createElement('td');td.textContent=v;tr.appendChild(td);}});rows.appendChild(tr);}});
   document.getElementById('catalog-reset').addEventListener('click',function(){{CATALOG_KEYS.forEach(function(k){{var el=document.querySelector('[data-catalog-input="'+k+'"]');if(el&&CATALOG_DEFAULTS[k]!=null)el.value=CATALOG_DEFAULTS[k];}});render();}});
   window.addEventListener('resize',function(){{if(window.__DISPLAY_RESULT__)draw(window.__DISPLAY_RESULT__);}}); render();
+  if(assemblyHost && assemblyIds.length && window.COMPONENTS3D && window.COMPONENTS3D.mountByNeed){{
+    {mount_expression}
+      .then(function(controller){{components3d=controller;assemblyHost.dataset.componentsReady='true';if(canvas)canvas.style.visibility='hidden';render();}})
+      .catch(function(error){{assemblyHost.dataset.components3dError='true';assemblyHost.textContent='3D独立器材装配加载失败：'+error.message;}});
+  }}
 }})();
 """
     return {
         "1": render_subject_tags(subject, grade, "展示型教学仿真") + goals_html +
              '<p class="exp-note">本页为展示型场景：%s。仅用于课堂观察，不替代真实实验、实时地图或现实系统。</p>' % html.escape(controls_note) +
              '<p class="exp-note"><strong>场景要素：</strong>%s</p>' % html.escape(required_text),
-        "2": '<div class="supp-stage" data-page-component="experiment_stage"><canvas id="catalog-canvas" data-visual-type="%s" aria-label="%s"></canvas><p class="supp-caption">%s</p></div>' % (html.escape(visual_type), html.escape(title), html.escape(layout)),
+        "2": ('<div class="supp-stage" data-page-component="experiment_stage"><div class="catalog-3d-stage" data-components3d-stage="true" data-scene-engine="COMPONENTS3D" data-scene-id="%s"><canvas id="catalog-canvas" data-visual-type="%s" aria-label="%s"></canvas><div id="catalog-components" class="catalog-component-host" aria-label="Three.js独立器材组装演示"></div></div><p class="supp-caption">%s</p></div>' % (html.escape(scene_id), html.escape(visual_type), html.escape(title), html.escape(layout)) if assembly_ids else
+             '<div class="supp-stage" data-page-component="experiment_stage"><canvas id="catalog-canvas" data-visual-type="%s" aria-label="%s"></canvas><p class="supp-caption">%s</p></div>' % (html.escape(visual_type), html.escape(title), html.escape(layout))),
         "3": '<div data-page-component="parameter_controls">%s</div>%s' % (render_model_controls(input_specs), render_action_buttons([("catalog-record", "记录当前状态", True), ("catalog-reset", "重置", False)])),
         "4": '<div class="exp-reads" data-page-component="result_cards">%s</div><div class="exp-formula">%s</div><div class="exp-alert" id="catalog-alert" hidden></div>' % (fields, html.escape(str(profile.get("formula") or ""))),
         "5": '<div data-page-component="records_table">%s</div>' % render_record_table(["序号", "示意强度", "阶段"], "catalog-rows"),
         "6": '<h3>模型说明</h3><p>%s</p><h3>边界</h3><p>%s</p>' % (html.escape(str(profile.get("formula") or layout)), html.escape(controls_note)),
-        "css": '.supp-stage{width:100%;min-width:0;padding:12px;box-sizing:border-box;border:1px solid #d8e7f5;border-radius:14px;background:linear-gradient(160deg,#fbfdff,#eaf3fb)}.supp-stage canvas{display:block;width:100%;height:clamp(300px,44vw,520px);max-width:100%}.supp-caption{color:#536b80;font-size:14px;line-height:1.6}.exp-alert{margin-top:10px;color:#b42318}.exp-reads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(max-width:700px){.exp-reads{grid-template-columns:minmax(0,1fr)}.supp-stage canvas{height:340px}}',
+        "css": '.supp-stage{width:100%;min-width:0;padding:12px;box-sizing:border-box;border:1px solid #d8e7f5;border-radius:14px;background:linear-gradient(160deg,#fbfdff,#eaf3fb)}.supp-stage canvas{display:block;width:100%;height:clamp(300px,44vw,520px);max-width:100%}.catalog-3d-stage{position:relative;width:100%;height:clamp(300px,44vw,520px);min-height:300px;overflow:hidden;border:1px solid #bcd5e5;border-radius:12px;background:#eaf4f8}.catalog-3d-stage #catalog-canvas,.catalog-component-host{position:absolute;inset:0;width:100%;height:100%;display:block}.catalog-component-host{z-index:1}.supp-caption{color:#536b80;font-size:14px;line-height:1.6}.exp-alert{margin-top:10px;color:#b42318}.exp-reads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(max-width:700px){.exp-reads{grid-template-columns:minmax(0,1fr)}.supp-stage canvas,.catalog-3d-stage{height:340px}}',
         "js": js,
     }
 

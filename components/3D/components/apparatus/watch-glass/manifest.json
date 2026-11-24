@@ -1,0 +1,39 @@
+{
+  "id": "watch-glass",
+  "exportName": "WatchGlass",
+  "zhName": "表面皿",
+  "category": "chemistry",
+  "categoryZh": "化学器皿与加热",
+  "discipline": "chemistry",
+  "sourceSymbol": null,
+  "author": "handwritten",
+  "description": "浅凹形玻璃表面皿",
+  "defaults": {
+    "radius": 0.22
+  },
+  "propsSchema": [
+    {
+      "key": "radius",
+      "type": "number",
+      "default": 0.22,
+      "desc": "表面皿半径 (m)"
+    }
+  ],
+  "showBench": true,
+  "needsTime": false,
+  "interactiveToggle": null,
+  "camera": [
+    0.5670000000000001,
+    1.35,
+    1.215
+  ],
+  "target": [
+    0,
+    0.8124,
+    0
+  ],
+  "usedInCount": 0,
+  "usedInExperiments": [],
+  "entry": "./index.js",
+  "componentModule": "./component.js"
+}

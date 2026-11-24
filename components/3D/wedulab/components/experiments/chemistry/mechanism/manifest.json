@@ -1,0 +1,23 @@
+{
+  "id": "mechanism",
+  "title": "反应机理 · 分子动画",
+  "subject": "chemistry",
+  "subjectZh": "化学",
+  "stageZh": "高中、大学",
+  "description": "反应机理三维动画：19 个反应逐步拆解——弯箭头表示电子转移，虚线表示过渡态，¹⁸O 同位素示踪酯化反应，覆盖高中有机、离子反应、氧化还原与大学有机机理。",
+  "knowledge": "酯化反应、同位素示踪、电子转移、反应机理",
+  "route": "/labs/mechanism",
+  "sourceChunk": "Page-BsbaVECA.js",
+  "pageId": "Page-BsbaVECA",
+  "encrypted": true,
+  "sourceBytes": 55890,
+  "sharedChunks": [
+    "LanguageSwitcher-C48tRXL7.js",
+    "index-Ch3WoReZ.js",
+    "studio-BlaTXQjs.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

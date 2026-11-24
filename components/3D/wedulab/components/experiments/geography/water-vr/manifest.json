@@ -1,0 +1,24 @@
+{
+  "id": "water-vr",
+  "title": "水循环 VR 沙盘 · WaterCycleVR",
+  "subject": "geography",
+  "subjectZh": "地理",
+  "stageZh": "初中、高中",
+  "description": "水循环三维 VR 沙盘：浸入式观察蒸发、水汽输送、降水、径流与下渗，人工增雨、海陆热力差异与水量平衡。",
+  "knowledge": "水循环环节、人工增雨、海陆差异、水量平衡",
+  "route": "/labs/water-vr",
+  "sourceChunk": "Page-CshaR2Cy.js",
+  "pageId": "Page-CshaR2Cy",
+  "encrypted": true,
+  "sourceBytes": 62446,
+  "sharedChunks": [
+    "GLTFLoader-C_eHokQg.js",
+    "LanguageSwitcher-C48tRXL7.js",
+    "charts-B-6JsniU.js",
+    "index-Ch3WoReZ.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

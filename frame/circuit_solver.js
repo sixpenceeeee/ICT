@@ -209,7 +209,7 @@
       if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x > 1 || y < 0 || y > 1) fail('节点布局坐标必须是 0~1 之间的比例：' + id);
       xy[id] = { x: pad + x * (w - 2 * pad), y: pad + y * (h - 2 * pad) };
     });
-    ctx.fillStyle = '#fbfdff'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#0b1724'; ctx.fillRect(0, 0, w, h);
     ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#40566c'; ctx.fillStyle = '#24384c';
     ctx.font = '13px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     var labels = [];

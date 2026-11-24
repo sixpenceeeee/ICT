@@ -7,10 +7,87 @@
 
 from dataclasses import dataclass
 import json
+import re
 from pathlib import Path
 from typing import Any, Callable, Mapping
 
 from solvers.law_layers import contract_for
+from component_assemblies import assembly_record, component_plan
+
+
+def _force_3d_demo_surface(sections, skeleton):
+    """Make section ② an actual Three.js apparatus surface.
+
+    Legacy subject templates may still return a canvas-based illustration.  We
+    replace only the demonstration surface here; result charts in later
+    sections remain untouched.  The old drawing calls are removed from the
+    page script so a missing canvas cannot silently become a 2D fallback.
+    """
+    visual = str(sections.get("2") or "")
+    # Complete gallery templates already contain their own stable host IDs,
+    # fallback canvas, metadata and controller wiring.  Do not replace that
+    # surface with the legacy generated-3d-components wrapper: doing so leaves
+    # two mount scripts in the same page and the controller cannot find its
+    # intended ``gallery-components`` host.
+    if (
+        skeleton.get("gallery_scene_id")
+        or re.search(r'id=["\']gallery-components["\']', visual, re.I)
+        or re.search(r'gallery-component-host', visual, re.I)
+    ):
+        return sections
+    if ("data-components3d-stage" in visual or "component3d-stage" in visual) and not re.search(r"<\s*(?:canvas|svg)\b", visual, re.I):
+        return sections
+    scene_id = str(skeleton.get("id") or "generated-scene")
+    components = list(skeleton.get("component_assembly_ids") or component_plan(scene_id) or ())
+    assembly = list(skeleton.get("component_assembly") or skeleton.get("component_assembly_plan") or ())
+    contract = assembly_record(scene_id) or {}
+    custom = list(contract.get("custom") or skeleton.get("component_custom") or ())
+    required = list(contract.get("requiredComponents") or skeleton.get("requiredComponents") or ())
+    forbidden = list(contract.get("forbiddenComponents") or skeleton.get("forbiddenComponents") or ())
+    frame = skeleton.get("component_coordinate_frame") or {}
+    camera = skeleton.get("component_camera") or []
+    target = skeleton.get("component_target") or []
+    title = str(skeleton.get("topic") or skeleton.get("title") or scene_id)
+    spec = json.dumps({
+        "id": scene_id + "-3d-demo", "components": components, "assembly": assembly,
+        "custom": custom, "requiredComponents": required, "forbiddenComponents": forbidden,
+        "strictComponents": bool(required or forbidden),
+        "coordinateFrame": frame, "anchors": frame.get("anchors") or {},
+        "camera": camera, "target": target, "autoFitCamera": True,
+        "placementPolicy": "explicit-anchors", "noInferredPlacement": True,
+    }, ensure_ascii=False, separators=(",", ":"))
+    sections["2"] = (
+        '<div class="component3d-stage generated-3d-demo" data-components3d-stage="true" '
+        'data-scene-engine="COMPONENTS3D" data-scene-id="%s">'
+        '<div id="generated-3d-components" class="component3d-host" aria-label="%s的Three.js三维实验器材组合"></div>'
+        '<p class="component3d-caption">演示区由场景库器材、锚点和空间坐标自动组装；可拖动查看三维结构。</p></div>'
+        % (scene_id, title)
+    )
+    js = str(sections.get("js") or "")
+    # These are apparatus illustrations, not result charts.  Keep chart APIs
+    # such as titrationCurve available in the result area.
+    js = re.sub(
+        r"(?m)^\s*[^\n;]*(?:CHEM|DISPLAYRULES)\s*\.\s*(?:solubility|precipitation|redox|titration|gasCollection|drawOptics)\s*\([^;\n]*\);?\s*",
+        "",
+        js,
+    )
+    js += """
+(function(){
+  var host=document.getElementById('generated-3d-components'), spec=__GENERATED_3D_SPEC__, view=null;
+  function sync(){
+    if(!view||typeof view.setProps!=='function')return;
+    try{var data=window.__DATA__||{};view.setProps({params:data.params||{},result:data.result||{},phase:data.phase||0});}catch(ignore){}
+  }
+  if(host&&window.COMPONENTS3D&&window.COMPONENTS3D.mountByNeed){
+    window.COMPONENTS3D.mountByNeed(host,spec).then(function(controller){
+      view=controller;host.dataset.componentsReady='true';sync();
+      window.setInterval(sync,250);
+    }).catch(function(error){host.dataset.components3dError='true';host.textContent='3D器材装配失败：'+error.message;});
+  }else if(host){host.dataset.components3dError='true';host.textContent='未加载Three.js器材运行时';}
+})();
+""".replace("__GENERATED_3D_SPEC__", spec)
+    sections["js"] = js
+    return sections
 
 
 @dataclass(frozen=True)
@@ -112,16 +189,40 @@ def render_registered_scene(req, skeleton, *, render_solver, hard_validate,
     sections = render_solver(req or {}, skeleton, config=config)
     if sections is None:
         return None
+    sections = _force_3d_demo_surface(sections, skeleton)
     if spec.subject in ("数学", "物理"):
         problems = hard_validate(sections, req or {}, managed_readouts=True)
     else:
         problems = hard_validate(sections, req or {})
+    # Every generated demonstration page now uses the same 3D assembly path;
+    # numeric solvers still own the result cards/tables, but their apparatus
+    # surface is also a real Three.js scene.
+    gallery_scene_id = str(skeleton.get("gallery_scene_id") or "")
+    assembly = tuple(skeleton.get("component_assembly") or ())
+    section_text = "\n".join(str(value) for value in sections.values())
+    requires_gallery_assembly = True
+    if requires_gallery_assembly:
+        if not assembly:
+            problems.append("3D装配契约缺失：component_assembly 为空")
+        if not ("component3d-stage" in section_text or "data-components3d-stage" in section_text):
+            problems.append("3D装配契约缺失：页面没有 component3d-stage/data-components3d-stage")
+    if not re.search(r"COMPONENTS3D\.(?:mountByNeed|mountAssembly)\b", section_text):
+        problems.append("3D装配契约缺失：页面没有统一独立器材装配入口")
+    stage_text = str(sections.get("2") or "")
+    has_component_host = bool(re.search(
+        r'(?:gallery|catalog)-component-host|id=["\'](?:gallery|catalog)-components["\']',
+        stage_text, re.I
+    ))
+    if re.search(r"<\s*(?:canvas|svg)\b", stage_text, re.I) and not has_component_host:
+        problems.append("演示区禁止使用 Canvas/SVG，必须使用 Three.js 3D 器材组合")
     metadata = {
         "场景配置": {
-            "scene_id": spec.scene_id,
+            "scene_id": gallery_scene_id or spec.scene_id,
             "学科": spec.subject,
             "求解器": spec.solver,
             "组件": list(spec.components),
+            "Three.js器材组合": list(assembly or component_plan(spec.scene_id)),
+            "gallery_scene_id": gallery_scene_id,
             "必需元素": list(spec.required),
             "绘图类型": spec.visual_type,
             "模式": spec.mode,

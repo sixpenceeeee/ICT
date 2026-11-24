@@ -1,0 +1,27 @@
+{
+  "id": "wonder",
+  "title": "趣味数学 · WonderLab",
+  "subject": "math",
+  "subjectZh": "数学",
+  "stageZh": "初中、高中",
+  "description": "趣味数学：随机跳跃长出谢尔宾斯基三角形，科赫雪花的无限周长，随风摇摆的分形树，三维莫比乌斯带上的蚂蚁、涂色与剪开，黄金分割小游戏与无限放大的螺旋，向日葵的黄金角；还有实时计算的洛伦兹吸引子：起点只差一亿分之一的两条轨道，也会指数分离（蝴蝶效应）。",
+  "knowledge": "分形、莫比乌斯带、黄金分割、蝴蝶效应",
+  "route": "/labs/wonder",
+  "sourceChunk": "Page-CKIcNVZj.js",
+  "pageId": "Page-CKIcNVZj",
+  "encrypted": true,
+  "sourceBytes": 40949,
+  "sharedChunks": [
+    "LanguageSwitcher-C48tRXL7.js",
+    "OutputPass-CasYoYJR.js",
+    "RenderPass-_hnd26dU.js",
+    "UnrealBloomPass-Bixzwy7N.js",
+    "confetti-D_DoZ5bY.js",
+    "index-Ch3WoReZ.js",
+    "math-8dAt_f3m.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

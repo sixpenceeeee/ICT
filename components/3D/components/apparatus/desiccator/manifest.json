@@ -1,0 +1,39 @@
+{
+  "id": "desiccator",
+  "exportName": "Desiccator",
+  "zhName": "干燥器",
+  "category": "chemistry",
+  "categoryZh": "化学器皿与加热",
+  "discipline": "chemistry",
+  "sourceSymbol": null,
+  "author": "handwritten",
+  "description": "带多孔瓷板与磨口盖的干燥器",
+  "defaults": {
+    "covered": true
+  },
+  "propsSchema": [
+    {
+      "key": "covered",
+      "type": "boolean",
+      "default": true,
+      "desc": "是否盖盖"
+    }
+  ],
+  "showBench": true,
+  "needsTime": false,
+  "interactiveToggle": null,
+  "camera": [
+    0.5670000000000001,
+    1.57,
+    1.215
+  ],
+  "target": [
+    0,
+    1.0412,
+    0
+  ],
+  "usedInCount": 0,
+  "usedInExperiments": [],
+  "entry": "./index.js",
+  "componentModule": "./component.js"
+}

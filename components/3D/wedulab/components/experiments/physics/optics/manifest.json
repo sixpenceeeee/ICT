@@ -1,0 +1,30 @@
+{
+  "id": "optics",
+  "title": "光学实验台 · OpticsLab",
+  "subject": "physics",
+  "subjectZh": "物理",
+  "stageZh": "初中、高中",
+  "description": "暗室光学实验台：激光、量角盘、半圆砖、三棱镜、光具座与光屏，12 个课题覆盖反射与折射、全反射与光纤、色散、凸透镜成像、眼睛与视力矫正、双缝干涉、衍射与光栅、薄膜干涉和偏振。",
+  "knowledge": "折射定律、凸透镜成像、双缝干涉、光的偏振",
+  "route": "/labs/optics",
+  "sourceChunk": "Page-AOqQESWr.js",
+  "pageId": "Page-AOqQESWr",
+  "encrypted": true,
+  "sourceBytes": 100470,
+  "sharedChunks": [
+    "LanguageSwitcher-C48tRXL7.js",
+    "RoundedBoxGeometry-B5riuI_u.js",
+    "charts-ua42oq6H.js",
+    "classroom-DZbhOgYV.js",
+    "index-Ch3WoReZ.js",
+    "interact-RUeHFrnt.js",
+    "stage-DUH-6lGl.js",
+    "textures-DGjpIpup.js",
+    "theme-DQv7z-Lv.js",
+    "three.module-LqKx5YLA.js",
+    "waves-DR51OOrT.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

@@ -1,0 +1,31 @@
+{
+  "id": "plant",
+  "title": "植物的一生 · PlantLab",
+  "subject": "biology",
+  "subjectZh": "生物",
+  "stageZh": "初中、高中",
+  "description": "玻璃温室里的根箱实验台，按真实生理模型延时摄影一株菜豆的一生：种子吸胀萌发、弯钩顶土、根沿玻璃向地生长，长出单叶与三出复叶，开蝶形花、结荚鼓粒。做萌发条件对照、黄化、根的向地性、金鱼藻放氧、绿叶在光下制造淀粉、套袋看蒸腾、达尔文与温特的胚芽鞘实验，光、水、温度、CO₂ 和肥料都会改变植株的样子。",
+  "knowledge": "种子萌发的条件、光合作用、蒸腾作用、植物的向性",
+  "route": "/labs/plant",
+  "sourceChunk": "Page-C4NNDy1v.js",
+  "pageId": "Page-C4NNDy1v",
+  "encrypted": true,
+  "sourceBytes": 161182,
+  "sharedChunks": [
+    "GLTFLoader-C_eHokQg.js",
+    "GTAOPass-e06smQdj.js",
+    "LanguageSwitcher-C48tRXL7.js",
+    "OrbitControls-CDIEoLUA.js",
+    "OutputPass-CasYoYJR.js",
+    "RGBELoader-BaOJiTqj.js",
+    "RenderPass-_hnd26dU.js",
+    "UnrealBloomPass-Bixzwy7N.js",
+    "classroom-DZbhOgYV.js",
+    "index-Ch3WoReZ.js",
+    "merge-Dfz9hV82.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

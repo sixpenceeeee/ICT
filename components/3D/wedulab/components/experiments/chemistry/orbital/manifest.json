@@ -1,0 +1,24 @@
+{
+  "id": "orbital",
+  "title": "原子轨道 · 电子云",
+  "subject": "chemistry",
+  "subjectZh": "化学",
+  "stageZh": "高中、大学",
+  "description": "原子轨道三维演示：电子云逐点“曝光”、s/p/d/f 轨道形状与相位、径向分布与节面、构造原理逐个填电子、1–36 号元素电子排布与量子数。",
+  "knowledge": "电子云、轨道形状、构造原理、量子数",
+  "route": "/labs/orbital",
+  "sourceChunk": "Page-_XopElHw.js",
+  "pageId": "Page-_XopElHw",
+  "encrypted": true,
+  "sourceBytes": 52792,
+  "sharedChunks": [
+    "BufferGeometryUtils-DIrs00I_.js",
+    "LanguageSwitcher-C48tRXL7.js",
+    "index-Ch3WoReZ.js",
+    "studio-BlaTXQjs.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

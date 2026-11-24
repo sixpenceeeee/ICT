@@ -1,0 +1,27 @@
+{
+  "id": "typhoon",
+  "title": "飞进风眼 · TyphoonLab",
+  "subject": "geography",
+  "subjectZh": "地理",
+  "stageZh": "高中",
+  "description": "亲手养出一场台风：调海温、风切变和纬度，看扰动发展或夭折；释放示踪粒子看地转偏向力怎样让它转起来；乘侦察机穿过眼墙进入宁静的风眼，再一路拉升到太空看清白色螺旋；最后用利奇马、山竹等真实路径判断城市何时风最大、风向怎样转，以及登陆之后为什么风弱了雨还大。",
+  "knowledge": "台风形成条件、地转偏向力与旋向、风眼、眼墙与螺旋雨带、路径与登陆衰减",
+  "route": "/labs/typhoon",
+  "sourceChunk": "Page-B2uCIVQN.js",
+  "pageId": "Page-B2uCIVQN",
+  "encrypted": true,
+  "sourceBytes": 150805,
+  "sharedChunks": [
+    "LanguageSwitcher-C48tRXL7.js",
+    "atmo-D1pZUpj4.js",
+    "classroom-DZbhOgYV.js",
+    "earthAssets-CQ3fHsLX.js",
+    "feature-CP2KbRLs.js",
+    "index-Ch3WoReZ.js",
+    "mercator-pLcHVXhI.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

@@ -1,0 +1,1 @@
+const b={面填充:"面の塗りつぶし",被遮挡的棱:"隠れている辺",顶点字母:"頂点の文字",坐标轴:"座標軸",自动旋转:"自動回転",纸面:"紙面",章节:"章","<kbd>←</kbd> <kbd>→</kbd> 切换章节<br><kbd>R</kbd> 重置视角 <kbd>T</kbd> 切换风格<br><kbd>Space</kbd> 播放 / 暂停":"<kbd>←</kbd> <kbd>→</kbd> 章を切り替える<br><kbd>R</kbd> 視点をリセット <kbd>T</kbd> スタイルを切り替え<br><kbd>Space</kbd> 再生 / 一時停止"};export{b as default};

@@ -1,0 +1,2 @@
+/*! WeduLab © WY. 本站免费，未授权任何商业使用，禁止转卖与改名发布 · Free to use, not licensed for commercial use. https://wedulab.com/LICENSE.txt */
+#hud .kv{grid-template-columns:auto auto;gap:4px 16px}#hud .kv b{font:600 14px var(--mono);text-align:right}

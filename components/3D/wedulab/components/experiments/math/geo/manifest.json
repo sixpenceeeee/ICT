@@ -1,0 +1,25 @@
+{
+  "id": "geo",
+  "title": "立体几何 · GeoSpace",
+  "subject": "math",
+  "subjectZh": "数学",
+  "stageZh": "高中",
+  "description": "立体几何三维演示：几何体与欧拉公式、展开与折叠（正方体 11 种展开图）、三视图与斜二测画法、拖动三点截正方体、空间角的几何法与向量法对照、外接球与内切球（11 + 7 种模型）、正四面体专题，附随堂检测。",
+  "knowledge": "展开图、截面、空间角、空间向量",
+  "route": "/labs/geo",
+  "sourceChunk": "Page-BCCS0jJ9.js",
+  "pageId": "Page-BCCS0jJ9",
+  "encrypted": true,
+  "sourceBytes": 93795,
+  "sharedChunks": [
+    "LanguageSwitcher-C48tRXL7.js",
+    "index-Ch3WoReZ.js",
+    "katex.min-C3Jei3iH.js",
+    "math-8dAt_f3m.js",
+    "outline-Bx1hXxMC.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

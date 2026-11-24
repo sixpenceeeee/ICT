@@ -1,0 +1,23 @@
+{
+  "id": "karst",
+  "title": "地质构造与喀斯特沙盘 · KarstLab",
+  "subject": "geography",
+  "subjectZh": "地理",
+  "stageZh": "高中",
+  "description": "一块可以剖开的岩层沙盘：西部看背斜、向斜和东倾正断层，读懂“背斜成谷、向斜成山”；东部看峰林、溶蚀洼地，跟着溪流从落水洞进入地下河和溶洞。移动剖面，点击任何地貌查看说明，再完成向导任务和随堂小测。",
+  "knowledge": "背斜与向斜、地形倒置、正断层、喀斯特地貌",
+  "route": "/labs/karst",
+  "sourceChunk": "Page-IfZLI1B-.js",
+  "pageId": "Page-IfZLI1B-",
+  "encrypted": true,
+  "sourceBytes": 72190,
+  "sharedChunks": [
+    "LanguageSwitcher-C48tRXL7.js",
+    "OrbitControls-CDIEoLUA.js",
+    "index-Ch3WoReZ.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

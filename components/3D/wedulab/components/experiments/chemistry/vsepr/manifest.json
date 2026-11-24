@@ -1,0 +1,23 @@
+{
+  "id": "vsepr",
+  "title": "分子构型 · VSEPR",
+  "subject": "chemistry",
+  "subjectZh": "化学",
+  "stageZh": "高中、大学",
+  "description": "分子构型三维演示：价层电子对斥力沙盒、孤对电子与键角、杂化轨道、分子极性、扩展八隅体与手性分子，内置近 30 个分子。",
+  "knowledge": "价层电子对互斥、杂化轨道、分子极性、手性分子",
+  "route": "/labs/vsepr",
+  "sourceChunk": "Page-nOosQEmG.js",
+  "pageId": "Page-nOosQEmG",
+  "encrypted": true,
+  "sourceBytes": 48486,
+  "sharedChunks": [
+    "LanguageSwitcher-C48tRXL7.js",
+    "index-Ch3WoReZ.js",
+    "studio-BlaTXQjs.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

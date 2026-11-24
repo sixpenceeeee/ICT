@@ -1,4 +1,13 @@
 {
+  "physics-buoyancy": {
+    "subject": "物理",
+    "patterns": "浮力|阿基米德原理|排开液体|浸入液体",
+    "components": ["experiment_stage", "parameter_controls", "result_cards", "records_table", "csv_export"],
+    "required": ["弹簧测力计", "金属块", "溢水杯", "量筒", "浮力"],
+    "visual_type": "apparatus",
+    "mode": "展示型",
+    "controls": "调整物块质量、体积、浸入比例和液体密度，必须同步更新测力计示数、物块位置和排水量。"
+  },
   "physics-optics-3d": {
     "subject": "物理",
     "patterns": "凸透镜|透镜成像|光具座|物距|像距|放大率",

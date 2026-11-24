@@ -1,0 +1,29 @@
+{
+  "id": "thermo",
+  "title": "热力学 · ThermoLab",
+  "subject": "physics",
+  "subjectZh": "物理",
+  "stageZh": "初中、高中",
+  "description": "傍晚工作室里的一台热力学工作站：玻璃气缸里能看见分子在跑，转动控制台上的旋钮加热、推拉活塞，两块屏幕实时画出 p–V 图和速率分布。十二个课题从分子热运动、压强的微观解释、三个气体实验定律，到压缩引火、热力学第一定律、剖开的四冲程汽油机、卡诺循环和第二定律的“倒放”。",
+  "knowledge": "分子热运动、气体实验定律、热力学第一定律、热机与效率",
+  "route": "/labs/thermo",
+  "sourceChunk": "Page-Q9dVUpJr.js",
+  "pageId": "Page-Q9dVUpJr",
+  "encrypted": true,
+  "sourceBytes": 162944,
+  "sharedChunks": [
+    "LanguageSwitcher-C48tRXL7.js",
+    "OrbitControls-CDIEoLUA.js",
+    "OutputPass-CasYoYJR.js",
+    "Reflector-DBBZPD6S.js",
+    "RenderPass-_hnd26dU.js",
+    "UnrealBloomPass-Bixzwy7N.js",
+    "classroom-DZbhOgYV.js",
+    "index-Ch3WoReZ.js",
+    "materials-dUD_ggYy.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}

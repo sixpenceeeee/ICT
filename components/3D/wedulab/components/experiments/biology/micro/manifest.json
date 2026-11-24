@@ -1,0 +1,26 @@
+{
+  "id": "micro",
+  "title": "显微镜实验台 · MicroLab",
+  "subject": "biology",
+  "subjectZh": "生物",
+  "stageZh": "初中、高中",
+  "description": "可以亲手操作的写实光学显微镜：转动粗细准焦螺旋、转换器、遮光器与反光镜，目镜视野按真实光学成像——倒像、景深、分辨率、离焦光晕、明场 / 暗场 / 相差；26 种玻片，覆盖规范操作、观察动植物细胞、质壁分离、有丝分裂、油镜、测微尺与血球计数板。",
+  "knowledge": "显微镜使用、观察细胞、质壁分离、有丝分裂",
+  "route": "/labs/micro",
+  "sourceChunk": "Page-VQm9QYEW.js",
+  "pageId": "Page-VQm9QYEW",
+  "encrypted": true,
+  "sourceBytes": 310069,
+  "sharedChunks": [
+    "LanguageSwitcher-C48tRXL7.js",
+    "RoundedBoxGeometry-B5riuI_u.js",
+    "charts-ua42oq6H.js",
+    "index-Ch3WoReZ.js",
+    "stage-DUH-6lGl.js",
+    "textures-DGjpIpup.js",
+    "three.module-LqKx5YLA.js"
+  ],
+  "entry": "./index.js",
+  "componentModule": "./component.js",
+  "architecture": "imperative-threejs"
+}
