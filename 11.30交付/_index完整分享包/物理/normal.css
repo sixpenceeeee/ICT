@@ -1,0 +1,289 @@
+/* =====================================================================
+ *  normal.css —— 平台阅读规范（后置强制层）
+ *
+ *  它排在加载顺序的最后：
+ *      frame.css → exp.css → 页面自带样式(EXTRA_CSS) → 本文件
+ *  所以这里的规则会盖住前面所有定义，包括模型自己写进页面的 CSS。
+ *  作用只有一个：让 30 个页面读起来像同一个东西，而不是每页一个风格。
+ *
+ *  三条规范：
+ *    1. 正文文字一律纯黑 #000（不再跟随蓝色主题色）
+ *    2. 最小字号 12px（在统一质感基础上再收小一档）
+ *    3. 实验名称只在页眉出现一次，① 区不再重复
+ * ===================================================================== */
+
+:root {
+  --pf-fs-min: 12px;      /* 全站最小字号，改这里就够 */
+  --pf-font: "Times New Roman", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
+  --pf-body-ink: #000;    /* 正文文字色 */
+}
+
+/* 全场景统一字体：西文优先 Times New Roman，中文使用系统中文回退字体。 */
+.pf-hosted,
+.pf-hosted * {
+  font-family: var(--pf-font) !important;
+}
+
+/* ---------------------------------------------------------------------
+ * 0. 移动端边界约束
+ *     长标签、表格和页面自带的固定宽度不能把整页撑出视口。
+ *     表格仍允许在自己的容器内横向滚动，页面本身不横向滚动。
+ * ------------------------------------------------------------------- */
+html.pf-hosted,
+html.pf-hosted body,
+.pf-hosted .pf-main,
+.pf-hosted .pf-content,
+.pf-hosted .exp-wrap,
+.pf-hosted .exp-grid,
+.pf-hosted .exp-info,
+.pf-hosted .exp-card {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+html.pf-hosted,
+html.pf-hosted body {
+  overflow-x: hidden;
+}
+
+.pf-hosted .exp-wrap,
+.pf-hosted .exp-grid > *,
+.pf-hosted .exp-info > * {
+  overflow-wrap: anywhere;
+}
+
+.pf-hosted .exp-wrap .exp-table-wrap {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.pf-hosted .exp-wrap .exp-tag {
+  max-width: 100%;
+  box-sizing: border-box;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* ---------------------------------------------------------------------
+ * 1. 正文纯黑
+ *    只作用于「承载正文的元素」，不碰按钮、胶囊标签、读数数值、警示块
+ *    这些有语义的强调色，否则页面会失去层次。
+ * ------------------------------------------------------------------- */
+.pf-hosted .exp-wrap .exp-goals,
+.pf-hosted .exp-wrap .exp-goals li,
+.pf-hosted .exp-wrap .exp-goals-title,
+.pf-hosted .exp-wrap .exp-card > h2,
+.pf-hosted .exp-wrap .exp-teach summary,
+.pf-hosted .exp-wrap .exp-teach h3,
+.pf-hosted .exp-wrap .exp-body,
+.pf-hosted .exp-wrap .exp-body p,
+.pf-hosted .exp-wrap .exp-body li,
+.pf-hosted .exp-wrap p,
+.pf-hosted .exp-wrap li,
+.pf-hosted .exp-wrap td,
+.pf-hosted .exp-wrap th,
+.pf-hosted .exp-wrap dt,
+.pf-hosted .exp-wrap dd,
+.pf-hosted .exp-wrap .exp-note,
+.pf-hosted .exp-wrap .exp-label,
+.pf-hosted .exp-wrap .exp-field,
+.pf-hosted .exp-wrap .exp-formula,
+.pf-hosted .exp-wrap .exp-table,
+.pf-hosted .exp-wrap .exp-hint,
+.pf-hosted .exp-wrap .exp-canvas-tip {
+  color: var(--pf-body-ink) !important;
+}
+
+/* 段落里用来解释的斜体/引用也统一黑，不保留灰蓝 */
+.pf-hosted .exp-wrap .exp-body em,
+.pf-hosted .exp-wrap .exp-body i,
+.pf-hosted .exp-wrap .exp-body span,
+.pf-hosted .exp-wrap .exp-goals span {
+  color: var(--pf-body-ink) !important;
+}
+
+/* 公共化学组件中的说明标题也属于正文，统一为黑色。 */
+.pf-hosted .exp-wrap h3,
+.pf-hosted .exp-wrap .titration-scene-caption,
+.pf-hosted .exp-wrap .titration-chart-summary,
+.pf-hosted .exp-wrap .titration-unit-caption,
+.pf-hosted .exp-wrap .ksp-scene-caption,
+.pf-hosted .exp-wrap .gas-caption,
+.pf-hosted .exp-wrap .precip-caption,
+.pf-hosted .exp-wrap .redox-caption,
+.pf-hosted .exp-wrap .stoich-caption,
+.pf-hosted .exp-wrap .mix-caption {
+  color: var(--pf-body-ink) !important;
+}
+
+/* 代入式里的高亮结论（<em>）保留橙色，是「看这里」而不是正文 */
+.pf-hosted .exp-wrap .exp-formula em {
+  color: #b5561b !important;
+  font-weight: 800;
+}
+
+/* 警示块保留橙红语义色，但压深到接近黑，保证对比度 */
+.pf-hosted .exp-wrap .exp-alert {
+  color: #7c2d12 !important;
+}
+
+/* ---------------------------------------------------------------------
+ * 2. 最小字号：把 exp.css / frame.css 里已知偏小的档位统一收敛到 12px+
+ *    （页面自己写死的更小字号由 typo.js 在运行时兜底）
+ * ------------------------------------------------------------------- */
+.pf-hosted .exp-wrap .exp-tag,
+.pf-hosted .exp-wrap .exp-hint,
+.pf-hosted .exp-wrap .exp-canvas-tip,
+.pf-hosted .exp-wrap .exp-read .k,
+.pf-hosted .exp-wrap .exp-read .u,
+.pf-hosted .exp-wrap .exp-goals-title,
+.pf-hosted .exp-wrap .exp-val,
+.pf-hosted .exp-wrap .exp-btn,
+.pf-hosted .exp-wrap select,
+.pf-hosted .exp-wrap input,
+.pf-hosted .pf-footer,
+.pf-hosted .pf-tip {
+  font-size: var(--pf-fs-min);
+}
+
+/* 中等档：说明类、代入式、表格、警示，比最小档再大 0.5px */
+.pf-hosted .exp-wrap .exp-formula,
+.pf-hosted .exp-wrap .exp-note,
+.pf-hosted .exp-wrap .exp-alert,
+.pf-hosted .exp-wrap .exp-table {
+  font-size: 12.5px;
+}
+
+/* 正文（学习目标 / 教学说明）用 14px，比辅助文字再大一档 */
+.pf-hosted .exp-wrap .exp-goals,
+.pf-hosted .exp-wrap .exp-goals li,
+.pf-hosted .exp-wrap .exp-body,
+.pf-hosted .exp-wrap .exp-body p,
+.pf-hosted .exp-wrap .exp-body li {
+  font-size: 13px;
+}
+
+/* 标题档：六区域标题 / 教学说明折叠头 */
+.pf-hosted .exp-wrap .exp-card > h2,
+.pf-hosted .exp-wrap .exp-teach summary {
+  font-size: 15px;
+}
+
+.pf-hosted .exp-wrap .exp-teach .exp-body h3 {
+  font-size: 15px !important;
+  line-height: 1.35;
+}
+
+/* 结果卡片字段名与字段值统一为 12px 普通字重 */
+.pf-hosted .exp-wrap .exp-read .k,
+.pf-hosted .exp-wrap .exp-read .v,
+.pf-hosted .exp-wrap .exp-read .u {
+  font-size: 12px;
+  font-weight: 400;
+  font-family: inherit;
+  font-variant: normal;
+}
+
+/* 兼容旧页面的重复覆盖规则 */
+.pf-hosted .exp-wrap .exp-read .v {
+  font-size: 12px;
+  font-weight: 400;
+  font-family: inherit;
+  font-variant: normal;
+}
+
+/* ---------------------------------------------------------------------
+ * 2a-2. 演示区只留实物与图形
+ *      画布左下角那条「按住拖动可旋转视角…」是文字块，规范要求删掉。
+ *      页面若还生成 .exp-canvas-tip，这里统一隐藏，不用逐页改 HTML。
+ * ------------------------------------------------------------------- */
+.pf-hosted .exp-wrap .exp-canvas-tip {
+  display: none !important;
+}
+
+/* ---------------------------------------------------------------------
+ * 2b. 紧凑版式：与参考页的白卡片、轻阴影、两栏实验布局保持一致。
+ * ------------------------------------------------------------------- */
+.pf-hosted .exp-wrap .exp-reads { gap: 12px; }
+
+.pf-hosted .exp-wrap .exp-read {
+  box-sizing: border-box;   /* 不加这句，百分比基准只算内容区，加上内边距就放不下 */
+  flex: 1 1 calc(25% - 9px);
+  min-width: 0;
+}
+
+/* ④ 现在横跨整行，宽屏时一行铺开四个读数更像仪表盘 */
+@media (min-width: 1180px) {
+  .pf-hosted .exp-wrap .exp-read { flex: 1 1 calc(25% - 11px); }
+}
+
+.pf-hosted .exp-wrap .exp-table-wrap { overflow-x: auto; }
+
+.pf-hosted .exp-wrap .exp-tags { gap: 10px; }
+
+/* ---------------------------------------------------------------------
+ * 3. 实验名称只在页眉：① 区那个大标题删掉（外壳装配时已剥离，
+ *    这里再做一层兜底，防止旧页面或手写页面漏网）
+ * ------------------------------------------------------------------- */
+.pf-hosted .exp-info .exp-name {
+  display: none !important;
+}
+
+/* 名字挪走后，① 区首个元素不要留出额外的上间距 */
+.pf-hosted .exp-info > *:first-child {
+  margin-top: 0;
+}
+
+/* ---------------------------------------------------------------------
+ * 4. 参考页密度覆盖：保留平台结构，收回旧版 2× 字号后的留白。
+ * ------------------------------------------------------------------- */
+.pf-hosted .pf-header {
+  height: 68px;
+  padding: 0 18px;
+  gap: 10px;
+}
+.pf-hosted .pf-logo { width: 34px; height: 34px; border-radius: 9px; }
+.pf-hosted .pf-logo img { width: 28px; height: 28px; }
+.pf-hosted .pf-title { font-size: 21px; }
+.pf-hosted .pf-side { width: 72px; padding-top: 86px; gap: 10px; }
+.pf-hosted .pf-side a, .pf-hosted .pf-side label { width: 38px; height: 38px; border-radius: 10px; }
+.pf-hosted .pf-side a .ico, .pf-hosted .pf-side label .ico { font-size: 22px; }
+.pf-hosted .pf-dialog-icon { font-size: 29px; }
+.pf-hosted .pf-dialog h2 { font-size: 37px; }
+.pf-hosted .pf-dialog p { font-size: 27px; }
+.pf-hosted .pf-content { padding: 18px 20px; }
+.pf-hosted .exp-wrap { gap: 16px; }
+.pf-hosted .exp-info,
+.pf-hosted .exp-card { border-radius: 12px; }
+.pf-hosted .exp-info { padding: 14px 18px; gap: 8px 18px; }
+.pf-hosted .exp-card { padding: 14px 16px 18px; box-shadow: 0 4px 14px rgba(26,64,100,.05); }
+.pf-hosted .exp-card > h2,
+.pf-hosted .exp-teach summary { font-size: 15px; margin-bottom: 12px; padding-left: 10px; border-left-width: 3px; }
+.pf-hosted .exp-card > h2 .exp-hint { font-size: 12px; }
+.pf-hosted .exp-canvas-box { min-height: 360px; border-radius: 9px; }
+.pf-hosted .exp-stage .exp-canvas-box {
+  flex: 1 1 auto;
+  aspect-ratio: auto;
+  min-height: 420px;
+}
+.pf-hosted .exp-read .v { font-size: 12px; font-weight: 400; font-family: inherit; font-variant: normal; }
+.pf-hosted .lab-result > span,
+.pf-hosted .lab-result strong,
+.teaching-lab .lab-result > span,
+.teaching-lab .lab-result strong {
+  font-size: 12px !important;
+  font-family: inherit !important;
+  font-weight: 400 !important;
+  font-style: normal !important;
+  font-variant: normal !important;
+  line-height: 1.25 !important;
+}
+.pf-hosted .pf-footer { padding: 14px 18px; font-size: 12px; }
+
+@media (max-width: 1100px) {
+  .pf-hosted .exp-read { flex-basis: calc(50% - 7px); }
+  .pf-hosted .exp-stage .exp-canvas-box { min-height: 340px; }
+}

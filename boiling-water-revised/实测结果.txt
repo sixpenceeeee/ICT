@@ -1,0 +1,21 @@
+《探究水沸腾时温度变化的特点》组件装配版验收记录
+
+运行时验收：实际 HTML 通过 COMPONENTS3D.mountByNeed 加载组件；浏览器读取 apparatusHost.dataset.components3dIds：
+chem-stand-main=chem-stand, iron-ring-main=iron-ring, gauze-main=wire-gauze-ring, vessel-main=glass-vessel, glass-slide-main=glass-slide, water-fill=liquid-fill, thermometer-main=thermometer, alcohol-lamp-main=alcohol-lamp, flame-main=flame, boiling-bubbles=particle-cloud, stopwatch-main=stopwatch
+实际模块解析：11/11 true；mounted=true；ready=true；铁架台、铁圈、铁夹（由 chem-stand 正式组件提供）和 glass-slide 近似玻璃片已加入装配；已移除不符合参考图的 tripod 主体。
+
+交互实测（浏览器实际生成 HTML）：
+- 点击“开始加热”后：温度计读数由 20.0 ℃开始上升，状态为“加热中”，计时开始。
+- 将加热功率改为 720 W 后：页面读数为 720 W，计时 00:45，温度 88.3 ℃，仍为升温阶段。
+- 点击“暂停”后：暂停时为 00:46 / 89.1 ℃；等待 1.5 s 后仍为 00:46 / 89.1 ℃，状态为“已暂停”。
+- 本次参考图重组复测：720 W 启动后 00:04 / 26.3 ℃，状态为“加热中”；暂停时 00:21 / 52.7 ℃，等待 1.2 s 后仍为 00:21 / 52.7 ℃，状态为“已暂停”；重置后回到 00:00 / 20.0 ℃。
+- 本次几何修正复测：将烧杯从 height=1.85 调整为 1.45，使其底部与耐热网同高；玻璃片定位为 y=2.705，与烧杯上沿 y=1.25+1.45=2.70 对齐，连接关系改为“glass-cover-rests-on-vessel-rim”。浏览器页面正常挂载并可开始、暂停、重置。
+- 本次矮胖参数复测：实验装配中的 glass-vessel 改为 radius=0.88、height=1.05，玻璃片改为 y=2.305，与烧杯上沿 y=1.25+1.05=2.30 对齐；耐热网半径同步为 1.0，液体、气泡和温度计感温端同步下移缩短。独立组件预览和实验页均正常挂载。
+- 本次比例修正：按“杯口位于温度计中部”的视觉目标，将 glass-vessel 调整为 radius=0.92、height=0.65，杯口 y=1.90；玻璃片、液面、气泡同步下移，温度计感温端仍保持在水中。
+- A 方案最终画面修正：发现统一运行时会覆盖静态 item.props，已在 sync3d() 通过 vessel-main 实例级动态属性强制使用 radius=0.92、height=1.5、at=[0,1.25,0]；烧杯上沿 y≈2.75，玻璃片 at=[0,2.755,0] 同步定位。浏览器截图复核时，烧杯口位于温度计顶端与感温端的视觉中点。
+- 曲线完整性修正复测：曲线初始化包含 (0 s, 20 ℃)，运行中按仿真时间连续采样，达到 100 ℃后继续追加平台段；760 W 实测 00:57 时页面为 100.0 ℃、沸腾中，浏览器图像可见从 20 ℃连续上升至 100 ℃并沿 100 ℃保持的平台。
+
+同步路径：同一仿真状态 update() 同步更新温度读数、计时、曲线，并通过 controller.setProps 将 running、time、seconds、alcohol-lamp-main.on、flame-main.on、boiling-bubbles.active/density、stopwatch-main.seconds 传给独立组件装配。
+
+组件缺口说明：thermometer 现有独立组件接口只提供 sensor/top，不提供可变 temperature 属性；因此温度数字读数由页面测量层显示，温度计几何本体仍由正式 thermometer 组件加载。liquid-fill、flame、particle-cloud 均支持所需的 fill/on/active/density 动态变化接口。
+课标器材缺口：现有 apparatus 目录没有“硬纸板盖”和“火柴”的正式独立组件 ID；目录中也没有与参考图完全一致的方形玻璃片，当前使用正式 glass-slide 关闭标本功能并放大作为近似玻璃片。本版不使用不相符的 paper-tape/filter-paper 冒充。

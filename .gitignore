@@ -22,3 +22,18 @@ validation_pages/
 *.png
 *.html
 *.meta.json
+
+# Python cache
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local workbench and browser cache
+.workbuddy/
+tmp-*/
+$d/
+
+# Secrets
+.env
+.env.*
+!.env.example

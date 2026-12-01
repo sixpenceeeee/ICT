@@ -1,0 +1,5 @@
+2026/11/30-10:35:45.083 8abc Creating DB C:\Users\wangq\WorkBuddy\2026-10-18-11-03-28\boiling-water-revised\.edge-shot-profile\Default\EdgeCoupons/coupons_data.db since it was missing.
+2026/11/30-10:35:45.114 8abc Reusing MANIFEST C:\Users\wangq\WorkBuddy\2026-10-18-11-03-28\boiling-water-revised\.edge-shot-profile\Default\EdgeCoupons/coupons_data.db/MANIFEST-000001
+2026/11/30-10:35:45.423 8030 Level-0 table #5: started
+2026/11/30-10:35:45.429 8030 Level-0 table #5: 683273 bytes OK
+2026/11/30-10:35:45.434 8030 Delete type=0 #3

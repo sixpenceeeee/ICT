@@ -1,0 +1,23 @@
+{
+  "lessonId": "physics-boiling-water",
+  "title": "探究水沸腾时温度变化的特点",
+  "pressure_kPa": 101.3,
+  "initialTemperature_C": 20,
+  "waterMass_g": 200,
+  "apparatus": [
+    {"id": "chem-stand", "instanceId": "chem-stand-main", "role": "铁架台（含铁夹）", "at": [-1.05, 0, 0], "props": {"height": 3.2, "clampAt": 2.45, "arm": 1.15}},
+    {"id": "iron-ring", "instanceId": "iron-ring-main", "role": "铁圈", "at": [-1.05, 1.25, 0], "props": {"radius": 1.0}},
+    {"id": "wire-gauze-ring", "instanceId": "gauze-main", "role": "耐热网", "at": [0, 1.25, 0], "props": {"radius": 1.02}},
+    {"id": "glass-vessel", "instanceId": "vessel-main", "role": "玻璃容器", "at": [0, 1.25, 0], "props": {"radius": 0.92, "height": 1.5}},
+    {"id": "glass-slide", "instanceId": "glass-slide-main", "role": "玻璃片（近似盖片）", "at": [0, 2.755, 0], "props": {"specimen": false, "coverslip": false, "scale": 2.45}},
+    {"id": "thermometer", "instanceId": "thermometer-main", "role": "温度计", "at": [0.25, 1.25, 0.12], "props": {"sensor": 0.36, "top": 2.65}},
+    {"id": "alcohol-lamp", "instanceId": "alcohol-lamp-main", "role": "热源", "at": [0, 0.25, 0]},
+    {"id": "stopwatch", "instanceId": "stopwatch-main", "role": "秒表", "at": [2.0, 0.8, 0.1]},
+    {"id": "liquid-fill", "instanceId": "water-fill", "role": "水体", "at": [0, 1.38, 0]},
+    {"id": "flame", "instanceId": "flame-main", "role": "火焰", "at": [0, 0.95, 0]},
+    {"id": "particle-cloud", "instanceId": "boiling-bubbles", "role": "气泡", "at": [0, 1.55, 0]}
+  ],
+  "assembly": {"api": "COMPONENTS3D.mountByNeed", "placementPolicy": "explicit-anchors", "noInferredPlacement": true, "connections": [{"from": "chem-stand-main", "to": "iron-ring-main", "relation": "stand-supports-iron-ring"}, {"from": "chem-stand-main", "to": "thermometer-main", "relation": "iron-clamp-fixes-thermometer"}, {"from": "alcohol-lamp-main", "to": "gauze-main", "relation": "heat-source-aligned-to-vessel-bottom"}, {"from": "gauze-main", "to": "vessel-main", "relation": "vessel-rests-on-heat-resistant-gauze"}, {"from": "glass-slide-main", "to": "vessel-main", "relation": "glass-cover-rests-on-vessel-rim"}, {"from": "thermometer-main", "to": "vessel-main", "relation": "sensor-submerged-away-from-wall-and-bottom"}]},
+  "boilingPoint_C": 100,
+  "display": "standalone-offline"
+}

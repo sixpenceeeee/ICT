@@ -1,0 +1,52 @@
+{
+  "results": {
+    "u>2f": {
+      "u": "30",
+      "s": "15",
+      "v": "15.0 cm",
+      "kind": "倒立缩小实像",
+      "sharp": "清晰",
+      "note": "光屏在像距处，像清晰；区分物距 u、理论像距 v 与光屏位置 s。"
+    },
+    "u=2f": {
+      "u": "20",
+      "s": "20",
+      "v": "20.0 cm",
+      "kind": "倒立等大实像",
+      "sharp": "清晰",
+      "note": "光屏在像距处，像清晰；区分物距 u、理论像距 v 与光屏位置 s。"
+    },
+    "f<u<2f": {
+      "u": "15",
+      "s": "30",
+      "v": "30.0 cm",
+      "kind": "倒立放大实像",
+      "sharp": "清晰",
+      "note": "光屏在像距处，像清晰；区分物距 u、理论像距 v 与光屏位置 s。"
+    },
+    "u<f": {
+      "u": "6",
+      "s": "15",
+      "v": "-15.0 cm",
+      "kind": "正立放大虚像",
+      "sharp": "承接不到",
+      "note": "虚像：光屏上接不到，需从透镜另一侧观察；区分物距 u、理论像距 v 与光屏位置 s。"
+    }
+  },
+  "resetState": {
+    "u": "30",
+    "s": "15",
+    "v": "15.0 cm",
+    "kind": "倒立缩小实像",
+    "sharp": "清晰",
+    "note": "光屏在像距处，像清晰；区分物距 u、理论像距 v 与光屏位置 s。"
+  },
+  "mount": {
+    "ids": "bench-main=optical-bench,candle-main=optical-candle,lens-main=convex-lens,screen-main=optical-screen,ray-parallel=polyline-3d,ray-center=polyline-3d,ray-focus=polyline-3d,label-parallel=label-badge,label-center=label-badge,label-focus=label-badge",
+    "mounted": "true",
+    "modules": "optical-bench:true,optical-candle:true,convex-lens:true,optical-screen:true,polyline-3d:true,polyline-3d:true,polyline-3d:true,label-badge:true,label-badge:true,label-badge:true",
+    "fallback": null
+  },
+  "rotatedView": true,
+  "pageErrors": []
+}
